@@ -54,6 +54,15 @@ async def rate_limit_middleware(request: Request, call_next):
     return await call_next(request)
 
 
+@app.middleware("http")
+async def public_cors_middleware(request: Request, call_next):
+    """La API publica (/api/v1/public) se puede consumir desde cualquier origen."""
+    response = await call_next(request)
+    if request.url.path.startswith("/api/v1/public") and request.method == "GET":
+        response.headers["Access-Control-Allow-Origin"] = "*"
+    return response
+
+
 def _column_names(table_name: str):
     """Devuelve los nombres de columnas actuales de una tabla."""
     with engine.connect() as conn:
