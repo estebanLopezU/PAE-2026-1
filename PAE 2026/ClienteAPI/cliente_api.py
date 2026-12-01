@@ -1,27 +1,26 @@
 """Cliente simple de consumo para las APIs del PAE 2026.
 
-Consume, en solo lectura, las dos APIs desplegadas:
-  - X-Road Interoperabilidad  -> https://xroad-api.onrender.com/api/v1
-  - GOVStake 360              -> https://govstake-api.onrender.com/api/v1
+Consume la API publica (sin login) de los dos servicios desplegados:
+  - X-Road Interoperabilidad  -> https://xroad-api.onrender.com/api/v1/public
+  - GOVStake 360              -> https://govstake-api.onrender.com/api/v1/public
 
-Solo usa la libreria estandar de Python (3.8+); no requiere instalar nada.
-
-Credenciales por variables de entorno (nunca en el codigo):
-  PAE_API_EMAIL     correo del usuario viewer
-  PAE_API_PASSWORD  contrasena entregada por el administrador
+Solo usa la libreria estandar de Python (3.8+); no requiere instalar nada
+ni tener usuario o contrasena.
 
 Uso:
   python cliente_api.py xroad entities
   python cliente_api.py govstake actors --limit 5
   python cliente_api.py xroad kpis
-  python cliente_api.py govstake GET /dashboard      (ruta libre)
+  python cliente_api.py govstake GET /resumen      (ruta libre dentro de /public)
+
+La clase ClientePAE (abajo) sirve ademas para las rutas privadas si el
+administrador entrega un usuario: ver README.md.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import urllib.error
 import urllib.parse
@@ -32,24 +31,18 @@ APIS = {
     "govstake": "https://govstake-api.onrender.com/api/v1",
 }
 
-# Atajos de lectura por API: nombre -> (ruta, parametros por defecto)
+# Atajos de la API publica: nombre -> (ruta, parametros por defecto)
 ATAJOS = {
     "xroad": {
-        "entities": ("/entities/", {"skip": 0, "limit": 20}),
-        "services": ("/services/", {"skip": 0, "limit": 20}),
-        "sectors": ("/sectors/", {}),
-        "kpis": ("/dashboard/kpis", {}),
-        "maturity-levels": ("/maturity/levels", {}),
-        "assessments": ("/maturity/assessments", {"skip": 0, "limit": 20}),
-        "graph": ("/relationships/graph", {}),
+        "entities": ("/public/entities", {"skip": 0, "limit": 20}),
+        "services": ("/public/services", {"skip": 0, "limit": 20}),
+        "sectors": ("/public/sectors", {}),
+        "kpis": ("/public/kpis", {}),
     },
     "govstake": {
-        "actors": ("/actors", {"page": 1, "page_size": 20}),
-        "dashboard": ("/dashboard", {}),
-        "matriz": ("/matriz", {}),
-        "compromisos": ("/compromisos", {}),
-        "alertas": ("/alertas", {}),
-        "relacionamientos": ("/relacionamientos", {}),
+        "actors": ("/public/actors", {"page": 1, "page_size": 20}),
+        "resumen": ("/public/resumen", {}),
+        "tipos": ("/public/tipos", {}),
     },
 }
 
@@ -139,6 +132,14 @@ class ClientePAE:
             return self._request("GET", ruta, params=params)
 
 
+def consultar_publico(api: str, ruta: str, params=None, base_url: str | None = None):
+    """GET a la API publica, sin login. ``ruta`` es relativa a /public (p. ej. "/entities")."""
+    if not ruta.startswith("/public"):
+        ruta = "/public" + ruta
+    cliente = ClientePAE(base_url or APIS[api], email="", password="")
+    return cliente._request("GET", ruta, params=params, auth=False)
+
+
 def _main() -> int:
     parser = argparse.ArgumentParser(description="Cliente de consumo de las APIs PAE 2026")
     parser.add_argument("api", choices=APIS.keys(), help="API a consumir")
@@ -146,22 +147,18 @@ def _main() -> int:
         "recurso",
         help="atajo (p. ej. entities, actors, kpis) o 'GET' seguido de una ruta libre",
     )
-    parser.add_argument("ruta", nargs="?", help="ruta libre cuando recurso es GET, p. ej. /dashboard")
+    parser.add_argument("ruta", nargs="?", help="ruta libre dentro de /public cuando recurso es GET, p. ej. /resumen")
     parser.add_argument("--limit", type=int, help="cantidad de registros (limit o page_size)")
     parser.add_argument("--base-url", help="sobrescribe la URL base (p. ej. http://localhost:8000/api/v1)")
     args = parser.parse_args()
 
-    email = os.environ.get("PAE_API_EMAIL")
-    password = os.environ.get("PAE_API_PASSWORD")
-    if not email or not password:
-        print("Define PAE_API_EMAIL y PAE_API_PASSWORD antes de ejecutar.", file=sys.stderr)
-        return 2
-
     if args.recurso.upper() == "GET":
         if not args.ruta:
-            print("Indica la ruta, p. ej.: GET /dashboard", file=sys.stderr)
+            print("Indica la ruta, p. ej.: GET /resumen", file=sys.stderr)
             return 2
         ruta, params = args.ruta, {}
+        if not ruta.startswith("/public"):
+            ruta = "/public" + ruta
     else:
         atajos = ATAJOS[args.api]
         if args.recurso not in atajos:
@@ -174,11 +171,8 @@ def _main() -> int:
             if clave:
                 params[clave] = args.limit
 
-    cliente = ClientePAE(args.base_url or APIS[args.api], email, password)
     try:
-        usuario = cliente.login()
-        print(f"Sesion iniciada como {usuario.get('email')} ({usuario.get('role')})", file=sys.stderr)
-        resultado = cliente.get(ruta, params)
+        resultado = consultar_publico(args.api, ruta, params, args.base_url)
     except ErrorAPI as e:
         print(f"Error de la API: {e}", file=sys.stderr)
         return 1

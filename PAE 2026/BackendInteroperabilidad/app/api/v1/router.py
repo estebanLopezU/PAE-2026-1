@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from .endpoints import auth, sectors, entities, services, maturity, dashboard, reports, ai_analysis, interoperability, relationships, agentgd
+from .endpoints import auth, sectors, entities, services, maturity, dashboard, reports, ai_analysis, interoperability, relationships, agentgd, public
 
 api_router = APIRouter()
 
@@ -14,4 +14,4 @@ api_router.include_router(ai_analysis.router, prefix="/ai", tags=["Análisis IA"
 api_router.include_router(interoperability.router, prefix="/interop", tags=["Interoperabilidad"])
 api_router.include_router(relationships.router, prefix="/relationships", tags=["Relaciones"])
 api_router.include_router(agentgd.router, prefix="/agentgd", tags=["AgentGD"])
-
+api_router.include_router(public.router, prefix="/public", tags=["API publica (sin login)"])

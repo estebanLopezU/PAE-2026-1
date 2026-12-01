@@ -1,75 +1,89 @@
-# Cliente API PAE 2026
+# API pública PAE 2026 — guía de consumo
 
-Cliente simple, en Python, para consumir **en solo lectura** las APIs del proyecto:
+Las dos APIs del proyecto tienen rutas **públicas de solo lectura**: no hace falta registrarse, ni correo, ni contraseña, ni token. Son gratuitas.
 
-| API | Base URL |
-|---|---|
-| `xroad` — Interoperabilidad X-Road | `https://xroad-api.onrender.com/api/v1` |
-| `govstake` — GOVStake 360 | `https://govstake-api.onrender.com/api/v1` |
+| API | URL base pública | Documentación (Swagger) |
+|---|---|---|
+| X-Road Interoperabilidad | `https://xroad-api.onrender.com/api/v1/public` | `https://xroad-api.onrender.com/api/docs` |
+| GOVStake 360 | `https://govstake-api.onrender.com/api/v1/public` | `https://govstake-api.onrender.com/api/docs` |
 
-No requiere instalar dependencias: solo Python 3.8 o superior.
+## 1. Rutas disponibles
 
-## 1. Credenciales
+### X-Road Interoperabilidad
 
-El administrador entrega el usuario `viewer` y la contraseña por un canal privado. Defínelos como variables de entorno (no los escribas en el código):
+| Ruta | Qué devuelve | Parámetros opcionales |
+|---|---|---|
+| `GET /entities` | Entidades públicas, su sector, estado X-Road y nivel de madurez | `skip`, `limit` (máx. 200), `sector_id`, `department`, `xroad_status`, `search` |
+| `GET /entities/{id}` | Una entidad | — |
+| `GET /sectors` | Sectores y número de entidades | — |
+| `GET /services` | Catálogo de servicios activos | `skip`, `limit`, `entity_id`, `protocol` |
+| `GET /kpis` | Indicadores generales (conexión X-Road, madurez) | `sector` |
 
-```powershell
-# PowerShell
-$env:PAE_API_EMAIL = "companero@dominio.com"
-$env:PAE_API_PASSWORD = "CONTRASENA_ENTREGADA"
-```
+### GOVStake 360
+
+| Ruta | Qué devuelve | Parámetros opcionales |
+|---|---|---|
+| `GET /actors` | Actores con tipo, ubicación, clasificación Mitchell y prioridad | `page`, `page_size` (máx. 200), `tipo`, `departamento` |
+| `GET /actors/{id}` | Un actor | — |
+| `GET /resumen` | Totales por tipo, clasificación y prioridad | — |
+| `GET /tipos` | Tipos de actor | — |
+
+## 2. Ejemplos
+
+**Navegador:** abrir directamente
+`https://xroad-api.onrender.com/api/v1/public/entities?limit=5`
+
+**curl:**
 
 ```bash
-# Bash
-export PAE_API_EMAIL="companero@dominio.com"
-export PAE_API_PASSWORD="CONTRASENA_ENTREGADA"
+curl "https://xroad-api.onrender.com/api/v1/public/entities?limit=5"
+curl "https://govstake-api.onrender.com/api/v1/public/actors?page=1&page_size=10"
 ```
 
-## 2. Uso desde la terminal
+**JavaScript** (funciona también desde una página web, la API permite cualquier origen):
+
+```javascript
+const r = await fetch("https://xroad-api.onrender.com/api/v1/public/entities?limit=10");
+const datos = await r.json();
+console.log(datos.total, datos.items);
+```
+
+**Python:**
+
+```python
+import requests
+
+r = requests.get(
+    "https://govstake-api.onrender.com/api/v1/public/actors",
+    params={"page": 1, "page_size": 20},
+    timeout=90,
+)
+print(r.json())
+```
+
+## 3. Cliente incluido (`cliente_api.py`)
+
+Script en Python sin dependencias (Python 3.8+):
 
 ```bash
 python cliente_api.py xroad entities --limit 5
 python cliente_api.py xroad kpis
 python cliente_api.py govstake actors --limit 10
-python cliente_api.py govstake dashboard
-
-# Cualquier otra ruta GET
-python cliente_api.py govstake GET /reportes
-```
-
-Atajos disponibles:
-
-- **xroad:** `entities`, `services`, `sectors`, `kpis`, `maturity-levels`, `assessments`, `graph`
-- **govstake:** `actors`, `dashboard`, `matriz`, `compromisos`, `alertas`, `relacionamientos`
-
-La respuesta se imprime como JSON, así que se puede guardar en un archivo:
-
-```bash
+python cliente_api.py govstake resumen
+python cliente_api.py govstake GET /actors/3     # cualquier ruta pública
 python cliente_api.py xroad entities --limit 100 > entidades.json
 ```
 
-## 3. Uso desde tu propio código
+Desde código:
 
 ```python
-import os
-from cliente_api import ClientePAE
+from cliente_api import consultar_publico
 
-api = ClientePAE(
-    "https://xroad-api.onrender.com/api/v1",
-    os.environ["PAE_API_EMAIL"],
-    os.environ["PAE_API_PASSWORD"],
-)
-api.login()
-entidades = api.get("/entities/", {"skip": 0, "limit": 10})
-print(entidades)
+entidades = consultar_publico("xroad", "/entities", {"limit": 10})
 ```
-
-El cliente renueva el token por su cuenta cuando expira (dura 2 horas).
 
 ## 4. Notas
 
-- El plan gratuito de Render duerme los servicios: **el primer request puede tardar ~50 s**.
-- El usuario `viewer` solo puede leer; las operaciones de escritura responden `403`.
-- Hay límite de peticiones por minuto; si recibes `429`, espera un momento.
-- Para apuntar a un backend local: `--base-url http://localhost:8000/api/v1`.
-- Documentación interactiva (Swagger): `https://xroad-api.onrender.com/api/docs` y `https://govstake-api.onrender.com/api/docs`.
+- **El primer request puede tardar ~50 s**: el plan gratuito de Render duerme el servicio tras 15 min sin uso. Usa un timeout amplio (60–90 s).
+- Hay un límite de peticiones por minuto; si recibes `429`, espera un momento.
+- Por protección de datos personales (Ley 1581 de 2012) la API pública **no** incluye correos, teléfonos, cargos ni nombres de personas naturales. Para eso existe la API privada con usuario, que entrega el administrador (ver `informacion/ACCESO_API_COMPANERO.md`).
