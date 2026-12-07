@@ -143,29 +143,28 @@ curl -X POST https://xroad-api.onrender.com/api/v1/auth/login `
 | Qué cambiaste | Cómo se publica |
 |---|---|
 | Backends (`BackendGovstacke`, `BackendInteroperabilidad`) o `render.yaml` | `git push` → **Render redespliega solo** (auto-deploy activo sobre `main`) |
-| Frontends (`PortalEntrada`, `FrontendGovstacke`, `FrontendInteroperabilidad`) | `git push` → **GitHub Actions** publica solo las carpetas que cambiaron |
+| Frontends (`PortalEntrada`, `FrontendGovstacke`, `FrontendInteroperabilidad`) | `git push` → **Vercel redespliega solo** (integración Git sobre `main`) |
 
 ### Despliegue automático de los frontends
 
-El workflow `.github/workflows/vercel-deploy.yml` se ejecuta en cada push a
-`main`. Detecta qué carpeta cambió y publica en Vercel únicamente esos
-proyectos, usando el token guardado en el secret `VERCEL_TOKEN`.
+Los tres proyectos de Vercel están conectados al repositorio de GitHub
+(`estebanLopezU/PAE-2026-1`, rama de producción `main`). Cada push a `main`
+publica los tres, cada uno desde su **Root Directory**:
 
-- GOVStake 360 → `PAE 2026/FrontendGovstacke`
-- Interoperabilidad → `PAE 2026/FrontendInteroperabilidad`
-- Portal de entrada → `PAE 2026/PortalEntrada`
+- GOVStake 360 (`pae-govstake`) → `PAE 2026/FrontendGovstacke`
+- Interoperabilidad (`pae-interop`) → `PAE 2026/FrontendInteroperabilidad`
+- Portal de entrada (`pae-portal`) → `PAE 2026/PortalEntrada`
 
-Si cambias algo compartido y quieres publicar los tres, entra en **Actions →
-Desplegar frontends en Vercel → Run workflow** (con `forzar` activo).
+Para volver a publicar sin cambiar código: panel de Vercel → proyecto →
+**Deployments → Redeploy**.
 
-> **Por qué Actions y no la integración Git de Vercel:** la cuenta de Vercel no
-> tiene la conexión de login con GitHub, así que Vercel no puede leer el repo
-> directamente. El workflow usa `VERCEL_TOKEN` y los IDs de proyecto, que ya
-> están configurados. No hace falta volver a tocar el panel.
+> **Despliegue manual con la CLI:** como el Root Directory ya no es la raíz,
+> `vercel deploy --prod` debe ejecutarse desde la **raíz del repositorio**, no
+> desde la carpeta del frontend.
 >
-> Si algún día conectas Vercel a GitHub, recuerda poner el **Root Directory** de
-> cada proyecto en `PAE 2026/<carpeta del frontend>` y replicar las variables
-> `VITE_*` en el entorno **Preview**.
+> **Entorno Preview:** las variables `VITE_*` solo están definidas en
+> **Production**. Si se usan despliegues de vista previa (ramas o pull
+> requests), hay que replicarlas en el entorno **Preview**.
 
 ### Despliegue manual (si hiciera falta)
 
