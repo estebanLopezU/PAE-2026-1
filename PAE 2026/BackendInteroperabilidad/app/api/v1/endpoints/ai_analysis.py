@@ -2,11 +2,12 @@
 AI Analysis endpoints for X-Road Interoperability Mapper
 """
 from fastapi import APIRouter, HTTPException, Depends
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from typing import List, Dict, Optional
 from ....database import get_db
 from ....models.entity import Entity
 from ....models.maturity import MaturityAssessment
+from ....services.consultas import ultima_evaluacion_por_entidad
 from ....services.ai_analyzer import ai_analyzer, convert_numpy_types
 from pydantic import BaseModel
 from ....security import get_current_user, require_admin
@@ -256,7 +257,7 @@ async def get_cluster_insights(
     Get insights about entity clusters
     """
     # Get entities
-    query = db.query(Entity).filter(Entity.is_active == True)
+    query = db.query(Entity).options(selectinload(Entity.services)).filter(Entity.is_active == True)
     
     if sector_id:
         query = query.filter(Entity.sector_id == sector_id)
@@ -266,12 +267,11 @@ async def get_cluster_insights(
     if not entities:
         raise HTTPException(status_code=404, detail="No entities found")
     
-    # Prepare entities data
+    # Prepare entities data (una sola consulta para las ultimas evaluaciones)
+    ultimas = ultima_evaluacion_por_entidad(db)
     entities_data = []
     for entity in entities:
-        latest_assessment = db.query(MaturityAssessment).filter(
-            MaturityAssessment.entity_id == entity.id
-        ).order_by(MaturityAssessment.assessment_date.desc()).first()
+        latest_assessment = ultimas.get(entity.id)
         
         entities_data.append({
             'id': entity.id,

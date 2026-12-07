@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from ....security import get_current_user
 from typing import Any
 from fastapi.responses import StreamingResponse
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from collections import Counter, defaultdict
 import csv
 import io
@@ -16,6 +16,7 @@ from ....models.entity import Entity
 from ....models.service import Service
 from ....models.maturity import MaturityAssessment
 from ....models.sector import Sector
+from ....services.consultas import ultima_evaluacion_por_entidad
 
 router = APIRouter()
 
@@ -244,6 +245,23 @@ def _build_excel_response(
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": f"attachment; filename={filename}"},
     )
+
+
+@router.get("/summary")
+def get_reports_summary(
+    db: Session = Depends(get_db),
+    current_user: Any = Depends(get_current_user)
+):
+    """Cuantos registros trae cada reporte, con los mismos filtros de la exportacion."""
+    return {
+        "entities": db.query(Entity).filter(Entity.is_active == True).count(),
+        "services": db.query(Service).join(Entity, Service.entity_id == Entity.id).filter(
+            Service.status == "active"
+        ).count(),
+        "assessments": db.query(MaturityAssessment).join(
+            Entity, MaturityAssessment.entity_id == Entity.id
+        ).count(),
+    }
 
 
 @router.get("/entities/csv")
@@ -712,7 +730,10 @@ def download_maturity_xlsx(
     # =====================
     # Análisis profesional por entidad (última evaluación)
     # =====================
-    entities = db.query(Entity).filter(Entity.is_active == True).all()
+    entities = db.query(Entity).options(joinedload(Entity.sector)).filter(
+        Entity.is_active == True
+    ).all()
+    ultimas = ultima_evaluacion_por_entidad(db)
 
     entity_rows = []
     action_rows = []
@@ -720,9 +741,7 @@ def download_maturity_xlsx(
     sector_acc = defaultdict(lambda: {"count": 0, "connected": 0, "score_sum": 0.0})
 
     for entity in entities:
-        latest = db.query(MaturityAssessment).filter(
-            MaturityAssessment.entity_id == entity.id
-        ).order_by(MaturityAssessment.assessment_date.desc()).first()
+        latest = ultimas.get(entity.id)
 
         maturity_score = _safe_float(latest.overall_score if latest else 0)
         conn_status = _normalize_xroad_status(entity.xroad_status)
