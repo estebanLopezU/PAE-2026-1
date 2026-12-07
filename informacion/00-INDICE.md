@@ -21,6 +21,7 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 | **08** | `MATRIZ_TRAZABILIDAD_GOVSTAKE.md` | **Trazabilidad PAE → código** de GOVStake 360 (requisitos G1–G22 y su implementación) |
 | **09** | `MATRIZ_TRAZABILIDAD_INTEROPERABILIDAD.md` | **Trazabilidad PAE → código** de Interoperabilidad X-Road (requisitos R1+ y su implementación) |
 | **10** | `SECURITY_HARDENING.md` | **Seguridad y endurecimiento** (JWT, roles, rate limiting, auditoría) de ambos microservicios |
+| **—** | `METODOLOGIA_MADUREZ.md` | **Evaluación de madurez**: origen en el modelo de MinTIC, los cuatro dominios y cómo se calcula la estimación automática |
 
 ---
 

@@ -46,7 +46,7 @@ async def analyze_entity(
     # Get latest assessment if exists
     latest_assessment = db.query(MaturityAssessment).filter(
         MaturityAssessment.entity_id == entity.id
-    ).order_by(MaturityAssessment.assessment_date.desc()).first()
+    ).order_by(MaturityAssessment.assessment_date.desc(), MaturityAssessment.id.desc()).first()
     
     # Use existing data or sensible defaults if no assessment exists
     if latest_assessment:
@@ -113,7 +113,7 @@ async def analyze_sector(
     for entity in entities:
         latest_assessment = db.query(MaturityAssessment).filter(
             MaturityAssessment.entity_id == entity.id
-        ).order_by(MaturityAssessment.assessment_date.desc()).first()
+        ).order_by(MaturityAssessment.assessment_date.desc(), MaturityAssessment.id.desc()).first()
         
         entities_data.append({
             'id': entity.id,
@@ -216,7 +216,7 @@ async def get_recommendations(
     # Get latest assessment
     latest_assessment = db.query(MaturityAssessment).filter(
         MaturityAssessment.entity_id == entity.id
-    ).order_by(MaturityAssessment.assessment_date.desc()).first()
+    ).order_by(MaturityAssessment.assessment_date.desc(), MaturityAssessment.id.desc()).first()
     
     # Prepare entity data
     entity_data = {
@@ -319,7 +319,7 @@ async def predict_maturity(
     # Get latest assessment
     latest_assessment = db.query(MaturityAssessment).filter(
         MaturityAssessment.entity_id == entity.id
-    ).order_by(MaturityAssessment.assessment_date.desc()).first()
+    ).order_by(MaturityAssessment.assessment_date.desc(), MaturityAssessment.id.desc()).first()
     
     # Prepare entity data
     entity_data = {

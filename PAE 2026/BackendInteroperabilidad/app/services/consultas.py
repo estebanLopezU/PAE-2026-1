@@ -13,7 +13,7 @@ def ultima_evaluacion_por_entidad(db: Session) -> dict:
     """
     ultimas = {}
     evaluaciones = db.query(MaturityAssessment).order_by(
-        MaturityAssessment.assessment_date.desc()
+        MaturityAssessment.assessment_date.desc(), MaturityAssessment.id.desc()
     )
     for evaluacion in evaluaciones:
         ultimas.setdefault(evaluacion.entity_id, evaluacion)

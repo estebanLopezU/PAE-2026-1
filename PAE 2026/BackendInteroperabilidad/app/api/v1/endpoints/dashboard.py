@@ -206,7 +206,7 @@ def get_entity_maturity_radar(
     
     assessment = db.query(MaturityAssessment).filter(
         MaturityAssessment.entity_id == entity_id
-    ).order_by(MaturityAssessment.assessment_date.desc()).first()
+    ).order_by(MaturityAssessment.assessment_date.desc(), MaturityAssessment.id.desc()).first()
     
     if not assessment:
         return {

@@ -10,6 +10,8 @@ from ....models.sector import Sector
 from ....models.maturity import MaturityAssessment
 from ....schemas.entity import Entity as EntitySchema, EntityCreate, EntityUpdate, EntityList
 from ....security import require_admin, get_current_user
+from ....models.service import Service
+from ....services.madurez_automatica import reevaluar_si_automatica
 
 router = APIRouter()
 
@@ -51,7 +53,7 @@ def list_entities(
         # Get latest maturity level
         latest_maturity = db.query(MaturityAssessment).filter(
             MaturityAssessment.entity_id == entity.id
-        ).order_by(MaturityAssessment.assessment_date.desc()).first()
+        ).order_by(MaturityAssessment.assessment_date.desc(), MaturityAssessment.id.desc()).first()
         entity.maturity_level = latest_maturity.overall_level if latest_maturity else None
     
     return EntityList(
@@ -77,7 +79,7 @@ def get_entity(
     entity.services_count = len(entity.services) if entity.services else 0
     latest_maturity = db.query(MaturityAssessment).filter(
         MaturityAssessment.entity_id == entity.id
-    ).order_by(MaturityAssessment.assessment_date.desc()).first()
+    ).order_by(MaturityAssessment.assessment_date.desc(), MaturityAssessment.id.desc()).first()
     entity.maturity_level = latest_maturity.overall_level if latest_maturity else None
     
     return entity
@@ -105,9 +107,13 @@ def create_entity(
     db.commit()
     db.refresh(db_entity)
     
+    # Toda entidad nueva recibe una estimacion automatica de madurez.
+    evaluacion = reevaluar_si_automatica(db, db_entity.id)
+    db.refresh(db_entity)
+
     db_entity.sector_name = sector.name
     db_entity.services_count = 0
-    db_entity.maturity_level = None
+    db_entity.maturity_level = evaluacion.overall_level if evaluacion else None
     
     return db_entity
 
@@ -129,6 +135,8 @@ def update_entity(
         setattr(db_entity, field, value)
     
     db.commit()
+    # Si la madurez vigente es una estimacion automatica, se recalcula con los datos nuevos.
+    reevaluar_si_automatica(db, entity_id)
     db.refresh(db_entity)
     
     db_entity.sector_name = db_entity.sector.name if db_entity.sector else None
@@ -148,6 +156,9 @@ def delete_entity(
     if not db_entity:
         raise HTTPException(status_code=404, detail="Entity not found")
     
+    # Las evaluaciones y los servicios dependen de la entidad: se eliminan con ella.
+    db.query(MaturityAssessment).filter(MaturityAssessment.entity_id == entity_id).delete(synchronize_session=False)
+    db.query(Service).filter(Service.entity_id == entity_id).delete(synchronize_session=False)
     db.delete(db_entity)
     db.commit()
     return None

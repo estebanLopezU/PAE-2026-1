@@ -8,6 +8,13 @@ from ....models.maturity import MaturityAssessment
 from ....models.entity import Entity
 from ....schemas.maturity import MaturityAssessment as MaturitySchema, MaturityAssessmentCreate, MaturityAssessmentUpdate, MATURITY_LEVELS
 from ....security import require_admin, get_current_user
+from ....services.madurez_automatica import (
+    EVALUADOR_AUTOMATICO,
+    METODOLOGIA,
+    calcular_madurez,
+    evaluar_entidad,
+)
+from ....models.service import Service
 
 router = APIRouter()
 
@@ -76,7 +83,7 @@ def get_latest_assessment(
     
     assessment = db.query(MaturityAssessment).filter(
         MaturityAssessment.entity_id == entity_id
-    ).order_by(MaturityAssessment.assessment_date.desc()).first()
+    ).order_by(MaturityAssessment.assessment_date.desc(), MaturityAssessment.id.desc()).first()
     
     if not assessment:
         raise HTTPException(status_code=404, detail="No assessments found for this entity")
@@ -153,103 +160,91 @@ def delete_assessment(
     return None
 
 
+@router.get("/methodology")
+def get_methodology(current_user: Dict[str, Any] = Depends(get_current_user)):
+    """Criterios, lineamientos y pesos de la estimacion automatica de madurez."""
+    return {
+        "referencia": "Modelo de Madurez del Marco de Interoperabilidad para Gobierno Digital (MinTIC)",
+        "alcance": (
+            "Estimación a partir de los datos registrados en la plataforma. "
+            "No reemplaza el autodiagnóstico oficial que la entidad diligencia en el formato de MinTIC."
+        ),
+        "evaluador": EVALUADOR_AUTOMATICO,
+        "puntaje_global": "Promedio simple de los cuatro dominios (0-100)",
+        "niveles": {"1": "0-24", "2": "25-49", "3": "50-74", "4": "75-100"},
+        "dominios": METODOLOGIA,
+    }
+
+
+@router.get("/entity/{entity_id}/estimate")
+def preview_estimate(
+    entity_id: int,
+    db: Session = Depends(get_db),
+    current_user: Dict[str, Any] = Depends(get_current_user),
+):
+    """Calcula la estimacion de una entidad y muestra el detalle por criterio, sin guardarla."""
+    entity = db.query(Entity).filter(Entity.id == entity_id).first()
+    if not entity:
+        raise HTTPException(status_code=404, detail="Entity not found")
+    servicios = db.query(Service).filter(Service.entity_id == entity_id).all()
+    return {"entity_id": entity_id, "entity_name": entity.name, **calcular_madurez(entity, servicios)}
+
+
+@router.post("/entity/{entity_id}/estimate", response_model=MaturitySchema)
+def estimate_entity(
+    entity_id: int,
+    overwrite: bool = False,
+    db: Session = Depends(get_db),
+    current_user: Dict[str, Any] = Depends(require_admin),
+):
+    """Genera o recalcula la estimacion automatica de una entidad.
+
+    Si la ultima evaluacion la hizo una persona no se modifica, salvo con
+    `overwrite=true`, que agrega la estimacion como evaluacion mas reciente.
+    """
+    entity = db.query(Entity).filter(Entity.id == entity_id).first()
+    if not entity:
+        raise HTTPException(status_code=404, detail="Entity not found")
+    evaluacion = evaluar_entidad(db, entity, forzar=overwrite)
+    if evaluacion is None:
+        raise HTTPException(
+            status_code=409,
+            detail="La entidad ya tiene una evaluación registrada por una persona. Usa overwrite=true para agregar la estimación.",
+        )
+    db.commit()
+    db.refresh(evaluacion)
+    evaluacion.entity_name = entity.name
+    return evaluacion
+
+
 @router.post("/assessments/generate-all")
 def generate_all_assessments(
     overwrite: bool = False,
     db: Session = Depends(get_db),
     current_user: Dict[str, Any] = Depends(require_admin),
 ):
-    """
-    Generate automatic maturity assessments for all entities that don't have one.
-    Uses entity data (xroad_status, services_count, etc.) to calculate maturity level.
+    """Estima la madurez de todas las entidades activas.
+
+    - Entidades sin evaluacion: se crea la estimacion.
+    - Entidades cuya ultima evaluacion es automatica: se recalcula.
+    - Entidades evaluadas por una persona o con datos iniciales: se omiten,
+      salvo con `overwrite=true`, que agrega la estimacion como la mas reciente.
     """
     entities = db.query(Entity).filter(Entity.is_active == True).all()
-    
+
     created_count = 0
     skipped_count = 0
-    
     for entity in entities:
-        # Check if entity already has assessment
-        existing = db.query(MaturityAssessment).filter(
-            MaturityAssessment.entity_id == entity.id
-        ).order_by(MaturityAssessment.assessment_date.desc()).first()
-        
-        if existing and not overwrite:
+        if evaluar_entidad(db, entity, forzar=overwrite) is None:
             skipped_count += 1
-            continue
-        
-        # Calculate maturity based on entity attributes
-        # Base score from 0-100
-        score = 0
-        
-        # X-Road status contributes 25 points max
-        if entity.xroad_status == 'connected':
-            score += 25
-        elif entity.xroad_status == 'pending':
-            score += 10
-        
-        # Services count contributes 25 points max (4+ services = 25 points)
-        services_count = len(entity.services) if entity.services else 0
-        score += min(services_count * 6.25, 25)
-        
-        # Website/email/phone contributes 20 points max
-        if entity.website:
-            score += 7
-        if entity.email:
-            score += 7
-        if entity.phone:
-            score += 6
-        
-        # Sector assignment contributes 15 points
-        if entity.sector_id:
-            score += 15
-        
-        # Coordinates contribute 15 points
-        if entity.latitude and entity.longitude:
-            score += 15
-        
-        # Determine level
-        if score >= 75:
-            level = 4
-        elif score >= 50:
-            level = 3
-        elif score >= 25:
-            level = 2
         else:
-            level = 1
-        
-        # Domain scores (simplified calculation)
-        technical_score = min(100, (score // 4) * 3 + (25 if entity.xroad_status == 'connected' else 0))
-        semantic_score = min(100, (services_count * 15) + (25 if entity.email else 0))
-        organizational_score = min(100, 50 + (25 if entity.sector_id else 0))
-        legal_score = min(100, 40 + (25 if entity.website else 0))
-        
-        # Create assessment
-        assessment = MaturityAssessment(
-            entity_id=entity.id,
-            overall_level=level,
-            overall_score=score,
-            legal_domain_score=legal_score,
-            organizational_domain_score=organizational_score,
-            semantic_domain_score=semantic_score,
-            technical_domain_score=technical_score,
-            has_api_documentation=level,
-            uses_standard_protocols=level,
-            has_data_quality=level - 1 if level > 1 else 1,
-            has_security_standards=level,
-            has_interoperability_policy=level - 1 if level > 1 else 1,
-            has_trained_personnel=level - 1 if level > 1 else 1,
-            assessor_name="Sistema Automático",
-            assessor_notes="Evaluación automática basada en datos de la entidad"
-        )
-        db.add(assessment)
-        created_count += 1
-    
+            created_count += 1
+
     db.commit()
-    
+
     return {
         "success": True,
-        "message": f"Evaluaciones generadas: {created_count}, omitidas: {skipped_count}",
+        "message": f"Evaluaciones generadas o actualizadas: {created_count}, omitidas: {skipped_count}",
         "created": created_count,
         "skipped": skipped_count,
         "total_entities": len(entities)

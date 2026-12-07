@@ -10,6 +10,7 @@ from ....models.entity import Entity
 from ....models.maturity import MaturityAssessment
 from ....schemas.service import Service as ServiceSchema, ServiceCreate, ServiceUpdate, ServiceList
 from ....security import require_admin, get_current_user
+from ....services.madurez_automatica import reevaluar_si_automatica
 
 router = APIRouter()
 
@@ -134,6 +135,8 @@ def create_service(
     db_service = Service(**payload)
     db.add(db_service)
     db.commit()
+    # Los servicios son evidencia de madurez: se recalcula la estimacion automatica.
+    reevaluar_si_automatica(db, entity.id)
     db.refresh(db_service)
     
     db_service.entity_name = entity.name
@@ -177,10 +180,13 @@ def update_service(
             update_data.get("protocol", db_service.protocol)
         )
 
+    entidad_anterior = db_service.entity_id
     for field, value in update_data.items():
         setattr(db_service, field, value)
     
     db.commit()
+    for afectada in {entidad_anterior, db_service.entity_id}:
+        reevaluar_si_automatica(db, afectada)
     db.refresh(db_service)
     db_service.entity_name = db_service.entity.name if db_service.entity else None
     
@@ -213,8 +219,10 @@ def delete_service(
     if not db_service:
         raise HTTPException(status_code=404, detail="Service not found")
     
+    entidad_afectada = db_service.entity_id
     db.delete(db_service)
     db.commit()
+    reevaluar_si_automatica(db, entidad_afectada)
     return None
 
 
@@ -244,7 +252,7 @@ def generate_all_services(
         
         assessment = db.query(MaturityAssessment).filter(
             MaturityAssessment.entity_id == entity.id
-        ).order_by(MaturityAssessment.assessment_date.desc()).first()
+        ).order_by(MaturityAssessment.assessment_date.desc(), MaturityAssessment.id.desc()).first()
         
         if assessment:
             num_services = assessment.overall_level
