@@ -34,6 +34,22 @@ if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
+# ---------- 0.5. Archivos .env de los backends ----------
+# Los .env no se versionan. Si faltan, se crean desde .env.example con un
+# secreto JWT aleatorio; sin ellos los backends no arrancan.
+foreach ($backend in 'BackendInteroperabilidad', 'BackendGovstacke') {
+    $envFile = Join-Path $base "$backend\.env"
+    $example = Join-Path $base "$backend\.env.example"
+    if ((Test-Path $envFile) -or -not (Test-Path $example)) { continue }
+    $bytes = New-Object byte[] 32
+    [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+    $secret = -join ($bytes | ForEach-Object { $_.ToString('x2') })
+    $content = (Get-Content $example -Raw) -replace 'JWT_SECRET_KEY="[^"]*"', "JWT_SECRET_KEY=`"$secret`""
+    [System.IO.File]::WriteAllText($envFile, $content, (New-Object System.Text.UTF8Encoding $false))
+    Write-Host "[!] Se creo $backend\.env desde la plantilla." -ForegroundColor Yellow
+    Write-Host "    Edita ADMIN_EMAIL, ADMIN_PASSWORD y ANALYST_PASSWORD antes de usarlo fuera de tu maquina." -ForegroundColor Yellow
+}
+
 # ---------- 1. Docker: backends + frontend interop ----------
 Write-Host ''
 Write-Host '[1/3] Docker Compose: backends + frontend interop...' -ForegroundColor Cyan

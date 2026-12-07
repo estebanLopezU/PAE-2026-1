@@ -1,0 +1,79 @@
+name: Pruebas
+
+# Corre las pruebas de los dos backends y de los frontends, y comprueba que los
+# tres frontends compilan. No despliega nada: Render y Vercel publican por su
+# cuenta con cada push a main.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend - ${{ matrix.nombre }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nombre: Interoperabilidad
+            carpeta: PAE 2026/BackendInteroperabilidad
+          - nombre: GOVStake 360
+            carpeta: PAE 2026/BackendGovstacke
+    defaults:
+      run:
+        working-directory: ${{ matrix.carpeta }}
+    env:
+      # Valores solo para las pruebas: usan SQLite en memoria y no tocan datos reales.
+      JWT_SECRET_KEY: secreto-solo-para-pruebas
+      ADMIN_EMAIL: admin@pruebas.gov.co
+      ADMIN_PASSWORD: clave-admin-pruebas
+      ANALYST_EMAIL: analista@pruebas.gov.co
+      ANALYST_PASSWORD: clave-analista-pruebas
+      DATABASE_URL: sqlite:///./pruebas.db
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ${{ matrix.carpeta }}/requirements*.txt
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+      - name: Ejecutar pruebas
+        run: python -m pytest -q
+
+  frontend:
+    name: Frontend - ${{ matrix.nombre }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nombre: Interoperabilidad
+            carpeta: PAE 2026/FrontendInteroperabilidad
+          - nombre: GOVStake 360
+            carpeta: PAE 2026/FrontendGovstacke
+          - nombre: Portal de entrada
+            carpeta: PAE 2026/PortalEntrada
+    defaults:
+      run:
+        working-directory: ${{ matrix.carpeta }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar dependencias
+        # El frontend de Interoperabilidad no versiona su package-lock.json.
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Ejecutar pruebas
+        run: npm test --if-present
+      - name: Compilar
+        run: npm run build

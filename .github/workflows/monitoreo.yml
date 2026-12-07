@@ -1,0 +1,40 @@
+name: Monitoreo
+
+# Comprueba cada 6 horas que las APIs y los sitios en produccion responden.
+# Si algo falla, el workflow queda en rojo y GitHub avisa por correo.
+#
+# El intervalo es amplio a proposito: cada chequeo despierta los servicios del
+# plan gratuito de Render, y mantenerlos siempre encendidos agotaria sus horas
+# mensuales.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  salud:
+    name: Salud de produccion
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar APIs y sitios
+        run: |
+          fallos=0
+          comprobar() {
+            # Reintenta varios minutos: el plan gratuito de Render tarda en despertar.
+            if curl --silent --show-error --fail --output /dev/null \
+                 --max-time 60 --retry 6 --retry-delay 20 --retry-all-errors "$1"; then
+              echo "OK     $1"
+            else
+              echo "::error::No responde: $1"
+              fallos=$((fallos + 1))
+            fi
+          }
+          comprobar https://xroad-api.onrender.com/api/health
+          comprobar https://govstake-api.onrender.com/api/health
+          comprobar https://xroad-api.onrender.com/api/v1/public/kpis
+          comprobar https://govstake-api.onrender.com/api/v1/public/resumen
+          comprobar https://pae-portal.vercel.app
+          comprobar https://pae-interop.vercel.app
+          comprobar https://pae-govstake.vercel.app
+          exit "$fallos"
