@@ -12,6 +12,7 @@ from ....schemas.entity import Entity as EntitySchema, EntityCreate, EntityUpdat
 from ....security import require_admin, get_current_user
 from ....models.service import Service
 from ....services.madurez_automatica import reevaluar_si_automatica
+from .services import crear_servicios_base
 
 router = APIRouter()
 
@@ -107,12 +108,23 @@ def create_entity(
     db.commit()
     db.refresh(db_entity)
     
+    # Una entidad conectada a X-Road recibe los servicios del catalogo base.
+    servicios_creados = 0
+    if (db_entity.xroad_status or "").strip().lower() == "connected":
+        try:
+            servicios_creados = crear_servicios_base(db, db_entity, cantidad=2, marcar=True)
+            db.commit()
+        except Exception as exc:  # noqa: BLE001
+            db.rollback()
+            servicios_creados = 0
+            print(f"[entidades] No se pudieron crear los servicios base de {db_entity.id}: {exc}")
+
     # Toda entidad nueva recibe una estimacion automatica de madurez.
     evaluacion = reevaluar_si_automatica(db, db_entity.id)
     db.refresh(db_entity)
 
     db_entity.sector_name = sector.name
-    db_entity.services_count = 0
+    db_entity.services_count = servicios_creados
     db_entity.maturity_level = evaluacion.overall_level if evaluacion else None
     
     return db_entity

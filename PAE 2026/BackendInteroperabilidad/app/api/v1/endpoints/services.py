@@ -51,6 +51,44 @@ def next_service_sequence(db: Session, entity_id: int, category: Optional[str]) 
     return count + 1
 
 
+SERVICIOS_BASE = [
+    {"name": "Consulta de Identificación", "category": "Consulta", "protocol": "REST"},
+    {"name": "Validación de Datos", "category": "Validación", "protocol": "REST"},
+    {"name": "Consulta de Estados", "category": "Consulta", "protocol": "REST"},
+    {"name": "Autenticación de Usuarios", "category": "Autenticación", "protocol": "X-Road"},
+]
+
+NOTA_SERVICIO_BASE = (
+    " Asignado automáticamente desde el catálogo base de la plataforma: "
+    "verificar contra el catálogo oficial de X-Road."
+)
+
+
+def crear_servicios_base(db: Session, entity: Entity, cantidad: int = 2, marcar: bool = False) -> int:
+    """Crea los servicios del catalogo base para una entidad conectada a X-Road.
+
+    No consulta X-Road: el conector de la plataforma es simulado. Devuelve cuantos
+    servicios creo. No hace commit.
+    """
+    creados = 0
+    for i, svc in enumerate(SERVICIOS_BASE[:max(0, cantidad)]):
+        code = build_official_service_code(entity, svc["category"], i + 1)
+        if db.query(Service).filter(Service.code == code).first():
+            continue
+        descripcion = build_default_service_description(entity, svc["category"], svc["protocol"])
+        db.add(Service(
+            entity_id=entity.id,
+            name=svc["name"],
+            code=code,
+            description=descripcion + (NOTA_SERVICIO_BASE if marcar else ""),
+            protocol=svc["protocol"],
+            category=svc["category"],
+            status="active",
+        ))
+        creados += 1
+    return creados
+
+
 @router.get("/", response_model=ServiceList)
 def list_services(
     skip: int = Query(0, ge=0),
@@ -259,36 +297,7 @@ def generate_all_services(
         else:
             num_services = 2
         
-        services_to_create = [
-            {"name": "Consulta de Identificación", "category": "Consulta", "protocol": "REST"},
-            {"name": "Validación de Datos", "category": "Validación", "protocol": "REST"},
-            {"name": "Consulta de Estados", "category": "Consulta", "protocol": "REST"},
-            {"name": "Autenticación de Usuarios", "category": "Autenticación", "protocol": "X-Road"},
-        ]
-        
-        for i in range(min(num_services, len(services_to_create))):
-            svc = services_to_create[i]
-            code = build_official_service_code(entity, svc["category"], i + 1)
-            
-            existing = db.query(Service).filter(
-                Service.entity_id == entity.id,
-                Service.code == code
-            ).first()
-            
-            if existing:
-                continue
-            
-            service = Service(
-                entity_id=entity.id,
-                name=svc["name"],
-                code=code,
-                description=build_default_service_description(entity, svc["category"], svc["protocol"]),
-                protocol=svc["protocol"],
-                category=svc["category"],
-                status="active"
-            )
-            db.add(service)
-            created_count += 1
+        created_count += crear_servicios_base(db, entity, num_services)
     
     db.commit()
     

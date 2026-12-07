@@ -151,7 +151,7 @@ def _evaluaciones(cliente, entidad_id):
 
 
 def test_al_crear_una_entidad_se_evalua_su_madurez(cliente):
-    entidad = _crear_entidad(cliente, xroad_status="connected", cio_name="Ana Gómez")
+    entidad = _crear_entidad(cliente, xroad_status="pending", cio_name="Ana Gómez")
     assert entidad["maturity_level"] is not None
 
     evaluacion = _ultima(cliente, entidad["id"])
@@ -261,3 +261,27 @@ def test_la_entidad_nueva_aparece_en_el_excel_de_madurez(cliente):
     libro = load_workbook(io.BytesIO(r.content))
     for hoja in ("Madurez", "Indice Entidades"):
         assert any(entidad["name"] in fila for fila in libro[hoja].iter_rows(values_only=True)), hoja
+
+
+def test_entidad_conectada_recibe_servicios_base_y_se_evalua_con_ellos(cliente):
+    entidad = _crear_entidad(cliente, xroad_status="connected")
+    assert entidad["services_count"] == 2
+
+    servicios = cliente.get(f"/api/v1/services/?entity_id={entidad['id']}", headers=ADMIN).json()["items"]
+    assert len(servicios) == 2
+    assert all("catálogo base" in s["description"] for s in servicios)
+    # La estimacion ya cuenta esos servicios.
+    assert _ultima(cliente, entidad["id"])["organizational_domain_score"] >= 20
+
+
+def test_entidad_sin_conexion_no_recibe_servicios(cliente):
+    entidad = _crear_entidad(cliente)
+    assert entidad["services_count"] == 0
+    assert cliente.get(f"/api/v1/services/?entity_id={entidad['id']}", headers=ADMIN).json()["items"] == []
+
+
+def test_solo_el_administrador_puede_registrar_entidades(cliente):
+    usuario = {"Authorization": "Bearer " + create_access_token("u@prueba.co", "viewer", "Usuario")}
+    datos = {"name": "Entidad", "nit": "900000001", "sector_id": 1}
+    assert cliente.post("/api/v1/entities/", json=datos, headers=usuario).status_code == 403
+    assert cliente.post("/api/v1/entities/", json=datos).status_code == 401

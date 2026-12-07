@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import clsx from 'clsx'
 import GlassCard from '../components/common/GlassCard'
 import StatusPulse from '../components/common/StatusPulse'
+import RegistrarEntidadModal from '../components/entidades/RegistrarEntidadModal'
 
 const xroadStatusConfig = {
   connected: { label: 'Conectado', status: 'success', text: 'text-emerald-400', bg: 'bg-emerald-500/10' },
@@ -25,6 +26,7 @@ export default function Entidades() {
   const [sectors, setSectors] = useState([])
   const [loading, setLoading] = useState(true)
   const [showFilters, setShowFilters] = useState(false)
+  const [mostrarRegistro, setMostrarRegistro] = useState(false)
   const [filters, setFilters] = useState({
     search: '',
     sector_id: '',
@@ -140,12 +142,25 @@ export default function Entidades() {
         </div>
         
         {canCreate() && (
-          <button className="group flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3 text-sm font-bold shadow-lg shadow-blue-600/20 hover:bg-blue-500 transition-all">
+          <button
+            type="button"
+            onClick={() => setMostrarRegistro(true)}
+            className="group flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3 text-sm font-bold shadow-lg shadow-blue-600/20 hover:bg-blue-500 transition-all"
+          >
             <Plus className="h-5 w-5 transition-transform group-hover:rotate-90" />
             REGISTRAR NODO
           </button>
         )}
       </div>
+
+      {canCreate() && (
+        <RegistrarEntidadModal
+          abierto={mostrarRegistro}
+          sectores={sectors}
+          onCerrar={() => setMostrarRegistro(false)}
+          onRegistrada={fetchEntities}
+        />
+      )}
 
       {/* Control Bar */}
       <GlassCard className="p-4 border-slate-700/50">

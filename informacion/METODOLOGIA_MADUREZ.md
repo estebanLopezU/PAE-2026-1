@@ -42,6 +42,7 @@ La plataforma usa cuatro niveles (Inicial, Básico, Intermedio, Avanzado), no lo
 | Evento | Resultado |
 |---|---|
 | Se crea una entidad | Se crea su estimación |
+| Se crea una entidad **conectada a X-Road** | Antes de estimar se le asignan dos servicios del catálogo base de la plataforma |
 | Se edita la entidad | Se recalcula |
 | Se crea, edita o elimina un servicio de la entidad | Se recalcula |
 | `POST /maturity/entity/{id}/estimate` | Se calcula a petición |
@@ -50,6 +51,8 @@ La plataforma usa cuatro niveles (Inicial, Básico, Intermedio, Avanzado), no lo
 Una evaluación registrada por una persona **nunca se sobreescribe**. Con `overwrite=true` la estimación se agrega como evaluación nueva y la anterior se conserva.
 
 Los reportes Excel, los tableros y la API pública leen la última evaluación en cada consulta, así que reflejan el cambio de inmediato.
+
+Las entidades se registran desde la pantalla **Entidades → Registrar nodo**, visible solo para el administrador. El catálogo base no se lee de X-Road (el conector de la plataforma es simulado): son servicios de referencia que el administrador debe revisar.
 
 ### Cómo se calcula
 

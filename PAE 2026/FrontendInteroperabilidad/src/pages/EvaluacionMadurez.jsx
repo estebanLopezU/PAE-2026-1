@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react'
 import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'
-import { Plus, Award, Target, BarChart3, ChevronRight, Info, AlertOctagon, TrendingUp, Cpu, Shield } from 'lucide-react'
+import { Award, Target, BarChart3, ChevronRight, Info, AlertOctagon, TrendingUp, Cpu, Shield } from 'lucide-react'
 import { maturityApi, entitiesApi, dashboardApi } from '../services/api'
-import { useAuth } from '../contexts/AuthContext'
 import GlassCard from '../components/common/GlassCard'
 import StatusPulse from '../components/common/StatusPulse'
 
@@ -71,7 +70,6 @@ const normalizeCriteria = (rawCriteria = {}) => {
 }
 
 export default function EvaluacionMadurez() {
-  const { canCreate } = useAuth()
   const [assessments, setAssessments] = useState([])
   const [entities, setEntities] = useState([])
   const [loading, setLoading] = useState(true)
@@ -174,12 +172,6 @@ export default function EvaluacionMadurez() {
              Métrica de evolución institucional basada en el Marco de Interoperabilidad del Gobierno de Colombia.
           </p>
         </div>
-        {canCreate() && (
-          <button className="group relative flex items-center gap-3 px-8 py-4 bg-white hover:bg-slate-200 rounded-xl text-slate-900 font-black text-xs uppercase tracking-widest transition-all overflow-hidden shadow-[0_0_20px_rgba(255,255,255,0.1)]">
-            <Plus className="h-4 w-4" />
-            Nueva Auditoría
-          </button>
-        )}
       </div>
 
       {error ? (
