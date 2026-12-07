@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Download, FileText, Table, BarChart, Lightbulb, AlertTriangle, CheckCircle, Cpu, Database, Share2, Info, ArrowUpRight, ShieldCheck } from 'lucide-react'
-import { entitiesApi, servicesApi, maturityApi } from '../services/api'
+import { entitiesApi, servicesApi, maturityApi, reportsApi } from '../services/api'
 import GlassCard from '../components/common/GlassCard'
 import StatusPulse from '../components/common/StatusPulse'
 
@@ -112,36 +112,35 @@ export default function Reportes() {
   const handleDownload = async (type) => {
     setDownloadingType(type)
     try {
-      const token = localStorage.getItem('xroad_access_token')
+      // Se descarga con el cliente axios (reportsApi) y no con una ruta
+      // relativa: en Vercel el backend vive en otro dominio (VITE_API_BASE_URL)
+      // y una ruta relativa devuelve el index.html de la app en vez del Excel.
       let filename
-      let directUrl
-      
+      let request
+
       switch (type) {
         case 'entities':
           filename = 'reporte_entidades.xlsx'
-          directUrl = '/api/v1/reports/entities/xlsx'
+          request = reportsApi.downloadEntitiesXlsx
           break
         case 'services':
           filename = 'reporte_servicios.xlsx'
-          directUrl = '/api/v1/reports/services/xlsx'
+          request = reportsApi.downloadServicesXlsx
           break
         case 'maturity':
           filename = 'reporte_madurez.xlsx'
-          directUrl = '/api/v1/reports/maturity/xlsx'
+          request = reportsApi.downloadMaturityXlsx
           break
         default:
           return
       }
-      
-      const response = await fetch(directUrl, {
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {})
-        }
-      })
-      
-      if (!response.ok) throw new Error('Download failed')
-      
-      const blob = await response.blob()
+
+      const response = await request()
+      const blob = response.data
+      if (!String(blob.type).includes('spreadsheetml')) {
+        throw new Error(`Respuesta inesperada del servidor (${blob.type || 'sin tipo'})`)
+      }
+
       const url = window.URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
