@@ -210,7 +210,8 @@ async def get_xroad_member_details(
 async def get_xroad_services_list(
     provider: Optional[str] = Query(default=None, description="Filtrar por proveedor"),
     protocol: Optional[str] = Query(default=None, description="Filtrar por protocolo"),
-    limit: int = Query(default=100, ge=1, le=500)
+    limit: int = Query(default=100, ge=1, le=500),
+    current_user: Dict = Depends(get_current_user)
 ):
     """
     Obtener servicios registrados en X-Road
@@ -347,7 +348,8 @@ async def sync_xroad_members(
 async def get_digital_citizen_services(
     category: Optional[str] = Query(default=None, description="Filtrar por categoría"),
     entity_code: Optional[str] = Query(default=None, description="Filtrar por entidad"),
-    limit: int = Query(default=100, ge=1, le=500)
+    limit: int = Query(default=100, ge=1, le=500),
+    current_user: Dict = Depends(get_current_user)
 ):
     """
     Obtener servicios de la Carpeta Ciudadana Digital
@@ -1068,7 +1070,10 @@ async def get_report_types():
 # ============================================
 
 @router.get("/dashboard/kpis")
-async def get_dashboard_kpis(db: Session = Depends(get_db)):
+async def get_dashboard_kpis(
+    db: Session = Depends(get_db),
+    current_user: Dict = Depends(get_current_user)
+):
     """
     Obtener KPIs principales del dashboard
     """
@@ -1097,7 +1102,7 @@ async def get_dashboard_kpis(db: Session = Depends(get_db)):
 
 
 @router.get("/dashboard/by-sector")
-async def get_dashboard_by_sector():
+async def get_dashboard_by_sector(current_user: Dict = Depends(get_current_user)):
     """
     Obtener distribución de entidades por sector
     """
@@ -1121,7 +1126,7 @@ async def get_dashboard_by_sector():
 
 
 @router.get("/dashboard/by-xroad-status")
-async def get_dashboard_by_xroad_status():
+async def get_dashboard_by_xroad_status(current_user: Dict = Depends(get_current_user)):
     """
     Obtener distribución por estado de conexión X-Road
     """
@@ -1139,7 +1144,10 @@ async def get_dashboard_by_xroad_status():
 
 
 @router.get("/dashboard/statistics")
-async def get_dashboard_statistics(db: Session = Depends(get_db)):
+async def get_dashboard_statistics(
+    db: Session = Depends(get_db),
+    current_user: Dict = Depends(get_current_user)
+):
     """
     Obtener estadísticas para dashboard principal
     """

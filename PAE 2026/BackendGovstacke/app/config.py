@@ -52,6 +52,9 @@ class Settings(BaseSettings):
 
     # CORS
     CORS_ORIGINS: list = ["http://localhost:3002", "http://localhost:3000", "http://localhost:5173"]
+    # Opcional: expresion regular de origenes adicionales, por ejemplo las URLs de
+    # vista previa de Vercel. Vacia = solo se aceptan los de CORS_ORIGINS.
+    CORS_ORIGIN_REGEX: str = ""
 
     # Pagination
     DEFAULT_PAGE_SIZE: int = 20

@@ -1,4 +1,6 @@
-from fastapi import FastAPI, Request, HTTPException
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from collections import defaultdict, deque
 from datetime import datetime, timedelta
@@ -12,6 +14,14 @@ from .seeds.seed_data import seed_if_empty, seed_usuarios
 
 settings = get_settings()
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Arranque de la aplicacion: prepara la base de datos antes de atender peticiones."""
+    _preparar_base_de_datos()
+    yield
+
+
 # Create FastAPI app
 app = FastAPI(
     title=settings.APP_NAME,
@@ -19,13 +29,15 @@ app = FastAPI(
     description="Sistema inteligente de caracterización y gestión de grupos de interés públicos (GOVStake 360)",
     debug=settings.DEBUG,
     docs_url="/api/docs",
-    redoc_url="/api/redoc"
+    redoc_url="/api/redoc",
+    lifespan=lifespan,
 )
 
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
+    allow_origin_regex=settings.CORS_ORIGIN_REGEX or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -49,7 +61,8 @@ async def rate_limit_middleware(request: Request, call_next):
         while q and q[0] < window:
             q.popleft()
         if len(q) >= limit:
-            raise HTTPException(status_code=429, detail="Rate limit excedido")
+            # Una excepcion lanzada dentro de un middleware termina en 500: se responde directamente.
+            return JSONResponse(status_code=429, content={"detail": "Rate limit excedido"})
         q.append(now)
     return await call_next(request)
 
@@ -60,6 +73,23 @@ async def public_cors_middleware(request: Request, call_next):
     response = await call_next(request)
     if request.url.path.startswith("/api/v1/public") and request.method == "GET":
         response.headers["Access-Control-Allow-Origin"] = "*"
+    return response
+
+
+# Swagger y ReDoc cargan sus recursos desde un CDN, asi que quedan fuera de la CSP estricta.
+_RUTAS_DOCS = ("/api/docs", "/api/redoc", "/openapi.json")
+
+
+@app.middleware("http")
+async def security_headers_middleware(request: Request, call_next):
+    """Cabeceras de seguridad HTTP en todas las respuestas de la API."""
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    if not request.url.path.startswith(_RUTAS_DOCS):
+        response.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
     return response
 
 
@@ -108,9 +138,8 @@ def _ensure_schema():
             pass
 
 
-@app.on_event("startup")
-async def startup_event():
-    """Create database tables on startup and seed sample actors if empty."""
+def _preparar_base_de_datos():
+    """Crea las tablas, ajusta el esquema y siembra actores y usuarios si faltan."""
     Base.metadata.create_all(bind=engine)
     _ensure_schema()
     db = SessionLocal()
