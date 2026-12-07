@@ -162,9 +162,22 @@ Para volver a publicar sin cambiar código: panel de Vercel → proyecto →
 > `vercel deploy --prod` debe ejecutarse desde la **raíz del repositorio**, no
 > desde la carpeta del frontend.
 >
-> **Entorno Preview:** las variables `VITE_*` solo están definidas en
-> **Production**. Si se usan despliegues de vista previa (ramas o pull
-> requests), hay que replicarlas en el entorno **Preview**.
+> **Entorno Preview:** las variables `VITE_*` están definidas también en
+> **Preview**, así que las vistas previas (ramas y pull requests) compilan
+> apuntando a las APIs de producción. Para que el navegador pueda llamarlas
+> desde una URL de vista previa hay que permitir ese origen en Render con la
+> variable opcional `CORS_ORIGIN_REGEX` (una expresión regular), por ejemplo
+> `https://pae-(interop|govstake|portal)-[a-z0-9-]+\.vercel\.app`.
+
+### Pruebas y monitoreo automáticos (GitHub Actions)
+
+| Workflow | Cuándo corre | Qué hace |
+|---|---|---|
+| `.github/workflows/pruebas.yml` | Cada push a `main` y cada pull request | pytest en los dos backends, vitest en los frontends y compilación de los tres frontends. No despliega |
+| `.github/workflows/monitoreo.yml` | Cada 6 horas y a mano (**Run workflow**) | Comprueba `/api/health`, la API pública y los tres sitios. Si algo no responde, queda en rojo y GitHub avisa por correo |
+
+> GitHub desactiva los workflows programados tras 60 días sin actividad en el
+> repositorio; se reactivan desde la pestaña **Actions**.
 
 ### Despliegue manual (si hiciera falta)
 

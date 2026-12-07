@@ -5,7 +5,7 @@
 | Servicio | Puerto | Tecnología | Cómo corre |
 |----------|--------|-----------|------------|
 | Portal de Entrada | 3000 | React + Vite | Desarrollo local (`npx vite --port 3000`) |
-| Frontend GOVStake 360 | 3002 | React + Vite + Tailwind | Desarrollo local (`npx vite --port 3002`) |
+| Frontend GOVStake 360 | 3002 | React + Vite + Tailwind + nginx | Docker |
 | Frontend Interoperabilidad | 5173 | React + Vite + nginx | Docker |
 | Backend Interoperabilidad | 8000 | FastAPI | Docker |
 | Backend GOVStake | 8002 | FastAPI | Docker |
@@ -44,6 +44,7 @@ powershell -ExecutionPolicy Bypass -File ".\PAE 2026\stop-all.ps1"
 
 - Tambien puedes hacer **doble clic** en `PAE 2026\start-all.cmd`.
 - Al terminar veras el resumen `STACK LEVANTADO` con las URLs: Portal `:3000`, GOVStake `:3002`, Interoperabilidad `:5173`.
+- Si faltan los archivos `.env` de los backends, el script los crea desde `.env.example` (ver [Configuración del Entorno](#configuración-del-entorno)).
 - El detalle completo de este comando esta en `MANUAL_LEVANTAR_PROYECTO.md` (raiz del repo).
 
 ### 📦 Primera vez en una maquina: instalar dependencias automaticamente
@@ -129,22 +130,29 @@ dir
 
 ## ⚙️ Configuración del Entorno
 
-### Variables de Entorno del Backend:
+### Variables de Entorno de los Backends:
 
-El archivo `BackendInteroperabilidad/.env` ya está configurado con valores por defecto:
+Cada backend lee un archivo `.env` propio que **no se versiona** (está en `.gitignore`).
+Sin él el backend no arranca: faltan `JWT_SECRET_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`,
+`ANALYST_EMAIL` y `ANALYST_PASSWORD`.
 
-```env
-# Base de datos
-DATABASE_URL=postgresql://postgres:postgres@postgres:5432/xroad_colombia
+| Backend | Plantilla | Archivo que debes tener |
+|---|---|---|
+| Interoperabilidad | `PAE 2026/BackendInteroperabilidad/.env.example` | `PAE 2026/BackendInteroperabilidad/.env` |
+| GOVStake 360 | `PAE 2026/BackendGovstacke/.env.example` | `PAE 2026/BackendGovstacke/.env` |
 
-# Configuración de la aplicación
-SECRET_KEY=xroad-colombia-secret-key-2026
-DEBUG=false
+- **Con `start-all.ps1`:** si el `.env` no existe, el script lo crea desde la plantilla con un
+  secreto JWT aleatorio. Después edita el correo y las contraseñas.
+- **A mano:** copia la plantilla y cambia los valores:
 
-# Configuración del servidor
-HOST=0.0.0.0
-PORT=8000
+```powershell
+Copy-Item "PAE 2026\BackendInteroperabilidad\.env.example" "PAE 2026\BackendInteroperabilidad\.env"
+Copy-Item "PAE 2026\BackendGovstacke\.env.example" "PAE 2026\BackendGovstacke\.env"
 ```
+
+Los usuarios administrador y analista se crean en el **primer arranque** con la base vacía;
+si cambias las contraseñas después, hay que actualizarlas también en la base de datos.
+`DATABASE_URL` y `DEBUG` los define `docker-compose` y no hace falta ponerlos en el `.env`.
 
 ### Variables de Entorno del Frontend:
 
@@ -193,8 +201,13 @@ En otra terminal (requieren Node.js):
 cd "PAE 2026/PortalEntrada"
 npm install
 npx vite --port 3000
+```
 
-# Frontend GOVStake (puerto 3002)
+El frontend de GOVStake 360 corre en Docker (contenedor `govstake-frontend`, puerto 3002).
+Para trabajarlo con hot reload, detén ese contenedor y ejecútalo en local:
+
+```bash
+docker stop govstake-frontend
 cd "PAE 2026/FrontendGovstacke"
 npm install
 npx vite --port 3002
@@ -314,9 +327,12 @@ SELECT COUNT(*) FROM entities;  # Contar entidades
 
 | Servicio | URL | Descripción |
 |----------|-----|-------------|
-| **Frontend Principal** | http://localhost:5173 | Interfaz de usuario |
+| **Frontend Interoperabilidad** | http://localhost:5173 | Interfaz de usuario |
 | **Backend API** | http://localhost:8000 | API REST |
-| **Documentación API** | http://localhost:8000/docs | Swagger UI |
+| **Documentación API Interoperabilidad** | http://localhost:8000/api/docs | Swagger UI |
+| **Documentación API GOVStake** | http://localhost:8002/api/docs | Swagger UI |
+| **Portal de Entrada** | http://localhost:3000 | Acceso a la suite |
+| **Frontend GOVStake 360** | http://localhost:3002 | Interfaz de usuario |
 | **PostgreSQL** | localhost:5432 | Base de datos |
 
 ### Abrir en el Navegador:
@@ -326,11 +342,28 @@ SELECT COUNT(*) FROM entities;  # Contar entidades
 start http://localhost:5173
 
 # Windows - Abrir documentación API
-start http://localhost:8000/docs
+start http://localhost:8000/api/docs
 
 # Mac/Linux - Abrir frontend
 open http://localhost:5173
 ```
+
+---
+
+## 🧪 Pruebas
+
+```bash
+# Backends (pytest). Usan SQLite en memoria: no tocan tus datos.
+cd "PAE 2026/BackendInteroperabilidad" && pip install -r requirements-dev.txt && python -m pytest
+cd "PAE 2026/BackendGovstacke" && pip install -r requirements-dev.txt && python -m pytest
+
+# Frontends (vitest)
+cd "PAE 2026/FrontendInteroperabilidad" && npm install && npm test
+cd "PAE 2026/FrontendGovstacke" && npm install && npm test
+```
+
+Las mismas pruebas y la compilación de los tres frontends corren en GitHub Actions
+(`.github/workflows/pruebas.yml`) en cada push y pull request.
 
 ---
 
@@ -483,7 +516,7 @@ docker exec xroad-backend python scripts/seed_data.py
 
 **Verificar que el backend esté corriendo:**
 ```bash
-curl http://localhost:8000/health
+curl http://localhost:8000/api/health
 ```
 
 **Verificar logs del backend:**

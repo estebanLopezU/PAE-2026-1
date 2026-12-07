@@ -144,4 +144,20 @@ Las mejoras siguientes se aplicaron a **BackendInteroperabilidad (8000)** y **Ba
 | ✅ Rate limiting | 120 req/min por IP en ambos backends |
 | ✅ Secretos fuera del repo | `.env` en `.gitignore`; sin credenciales en el historial de git |
 
-**Pendiente para producción:** HTTPS/TLS en reverse proxy, rotación de `JWT_SECRET_KEY`, revocación de refresh tokens y headers de seguridad HTTP (CSP, HSTS).
+**Pendiente para producción:** rotación de `JWT_SECRET_KEY` y de credenciales, y revocación de refresh tokens.
+
+---
+
+## 🔄 Anexo (Diciembre 2026): Cabeceras HTTP, endpoints y dependencias
+
+| Mejora | Detalle |
+|--------|---------|
+| ✅ Cabeceras de seguridad | Ambos backends envían `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` y `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` |
+| ✅ CSP y Swagger | `/api/docs`, `/api/redoc` y `/openapi.json` quedan fuera de la CSP estricta porque cargan recursos desde un CDN |
+| ✅ Rate limiting corregido | Al superar el límite la API responde **429**; antes la excepción dentro del middleware terminaba en 500 |
+| ✅ Endpoints protegidos | `/api/v1/interop/dashboard/*`, `/interop/xroad/services` y `/interop/digital-citizen/services` ahora exigen token. Los datos abiertos se consultan por `/api/v1/public/*` |
+| ✅ Dependencias | `python-jose` 3.5.0 en ambos backends; `react-router-dom` 7.18.7 en ambos frontends |
+| ✅ Plantillas `.env.example` | Cada backend trae su plantilla sin credenciales reales |
+| ✅ Pruebas automáticas | pytest y vitest en GitHub Actions en cada push (`.github/workflows/pruebas.yml`) |
+
+HTTPS/TLS lo terminan Render y Vercel en producción.
