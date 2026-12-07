@@ -111,6 +111,7 @@ export const dashboardApi = {
 
 // Reports API
 export const reportsApi = {
+  getSummary: () => api.get('/reports/summary'),
   downloadEntitiesXlsx: () => api.get('/reports/entities/xlsx', { responseType: 'blob' }),
   downloadServicesXlsx: () => api.get('/reports/services/xlsx', { responseType: 'blob' }),
   downloadMaturityXlsx: () => api.get('/reports/maturity/xlsx', { responseType: 'blob' }),

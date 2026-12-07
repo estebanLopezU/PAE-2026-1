@@ -15,6 +15,11 @@ export default defineConfig({
       plugins: [tailwindcss()],
     },
   },
+  // Pruebas unitarias (npm test)
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js'],
+  },
   server: {
     port: 5173,
     host: true,

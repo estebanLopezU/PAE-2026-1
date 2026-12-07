@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Download, FileText, Table, BarChart, Lightbulb, AlertTriangle, CheckCircle, Cpu, Database, Share2, Info, ArrowUpRight, ShieldCheck } from 'lucide-react'
-import { entitiesApi, servicesApi, maturityApi, reportsApi } from '../services/api'
+import { reportsApi } from '../services/api'
+import { obtenerReporte, guardarArchivo, mensajeDeError } from '../services/descargas'
 import GlassCard from '../components/common/GlassCard'
 import StatusPulse from '../components/common/StatusPulse'
 
@@ -12,6 +13,7 @@ export default function Reportes() {
   })
   const [loading, setLoading] = useState(true)
   const [downloadingType, setDownloadingType] = useState(null)
+  const [downloadError, setDownloadError] = useState('')
   const [recommendations, setRecommendations] = useState([])
   const [recommendationsLoading, setRecommendationsLoading] = useState(true)
 
@@ -22,15 +24,13 @@ export default function Reportes() {
 
   const fetchStats = async () => {
     try {
-      const [entitiesRes, servicesRes, assessmentsRes] = await Promise.all([
-        entitiesApi.getAll({ limit: 1 }),
-        servicesApi.getAll({ limit: 1 }),
-        maturityApi.getAssessments({ limit: 100 })
-      ])
+      // El backend cuenta con los mismos filtros de la exportación, así la
+      // tarjeta muestra exactamente los registros que trae cada Excel.
+      const { data } = await reportsApi.getSummary()
       setStats({
-        entities: entitiesRes.data.total,
-        services: servicesRes.data.total,
-        assessments: assessmentsRes.data.length
+        entities: data.entities,
+        services: data.services,
+        assessments: data.assessments
       })
     } catch (error) {
       console.error('Error fetching stats:', error)
@@ -111,46 +111,13 @@ export default function Reportes() {
 
   const handleDownload = async (type) => {
     setDownloadingType(type)
+    setDownloadError('')
     try {
-      // Se descarga con el cliente axios (reportsApi) y no con una ruta
-      // relativa: en Vercel el backend vive en otro dominio (VITE_API_BASE_URL)
-      // y una ruta relativa devuelve el index.html de la app en vez del Excel.
-      let filename
-      let request
-
-      switch (type) {
-        case 'entities':
-          filename = 'reporte_entidades.xlsx'
-          request = reportsApi.downloadEntitiesXlsx
-          break
-        case 'services':
-          filename = 'reporte_servicios.xlsx'
-          request = reportsApi.downloadServicesXlsx
-          break
-        case 'maturity':
-          filename = 'reporte_madurez.xlsx'
-          request = reportsApi.downloadMaturityXlsx
-          break
-        default:
-          return
-      }
-
-      const response = await request()
-      const blob = response.data
-      if (!String(blob.type).includes('spreadsheetml')) {
-        throw new Error(`Respuesta inesperada del servidor (${blob.type || 'sin tipo'})`)
-      }
-
-      const url = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.setAttribute('download', filename)
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      window.URL.revokeObjectURL(url)
+      const { archivo, blob } = await obtenerReporte(type)
+      guardarArchivo(blob, archivo)
     } catch (error) {
       console.error('Download error:', error)
+      setDownloadError(mensajeDeError(error))
     } finally {
       setDownloadingType(null)
     }
@@ -187,6 +154,20 @@ export default function Reportes() {
         </div>
       </div>
 
+      {downloadError && (
+        <div role="alert" className="flex items-start gap-3 rounded-2xl border border-red-500/40 bg-red-500/10 px-5 py-4">
+          <AlertTriangle className="h-5 w-5 flex-shrink-0 text-red-400" />
+          <p className="flex-1 text-sm font-medium text-red-200">{downloadError}</p>
+          <button
+            type="button"
+            onClick={() => setDownloadError('')}
+            className="text-xs font-bold uppercase tracking-widest text-red-300 hover:text-white"
+          >
+            Cerrar
+          </button>
+        </div>
+      )}
+
       {/* Report Modules */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {reports.map((report) => (
@@ -211,6 +192,7 @@ export default function Reportes() {
               <button
                 onClick={() => handleDownload(report.type)}
                 disabled={downloadingType !== null}
+                aria-label={`Descargar ${report.title}`}
                 className="p-3 bg-white hover:bg-blue-50 rounded-xl text-slate-900 transition-all disabled:opacity-50 disabled:grayscale"
               >
                 {downloadingType === report.type ? (
