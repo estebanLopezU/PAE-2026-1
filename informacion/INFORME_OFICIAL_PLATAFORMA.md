@@ -159,7 +159,7 @@ La página **Análisis IA** de la plataforma de interoperabilidad trabaja solo c
 | **Registro del modelo** | Cada entrenamiento queda anotado, con alerta si los aciertos bajan |
 | **Voz de la entidad** | Un párrafo en primera persona con la situación de la entidad. Opcionalmente lo redacta un modelo de lenguaje; sus cifras se comprueban contra los datos y, si alguna no coincide, el texto se descarta |
 
-En la copia local de los datos (124 entidades, 8 de diciembre de 2026), el modelo acertó el 85,5 % de las entidades que no había visto, frente al 62,1 % de no usar modelo. En producción la cifra puede variar y se consulta en la propia página.
+En la copia local de los datos (124 entidades, 8 de diciembre de 2026), el modelo acertó el 80,6 % de las entidades que no había visto, frente al 62,1 % de no usar modelo. Con 124 entidades la cifra depende de cómo se reparten los datos de prueba: en 30 repartos distintos estuvo entre 80,6 % y 88,7 %. En producción la cifra puede variar y se consulta en la propia página.
 
 **Cómo leerlo:** el porcentaje de cada entidad indica cuánto se parecen sus datos a los de las entidades conectadas. No es una fecha ni una garantía de conexión.
 

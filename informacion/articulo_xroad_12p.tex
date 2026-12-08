@@ -65,7 +65,7 @@ maturity (3.8). An automatic cross-check reproduces the same domain ordering
 (semantic 45.3, organizational 49.3, legal 55.7, technical 58.3 on a 0--100
 scale). In the current registry, 77 of the 124 entities are recorded as
 connected, and a classifier separates connected from pending entities with
-85.5\% cross-validated accuracy against a 62.1\% baseline. Results indicate
+80.6\% cross-validated accuracy against a 62.1\% baseline. Results indicate
 that evidence-based automated auditing is feasible and that connectivity alone
 does not produce interoperability.
 
@@ -93,12 +93,9 @@ which each organization runs a security server that publishes and consumes
 services through machine-processable contracts and signed messages
 \cite{niis2026}; its operational inventory is coordinated by the National
 Digital Agency (AND) \cite{and2025}. Despite this architecture,
-implementation has progressed unevenly: some entities expose integrated,
-documented services while many others remain at early digitalization stages.
-More importantly, the symptoms of that asymmetry---duplicated data requests,
-routing errors, undetected service failures---cannot be diagnosed with the
-information that is publicly available, because administrative registration
-in a catalog is not the same as operational interoperability.
+implementation has progressed unevenly, and the asymmetry cannot be diagnosed
+with publicly available information, because administrative registration in
+a catalog is not the same as operational interoperability.
 
 This work addresses the absence of an \emph{independent, automated, and
 replicable} instrument that measures entity maturity against the national
@@ -173,13 +170,9 @@ models; in electronic government, recent work surveys the landscape of
 e-government maturity models \cite{okan2024} and addresses
 cross-organizational data interoperability maturity \cite{wahyuni2024}. Three
 limitations persist: instruments are usually \emph{self-declared} (upward
-bias), \emph{manual} (expensive to repeat), and \emph{static}
-(disconnected from artifacts that change continuously). This work inverts the
-evidence flow: the platform computes the level from artifacts and observable
-attributes instead of asking entities to declare it. Consequently, the gap
-addressed here is the shortage of open, automated, and reproducible
-instruments that measure interoperability maturity from verifiable evidence
-in a specific national regulatory context. Table~\ref{tab:comparison}
+bias), \emph{manual} (expensive to repeat), and \emph{static}. This work
+inverts the evidence flow: the platform computes the level from artifacts and
+observable attributes instead of asking entities to declare it. Table~\ref{tab:comparison}
 positions the approach against the dominant alternatives.
 
 \begin{table}[t]
@@ -210,15 +203,9 @@ The platform is a decoupled three-tier client--server system
 (Fig.~\ref{fig:architecture}): a single-page application for visualization
 and interaction, a REST API that concentrates business logic and assessment,
 and a relational persistence tier, all orchestrated with Docker and
-communicating exclusively through the HTTP contract. Three design decisions
-shape it. The \emph{scoring rules are deterministic and explicit}, so every
-point is attributable to a named indicator and a result can be audited.
-\emph{Evidence is stored next to the result}, since each assessment keeps its
-domain scores, criteria, assessor, date, and recommendations, enabling
-historical comparison. And \emph{verification is separated from
-visualization}: connectors and analyzers produce evidence, the maturity
-engine converts it into scores, and the interface consumes aggregated
-results.
+communicating exclusively through the HTTP contract. Scoring rules are deterministic and explicit, so every point is
+attributable to a named indicator; each assessment stores its evidence; and
+verification is separated from visualization.
 
 \begin{figure}[t]
 \centering
@@ -381,21 +368,36 @@ action plan in PDF. A narrative paragraph per entity can be drafted by an
 external language model; it is discarded if any figure in it does not match
 the data sent. The presentation tier adds a KPI dashboard, a geospatial map,
 a service matrix, a radar of the four domains, and the interconnection
-network as a tree, a map of Colombia by department, and a 3D sphere. Reporting exports CSV and XLSX listings and a full PDF report built
+network as a tree, a map of Colombia by department, and a 3D sphere
+(Fig.~\ref{fig:screens}). Reporting exports CSV and XLSX listings and a full PDF report built
 from live data. An embedded assistant answers natural language questions over
 the live database with a bounded context window.
+
+\begin{figure}[t]
+\centering
+\begin{tabular}{@{}c@{\hspace{0.012\textwidth}}c@{}}
+\includegraphics[width=0.494\textwidth]{figuras/plataforma_dashboard.jpg} &
+\includegraphics[width=0.494\textwidth]{figuras/plataforma_analisis_ia.jpg} \\
+\scriptsize (a) Dashboard with the network indicators &
+\scriptsize (b) AI analysis: projection and model card \\[3pt]
+\includegraphics[width=0.494\textwidth]{figuras/plataforma_red_arbol.jpg} &
+\includegraphics[width=0.494\textwidth]{figuras/plataforma_red_mapa.jpg} \\
+\scriptsize (c) Interconnection network, tree view &
+\scriptsize (d) Interconnection network over the map \\
+\end{tabular}
+\caption{Screens of the platform (interface in Spanish), captured from the
+development copy of the registry on 8 December 2026.}
+\label{fig:screens}
+\end{figure}
 
 \section{Implementation}
 \label{sec:impl}
 
 The backend is a Python 3.11 service on FastAPI 0.104 with Uvicorn, using
 SQLAlchemy 2.0 over PostgreSQL 15 in production and SQLite in development,
-with Pydantic 2.5 validating every contract (for example, rejecting an
-overall level outside the 1--4 range or a score outside 0--100 before it
-reaches the database). Analytics use pandas, NumPy, and scikit-learn;
-server-side reporting uses ReportLab and openpyxl; JWT signing uses
-\texttt{python-jose} and password hashing uses \texttt{passlib} with bcrypt;
-endpoint verification uses \texttt{httpx}. The frontend is a React 18
+with Pydantic 2.5 validating every contract. Analytics use pandas, NumPy,
+and scikit-learn; reporting uses ReportLab and openpyxl; authentication uses
+\texttt{python-jose} and \texttt{passlib} with bcrypt. The frontend is a React 18
 single-page application bundled with Vite 5 and styled with Tailwind, with
 Leaflet for the geospatial view, Recharts for KPI and radar charts, and
 \texttt{react-force-graph} (2D and 3D, over \texttt{three.js}) for the
@@ -445,11 +447,8 @@ boundary and not a claim about the whole State. Two scales are reported: the
 \emph{operational composite} $S \in [0,100]$ of Eq.~(\ref{eq:score}) with its
 ordinal level, and the \emph{normalized maturity index} $\bar{M} \in [1,5]$,
 defined as the mean of the four domain scores and used to state the national
-diagnosis. Eight scenarios (T1--T8) exercised the instrument end to end:
-national aggregation, sector and department distribution, bulk maturity
-generation, domain comparison, registration--operation gap, geospatial
-localization, endpoint introspection with semantic validation, and gap
-analysis with report export.
+diagnosis. Eight scenarios exercised the instrument end to end, from national
+aggregation to gap analysis with report export.
 
 The national maturity index is $\bar{M} = 2.3$ on the 1--5 scale (SD = 1.1),
 placing the ecosystem at the \emph{Basic} level: objectives and first
@@ -471,10 +470,8 @@ technical capability or by a verifiable published service. The gap affects
 roughly one third of the formally integrated ecosystem, which answers RQ2 and
 explains why a self-declared compliance view overestimates the readiness of
 the State. Sector asymmetry compounds the problem: Hacienda y Finanzas
-concentrates the highest maturity (3.8), sustained by the tax and finance
-authority and the finance ministry, whose data-exchange needs are recurring
-and legally mandatory, while sectors with less transactional services and
-territorial entities with weaker technology teams trail behind.
+concentrates the highest maturity (3.8), whose data-exchange needs are
+recurring and legally mandatory, while territorial entities trail behind.
 
 \begin{sloppypar}
 As an implementation cross-check, the rubric in force at the cut-off date, an
@@ -521,20 +518,17 @@ consistent with the national diagnosis \\
 
 \paragraph{Registry state and predictor.} On 8 December 2026 the registry
 held 124 entities, of which 77 (62.1\%) were recorded as connected and 47 as
-pending, with 170 services. On these data the random forest reached 85.5\%
-out-of-fold accuracy (balanced accuracy 85.4\%, AUC 0.936), against 77.4\%
-(AUC 0.883) for the logistic regression and a 62.1\% majority-class baseline.
-The result must be read with caution: the share of the sector already
-connected carries 58\% of the permutation importance, and two variables
-(contact channels and identified CIO) show no variation because those fields
-are still empty in the registry. The model therefore ranks entities by
+pending. On the development copy of that registry the random forest reached
+80.6\% out-of-fold accuracy (balanced accuracy 81.5\%, AUC 0.943), against
+75.8\% (AUC 0.876) for the logistic regression and a 62.1\% majority-class
+baseline; these are the figures the platform displays
+(Fig.~\ref{fig:screens}b). With 124 samples the estimate depends on the fold
+partition: over 30 random partitions accuracy ranged from 80.6\% to 88.7\%
+(mean 86.0\%). The result must be read with caution: the share of the sector
+already connected carries 58\% of the permutation importance, and two
+variables (contact channels and identified CIO) show no variation because
+those fields are still empty. The model therefore ranks entities by
 similarity to the connected ones; it does not forecast a connection date.
-
-\paragraph{Runtime behaviour.} As infrastructure observations, not a
-controlled benchmark: the container platform suspends idle services after
-about fifteen minutes, so the first request can take up to fifty seconds; the
-API enforces 120 requests per minute per client address; and outbound
-verification is time-bounded (twelve seconds for endpoint introspection).
 
 \subsection{Threats to Validity}
 \label{sec:eval:threats}
@@ -565,10 +559,8 @@ monthly snapshots exist; no evaluation with real users was conducted.
 \label{sec:security}
 
 The platform concentrates information about public institutions, their
-published services, their connection state, and the contact data of their
-technology officers. That combination is sensitive even when built from public
-sources, because it enables systematic profiling of institutional weaknesses
-and because the CIO contact fields constitute personal data. The applicable
+services, their connection state, and the contact data of their technology
+officers, which is sensitive even when built from public sources. The applicable
 regime is the personal data protection law \cite{ley1581}, together with the
 transparency and access to public information statute that legitimizes the use
 of official public sources \cite{ley1712} and the regulatory framework that
@@ -582,18 +574,14 @@ Access tokens are signed JWTs (HS256) with a 120-minute access lifetime and a
 presented as access tokens. Passwords are hashed with bcrypt through Passlib.
 Authorization is role-based: an administrator role is required for every write
 operation on entities, services, and assessments, while analysts are
-restricted to reading and analysis. Authentication is hardened against
-credential stuffing with a lockout rule---five consecutive failures suspend
-the account for fifteen minutes and return HTTP 423---and every relevant event
-(successful and failed logins, administrative actions, and access metadata with
-the client address) is written to an audit table in a non-blocking way, so an
-audit failure can never break a user transaction. A global middleware enforces
+restricted to reading and analysis. Five consecutive failed logins suspend the account for fifteen minutes
+(HTTP 423), and every relevant event is written to an audit table in a
+non-blocking way. A global middleware enforces
 a per-address rate limit of 120 requests per minute (HTTP 429 beyond it) and a
-CORS allowlist restricts which origins may call the API. At the infrastructure
-level, the database is not published outside the container network, production
-connections require TLS, and configuration including the signing secret is
-injected through environment variables rather than committed to the
-repository. The interface handles token expiry by attempting a refresh and, if
+CORS allowlist restricts which origins may call the API. The database is not published outside the container network, production
+connections require TLS, and secrets are injected through environment
+variables. The public deployment suspends idle services after about fifteen
+minutes, so a first request can take up to fifty seconds. The interface handles token expiry by attempting a refresh and, if
 it fails, redirecting to authentication. When a narrative is requested from
 the external language model, only the entity name, sector, department, state,
 and figures are sent---never names of persons, emails, or phone numbers---and
@@ -654,19 +642,15 @@ semantic rather than technological, because entities resolve connectivity
 before they resolve meaning, and investment in integration infrastructure
 without parallel semantic harmonization does not produce reusable
 interoperability. Fourth, automated auditing reduces administrative burden
-while increasing traceability, since every point is attributable to a named
-indicator and every assessment records its assessor and date, which supports a
-positive but qualified answer to RQ4 given the limitations of
-Section~\ref{sec:eval:threats}.
+while increasing traceability, which supports a positive but qualified answer
+to RQ4 given the limitations of Section~\ref{sec:eval:threats}.
 
 Several lines of future work follow. The most urgent is replacing the
 simulated connectors with authenticated interfaces to the national systems,
 which requires an institutional agreement and is the first step towards a
-production-grade diagnostic. Coverage should then be extended to second- and
-third-level territorial entities, where deficits are expected to be larger, and
-the semantic layer should be reinforced with concrete artifacts: published data
-dictionaries, reference schemas, and a conformance test suite the platform can
-consume automatically. Three research directions are proposed: real-time
+production-grade diagnostic. Coverage should then be extended to second- and third-level territorial
+entities, and the semantic layer reinforced with published data dictionaries
+and reference schemas. Three research directions are proposed: real-time
 availability monitoring for critical services, so the diagnostic reflects
 operational continuity and not only declared availability; predictive analysis
 of citizen service demand to anticipate which services should be integrated

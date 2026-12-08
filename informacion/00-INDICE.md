@@ -116,7 +116,7 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 - **Título:** *X-Road Colombia: An Automated Maturity Assessment Platform…* (12 páginas, formato LNCS, autoría omitida para revisión ciega).
 - **Archivos:** `articulo_xroad_12p.tex` es la fuente y `articulo_xroad_12p.pdf` su versión compilada.
 - **Única versión:** en diciembre de 2026 se retiraron el borrador en Markdown (`articulo.md`) y el PDF extenso de 20 páginas (`articulo_xroad.pdf`), que decían cosas distintas. Siguen en el historial de git.
-- **Fecha:** actualizado el 8 de diciembre de 2026. Incluye la estimación de madurez por lineamientos `LI.IOP.*`, la red en tres vistas, el predictor de conexión con sus resultados medidos y la API pública.
+- **Fecha:** actualizado el 8 de diciembre de 2026. Incluye la estimación de madurez por lineamientos `LI.IOP.*`, la red en tres vistas, el predictor de conexión con sus resultados medidos, la API pública y cuatro capturas de la plataforma (carpeta `figuras/`).
 - **Cómo recompilarlo:** no hace falta instalar LaTeX. Con Docker, desde la carpeta `informacion/`: `docker run --rm -v "${PWD}:/work" -w /work texlive/texlive:latest-small sh -c "tlmgr install llncs aliascnt && pdflatex articulo_xroad_12p.tex && pdflatex articulo_xroad_12p.tex"`. Los archivos auxiliares (`.aux`, `.log`, `.out`) se pueden borrar después.
 
 ## 08 — `MATRIZ_TRAZABILIDAD_GOVSTAKE.md` — Trazabilidad GOVStake 360
