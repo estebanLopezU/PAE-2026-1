@@ -254,14 +254,17 @@ export default function Dashboard() {
 
   const [exporting, setExporting] = useState(false)
   const [exportStatus, setExportStatus] = useState('')
+  const [exportError, setExportError] = useState('')
 
   const exportToPDF = async () => {
     setExporting(true)
-    setExportStatus('Iniciando generación del informe...')
+    setExportStatus('Preparando informe...')
+    setExportError('')
     try {
-      await exportComprehensivePDF((msg) => setExportStatus(msg))
+      await exportComprehensivePDF((msg) => setExportStatus(msg), { sector: selectedSector })
     } catch (err) {
       console.error('Error al exportar PDF:', err)
+      setExportError(err?.message || 'No se pudo generar el informe. Inténtalo de nuevo.')
     } finally {
       setExporting(false)
       setExportStatus('')
@@ -319,10 +322,15 @@ export default function Dashboard() {
               className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2 text-sm font-bold shadow-lg shadow-blue-600/20 hover:bg-blue-500 transition-all disabled:opacity-60 disabled:cursor-wait"
             >
               <Download className={`h-4 w-4 ${exporting ? 'animate-spin' : ''}`} />
-              {exporting ? exportStatus || 'EXPORTANDO...' : 'EXPORT'}
+              {exporting ? exportStatus || 'Generando...' : 'EXPORTAR REPORTE PLATAFORMA'}
             </button>
           </div>
         </div>
+        {exportError && (
+          <p role="alert" className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+            {exportError}
+          </p>
+        )}
       </GlassCard>
 
       {/* KPI Grid */}
