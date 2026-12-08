@@ -29,7 +29,7 @@ ETAPAS = [
         "entrada": "Juicio del entrevistado o del lider.",
         "salida": "Factores de ponderacion que suman 1.",
         "evidencia_en_govstake": "app/modelo/ponderacion.py y la pantalla de ponderacion.",
-        "cita": "Doctorado, capitulo 4, Tabla 4.1 (adaptado de Grech, 2001).",
+        "cita": "Adaptado de Grech (2001).",
     },
     {
         "numero": 2,
@@ -43,7 +43,7 @@ ETAPAS = [
         "entrada": "Escala verbal cerrada de cuatro niveles.",
         "salida": "Tabla de 64 casos con su identificacion de Mitchell.",
         "evidencia_en_govstake": "app/modelo/plu.py (TABLA_CASOS).",
-        "cita": "Doctorado, capitulo 4, Tabla 4.3.",
+        "cita": "Pantoja Ospina (2015), tabla 4.3.",
     },
     {
         "numero": 3,
@@ -57,7 +57,7 @@ ETAPAS = [
         "entrada": "Percepcion del lider sobre cada actor.",
         "salida": "Codigo PLU, identificacion de Mitchell y estado.",
         "evidencia_en_govstake": "clasificar_mitchell() en app/models y la ficha del actor.",
-        "cita": "Doctorado, capitulo 4, Tabla 4.4.",
+        "cita": "Pantoja Ospina (2015), tabla 4.4.",
     },
     {
         "numero": 4,
@@ -71,7 +71,7 @@ ETAPAS = [
         "entrada": "Niveles de los atributos y pesos vigentes.",
         "salida": "Lista ordenada con la relevancia de cada actor (0 a 3).",
         "evidencia_en_govstake": "relevancia_calculada() en app/modelo/plu.py.",
-        "cita": "Doctorado, capitulo 4, seccion 4.4 y nota al pie 39.",
+        "cita": "Pantoja Ospina (2015), seccion 4.4.",
     },
     {
         "numero": 5,
@@ -85,7 +85,7 @@ ETAPAS = [
         "entrada": "Relevancia calculada en el paso anterior.",
         "salida": "Rango de relevancia y jerarquia del actor.",
         "evidencia_en_govstake": "rango_relevancia() en app/modelo/plu.py.",
-        "cita": "Doctorado, capitulo 4, Tabla 4.5.",
+        "cita": "Pantoja Ospina (2015), tabla 4.5.",
     },
 ]
 
@@ -95,7 +95,7 @@ def resumen_procedimiento() -> Dict[str, object]:
     return {
         "nombre": "Metodologia procesal en cinco etapas",
         "descripcion": (
-            "Procedimiento replicable del doctorado para clasificar grupos de "
+            "Procedimiento replicable para clasificar grupos de "
             "interes. Cada etapa queda registrada y es auditable en GOVStake."
         ),
         "etapas": [dict(etapa) for etapa in ETAPAS],

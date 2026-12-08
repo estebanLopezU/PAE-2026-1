@@ -246,15 +246,15 @@ export default function Fundamentos({ publico = false }) {
             {/* Calculadora PLU */}
             <Seccion
               icono={Calculator}
-              eyebrow="MODELO PLU · CAPÍTULO 4 DEL DOCTORADO"
+              eyebrow="MODELO PLU"
               titulo="Calculadora de relevancia"
             >
               <GlassCard className="p-6">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                   <div className="space-y-4">
                     <p className="text-sm text-[#a1a1aa]">
-                      Elige el nivel de cada atributo. La relevancia usa los pesos con los
-                      que están impresas las Tablas 4.4 y 4.5 del doctorado.
+                      Elige el nivel de cada atributo. La relevancia usa los pesos de
+                      referencia del modelo.
                     </p>
                     {[
                       { clave: 'poder', label: 'Poder', ayuda: 'Capacidad de influir o imponer decisiones.' },
@@ -377,8 +377,8 @@ export default function Fundamentos({ publico = false }) {
                         </div>
 
                         <p className="text-[11px] leading-relaxed text-[#71717a]">
-                          Recomendación fundamentada en las correlaciones de la Hipótesis F
-                          del doctorado. No es una orden: el líder puede sobrescribirla y el
+                          Recomendación fundamentada en las correlaciones observadas entre
+                          atributos y expresiones del liderazgo. No es una orden: el líder puede sobrescribirla y el
                           cambio queda registrado.
                         </p>
                       </div>
@@ -471,7 +471,7 @@ export default function Fundamentos({ publico = false }) {
             >
               <GlassCard className="p-6">
                 <p className="max-w-3xl text-sm leading-relaxed text-[#a1a1aa]">
-                  La tesis no fija una constante: cada líder reparte diez puntos en cada
+                  El modelo no fija una constante: cada líder reparte diez puntos en cada
                   pareja de atributos. Los subtotales sobre 30 se convierten en los pesos
                   de la relevancia. Mueve los controles para ver cómo cambia la ponderación.
                 </p>
@@ -617,7 +617,7 @@ export default function Fundamentos({ publico = false }) {
               </div>
               <GlassCard className="p-5">
                 <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#a1a1aa]">
-                  <Info className="h-4 w-4 text-[#f97316]" /> Correlaciones de la Hipótesis F
+                  <Info className="h-4 w-4 text-[#f97316]" /> Correlaciones que respaldan la recomendación
                 </p>
                 <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
                   {(teoria.correlaciones || []).map((c) => (
@@ -644,7 +644,7 @@ export default function Fundamentos({ publico = false }) {
                   ))}
                 </div>
                 <p className="mt-3 text-[11px] leading-relaxed text-[#71717a]">
-                  La tesis encuentra asociaciones, no una regla deductiva. Por eso GOVStake
+                  El modelo se apoya en asociaciones, no en una regla deductiva. Por eso GOVStake
                   recomienda una expresión con su nivel de confianza y permite sobrescribirla.
                 </p>
               </GlassCard>
@@ -660,7 +660,7 @@ export default function Fundamentos({ publico = false }) {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#3f3f46] p-4">
                   <p className="text-xs text-[#a1a1aa]">
                     {casosFiltrados.length} de {casos.length} casos · ordenados por
-                    relevancia ascendente, como en la tabla del doctorado.
+                    relevancia ascendente.
                   </p>
                   <select
                     value={rangoFiltro}

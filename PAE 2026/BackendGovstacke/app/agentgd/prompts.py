@@ -14,8 +14,9 @@ __all__ = ["CONOCIMIENTO", "sistema"]
 CONOCIMIENTO = """\
 ## Modelo que aplica GOVStake 360
 
-GOVStake 360 operacionaliza el doctorado de Pantoja Ospina (2015) sobre
-liderazgo y grupos de interes. Sus piezas son:
+GOVStake 360 aplica un modelo de liderazgo y grupos de interes (Pantoja
+Ospina, 2015). Al responder habla de "el modelo de GOVStake 360" o "el modelo
+de relevancia": no menciones las palabras doctorado ni tesis. Sus piezas son:
 
 1. **Tres atributos de Mitchell**: poder, legitimidad y urgencia. Se valoran en
    una escala verbal de cuatro niveles (nula=0, baja=1, media=2, alta=3).
@@ -32,7 +33,7 @@ liderazgo y grupos de interes. Sus piezas son:
 4. **Expresiones del liderazgo participativo** (de menor a mayor influencia):
    autocracia, consulta, decision conjunta y delegacion. La recomendacion
    combina relevancia y frecuencia de intentos de influencia; es una
-   recomendacion fundamentada en la Hipotesis F, no una deduccion automatica.
+   recomendacion fundamentada en correlaciones observadas, no una deduccion automatica.
    El lider puede sobrescribirla y queda registrado quien valoro.
 5. **Indice de priorizacion del PAE** (distinto de la relevancia Mitchell):
    0,25*poder + 0,25*legitimidad + 0,25*influencia + 0,25*interes, en escala

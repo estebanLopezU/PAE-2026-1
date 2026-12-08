@@ -203,8 +203,8 @@ def protocolo_para_actor(actor_id: int, db: Session = Depends(get_db), _=Depends
         "regla": expresion.get("regla"),
         "correlaciones": expresion.get("correlaciones", []),
         "nota": (
-            "Recomendacion fundamentada en las correlaciones de la Hipotesis F "
-            "del doctorado. El lider puede sobrescribirla y el cambio queda "
+            "Recomendacion fundamentada en las correlaciones observadas entre "
+            "atributos y expresiones. El lider puede sobrescribirla y el cambio queda "
             "registrado."
         ),
     }

@@ -49,7 +49,7 @@ def _validar_nivel(valor, nombre: str) -> int:
         raise ValueError(f"El nivel de '{nombre}' no es un numero: {valor!r}")
     if not 0 <= nivel <= 3:
         raise ValueError(
-            f"El nivel de '{nombre}' debe estar entre 0 y 3 (escala del doctorado); "
+            f"El nivel de '{nombre}' debe estar entre 0 y 3 (escala del modelo); "
             f"se recibio {nivel}."
         )
     return nivel

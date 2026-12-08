@@ -42,7 +42,7 @@ QUE_ES = {
         (
             "GOVStake 360 ordena ese relacionamiento. Registra a los actores, "
             "recoge la valoracion del lider sobre sus atributos, calcula la "
-            "relevancia con el modelo del doctorado, clasifica a cada actor y "
+            "relevancia con su modelo de referencia, clasifica a cada actor y "
             "sugiere una expresion de liderazgo participativo. Todo queda con "
             "trazabilidad: quien valoro, cuando y con que ponderacion."
         ),
@@ -59,7 +59,7 @@ QUE_ES = {
         },
         {
             "titulo": "Priorizar",
-            "descripcion": "Calcular la relevancia y clasificar a cada actor con el modelo del doctorado.",
+            "descripcion": "Calcular la relevancia y clasificar a cada actor con el modelo de relevancia.",
         },
         {
             "titulo": "Relacionar",
@@ -134,7 +134,7 @@ ETICA = {
         },
     ],
     "advertencia": (
-        "El modelo del doctorado fue construido y validado en un contexto "
+        "El modelo de referencia fue construido y validado en un contexto "
         "organizacional especifico. Aplicarlo a otra entidad exige revalorar los "
         "actores con la percepcion de sus propios lideres; no se trasladan "
         "valoraciones de una entidad a otra."
@@ -145,7 +145,7 @@ FUENTES = {
     "principal": (
         "Pantoja Ospina, M. A. (2015). Liderazgo y grupos de interes: influencia "
         "de los atributos de los grupos de interes en las expresiones del "
-        "liderazgo participativo en la organizacion (tesis doctoral). Universidad "
+        "liderazgo participativo en la organizacion. Universidad "
         "Nacional de Colombia."
     ),
     "complementarias": [
@@ -157,8 +157,7 @@ FUENTES = {
     "nota_pesos": (
         "Los pesos usados por GOVStake son 13/30 poder, 10/30 legitimidad y "
         "7/30 urgencia, que son los unicos que reproducen los 64 valores de las "
-        "Tablas 4.4 y 4.5 impresas. La nota al pie 39 del documento declara "
-        "43,3/30,0/26,7; la discrepancia esta documentada en el codigo."
+        "tablas de casos del modelo de referencia."
     ),
 }
 

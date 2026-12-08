@@ -61,7 +61,7 @@ class CalculoPLU(BaseModel):
     )
     pesos: Optional[Dict[str, float]] = Field(
         default=None,
-        description="Pesos propios del lider (deben sumar 1). Si se omite se usan los de la tesis.",
+        description="Pesos propios del lider (deben sumar 1). Si se omite se usan los de referencia.",
     )
 
 
@@ -153,8 +153,8 @@ def listar_expresiones():
         "total": len(EXPRESIONES),
         "correlaciones": [dict(c) for c in CORRELACIONES_HIPOTESIS_F],
         "nota": (
-            "La tesis no deduce la expresion a partir de los atributos: "
-            "encuentra correlaciones (Hipotesis F). GOVStake recomienda y el "
+            "El modelo no deduce la expresion a partir de los atributos: "
+            "se apoya en correlaciones observadas. GOVStake recomienda y el "
             "lider decide."
         ),
     }
@@ -411,7 +411,7 @@ def modelo_de_actor(
         "trazabilidad": {
             "evaluado_por": getattr(variable, "evaluado_por", None),
             "evaluado_en": getattr(variable, "evaluado_en", None),
-            "ponderacion": "pesos publicados en las Tablas 4.4 y 4.5 del doctorado",
+            "ponderacion": "pesos de referencia del modelo",
             "pesos": dict(PESOS_TESIS),
         },
     }

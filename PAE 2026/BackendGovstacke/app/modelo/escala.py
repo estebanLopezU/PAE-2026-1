@@ -81,7 +81,7 @@ def nivel_a_etiqueta(nivel: str) -> str:
 def descripcion_escala() -> Dict[str, object]:
     """Descripcion de la escala, lista para exponer en la API y la interfaz."""
     return {
-        "instrumento": "Escala verbal cerrada de cuatro niveles (doctorado, cap. 3.6.2.1)",
+        "instrumento": "Escala verbal cerrada de cuatro niveles",
         "niveles": [
             {
                 "clave": clave,

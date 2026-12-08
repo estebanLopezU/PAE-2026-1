@@ -66,8 +66,13 @@
   .gs-latido::after,
   .gs-flujo,
   .gs-titila,
+  .gs-pulso,
   .gs-respira {
     animation: none !important;
+  }
+
+  .gs-burbuja {
+    transition: none !important;
   }
 
   .gs-vivo:hover {
@@ -226,4 +231,26 @@
 @keyframes gs-aparecer {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+/* ---------- Mapa dinámico de actores ---------- */
+/* Las burbujas viajan a su nueva posición cuando cambian los ejes. */
+.gs-burbuja {
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
+}
+
+.gs-burbuja:focus-visible circle:last-of-type {
+  stroke: #ffffff;
+  stroke-width: 2.5;
+}
+
+.gs-pulso {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: gs-pulsar 2.4s ease-out infinite;
+}
+
+@keyframes gs-pulsar {
+  from { transform: scale(1); opacity: 0.7; }
+  to { transform: scale(1.9); opacity: 0; }
 }

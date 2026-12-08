@@ -80,7 +80,7 @@ export default function AgentGDChat({ platform = 'govstake' }) {
         chipBorder: 'rgba(249,115,22,0.45)',
         title: 'AgentGD · GOVStake',
         intro:
-          'Puedo analizar actores, priorizacion, compromisos, alertas y el modelo del doctorado.',
+          'Puedo analizar actores, priorizacion, compromisos, alertas y el modelo de relevancia.',
       }
     : {
         bubble: 'linear-gradient(135deg,#0ea5e9,#2563eb)',

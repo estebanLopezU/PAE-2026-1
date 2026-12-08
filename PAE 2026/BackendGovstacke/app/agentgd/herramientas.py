@@ -302,7 +302,7 @@ def _explicar_priorizacion(db, args):
     datos = {
         "actor": {"id": d["id"], "nombre": d["nombre"], "tipo": _etiqueta_tipo(d.get("tipo"))},
         "relevancia_mitchell": {
-            "atributos_del_doctorado": ["poder", "legitimidad", "urgencia"],
+            "atributos_del_modelo": ["poder", "legitimidad", "urgencia"],
             "niveles_0_a_3": niveles,
             "pesos": pesos,
             "puntos_por_atributo": puntos,
@@ -328,7 +328,7 @@ def _explicar_priorizacion(db, args):
         "advertencia": (
             "El indice de priorizacion del PAE y la relevancia de Mitchell son medidas "
             "distintas: el primero pondera cuatro variables en escala 0-100; la segunda "
-            "usa tres atributos en escala ordinal 0-3 y es la del doctorado."
+            "usa tres atributos en escala ordinal 0-3 y es la del modelo de relevancia."
         ),
     }
     if m.get("sin_percepcion"):
@@ -791,7 +791,7 @@ ESQUEMAS: List[Dict[str, Any]] = [
     ),
     _herramienta(
         "buscar_en_fundamentos",
-        "Consulta la teoria del doctorado aplicada en la plataforma: PLU, escala, ponderacion, relevancia, expresiones del liderazgo, procedimiento, modelo SLX y etica. Usala para preguntas conceptuales.",
+        "Consulta la teoria aplicada en la plataforma: PLU, escala, ponderacion, relevancia, expresiones del liderazgo, procedimiento, modelo SLX y etica. Usala para preguntas conceptuales.",
         {
             "tema": {
                 "type": "string",

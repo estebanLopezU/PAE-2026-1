@@ -361,7 +361,7 @@ export default function Actores() {
                 <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#a1a1aa]">Variables de análisis</p>
                 <p className="mb-3 text-[11px] text-[#71717a]">
                   Poder, legitimidad, urgencia y frecuencia usan la escala ordinal del
-                  doctorado (nula, baja, media, alta). Las demás variables usan 0–100.
+                  modelo (nula, baja, media, alta). Las demás variables usan 0–100.
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {VARIABLES.map((item) => (
@@ -428,7 +428,7 @@ export default function Actores() {
                   </span>
                   <span className="mt-1 block text-[11px] leading-relaxed text-[#a1a1aa]">
                     Diez puntos por pareja, treinta en total. Si se deja desmarcada, la
-                    valoración usa los pesos publicados en el doctorado. La ponderación
+                    valoración usa los pesos de referencia del modelo. La ponderación
                     queda guardada junto con esta valoración.
                   </span>
                 </span>

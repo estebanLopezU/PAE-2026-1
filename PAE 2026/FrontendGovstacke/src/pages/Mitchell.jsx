@@ -129,7 +129,7 @@ export default function Mitchell() {
           <p className="mt-2 max-w-3xl text-sm text-[#a1a1aa]">
             Cada entidad es evaluada por el gestor o líder del proyecto según el poder,
             la legitimidad y la urgencia que percibe, en la escala ordinal de cuatro
-            niveles del doctorado. GOVStake calcula el código PLU, la relevancia
+            niveles del modelo. GOVStake calcula el código PLU, la relevancia
             ponderada, el rango y la expresión de liderazgo sugerida.
           </p>
         </div>

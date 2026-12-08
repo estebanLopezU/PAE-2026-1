@@ -56,7 +56,7 @@ def ponderar(parejas: Optional[List[Dict[str, int]]] = None) -> Dict[str, object
                 for a, b in PAREJAS
             ],
             "nota": (
-                "Pesos publicados en las Tablas 4.4 y 4.5 del doctorado: "
+                "Pesos de referencia del modelo: "
                 "13/30 poder, 10/30 legitimidad, 7/30 urgencia."
             ),
         }
@@ -106,8 +106,8 @@ def ponderar(parejas: Optional[List[Dict[str, int]]] = None) -> Dict[str, object
         "subtotales": subtotales,
         "parejas": detalle,
         "nota": (
-            "La ponderacion se realizo por apareamiento segun la Tabla 4.1 del "
-            "doctorado; estos pesos sustituyen a los publicados para el calculo "
+            "La ponderacion se realizo por apareamiento; estos pesos sustituyen "
+            "a los de referencia para el calculo "
             "de la relevancia de los actores valorados por este usuario."
         ),
     }

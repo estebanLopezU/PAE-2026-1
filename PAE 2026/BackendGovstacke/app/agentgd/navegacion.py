@@ -85,13 +85,13 @@ PAGINAS: Dict[str, Dict[str, object]] = {
     "/modelo": {
         "titulo": "Fundamentos teoricos",
         "que_muestra": (
-            "El modelo del doctorado aplicado en la plataforma: atributos de Mitchell, "
+            "El modelo de relevancia aplicado en la plataforma: atributos de Mitchell, "
             "escala de cuatro niveles, los 64 casos PLU, ponderacion, expresiones del "
             "liderazgo participativo, modelo SLX y procedimiento de cinco etapas."
         ),
         "como_leerlo": (
             "Cada seccion explica de donde sale una decision automatica de GOVStake. "
-            "La escala ordinal 0-3 es la que usa el doctorado; la escala 0-100 de la "
+            "La escala ordinal 0-3 es la que usa el modelo; la escala 0-100 de la "
             "base de datos se conserva como dato original."
         ),
         "preguntas": [
