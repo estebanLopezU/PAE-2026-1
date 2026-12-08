@@ -169,6 +169,7 @@
 }
 .leaflet-tooltip.rotulo-red::before { display: none; }
 .leaflet-tooltip.rotulo-nucleo { color: #fbbf24; font-size: 12px; }
+.leaflet-tooltip.rotulo-red.rotulo-chico { font-size: 9px; font-weight: 600; }
 .mapa-red .flujo-conexion {
   stroke-dasharray: 8 10;
   animation: flujo-conexion 1.2s linear infinite;

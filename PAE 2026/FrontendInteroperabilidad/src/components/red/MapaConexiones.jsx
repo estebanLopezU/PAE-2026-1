@@ -4,20 +4,33 @@
 import { useEffect, useMemo } from 'react'
 import { MapContainer, CircleMarker, Polygon, Polyline, Tooltip, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
-import { arco, LIMITES_RED } from './geoRed'
+import { arco } from './geoRed'
 import { CONTORNO_COLOMBIA } from './colombiaContorno'
 
 const ORO = '#FBBF24'
 
-function Controlador({ mapaRef, enfoque }) {
+function Controlador({ mapaRef, enfoque, limites }) {
   const mapa = useMap()
   useEffect(() => {
     mapaRef.current = mapa
-    mapa.fitBounds(LIMITES_RED, { animate: false })
     return () => {
       mapaRef.current = null
     }
   }, [mapa, mapaRef])
+  // Encaja toda la red al abrir y cada vez que cambia el tamaño del recuadro.
+  useEffect(() => {
+    const encajar = () => {
+      mapa.invalidateSize()
+      mapa.setMaxBounds(limites)
+      mapa.setMinZoom(0)
+      mapa.fitBounds(limites, { animate: false })
+      mapa.setMinZoom(mapa.getZoom())
+    }
+    encajar()
+    const observador = new ResizeObserver(encajar)
+    observador.observe(mapa.getContainer())
+    return () => observador.disconnect()
+  }, [mapa, limites])
   useEffect(() => {
     if (enfoque) mapa.flyTo(enfoque.posicion, Math.max(mapa.getZoom(), enfoque.zoom), { duration: 0.8 })
   }, [enfoque, mapa])
@@ -30,6 +43,8 @@ export default function MapaConexiones({
   nodos,
   enlaces,
   posiciones,
+  limites,
+  estrecho = false,
   nodosResaltados,
   enlacesResaltados,
   seleccion,
@@ -81,19 +96,17 @@ export default function MapaConexiones({
 
   return (
     <MapContainer
-      bounds={LIMITES_RED}
-      maxBounds={LIMITES_RED}
+      bounds={limites}
       maxBoundsViscosity={1}
-      zoomSnap={0.25}
+      zoomSnap={0.05}
       zoomDelta={0.5}
-      minZoom={4.5}
       maxZoom={12}
       zoomControl={false}
       attributionControl={false}
       className="mapa-red h-full w-full"
       style={{ background: '#050a18', zIndex: 0 }}
     >
-      <Controlador mapaRef={mapaRef} enfoque={enfoque} />
+      <Controlador mapaRef={mapaRef} enfoque={enfoque} limites={limites} />
 
       {/* Solo el territorio de Colombia */}
       <Polygon
@@ -125,7 +138,7 @@ export default function MapaConexiones({
       {nucleo && posiciones.has(nucleo.id) && (
         <CircleMarker
           center={posiciones.get(nucleo.id)}
-          radius={26}
+          radius={estrecho ? 16 : 26}
           pathOptions={{
             color: estadoNucleo.elegido ? '#FFFFFF' : ORO,
             weight: estadoNucleo.elegido ? 2.5 : 1.6,
@@ -135,7 +148,12 @@ export default function MapaConexiones({
           }}
           eventHandlers={eventos(nucleo)}
         >
-          <Tooltip permanent direction="right" offset={[26, 0]} className="rotulo-red rotulo-nucleo">
+          <Tooltip
+            permanent
+            direction={estrecho ? 'bottom' : 'right'}
+            offset={estrecho ? [0, 16] : [26, 0]}
+            className={`rotulo-red rotulo-nucleo ${estrecho ? 'rotulo-chico' : ''}`}
+          >
             {nucleo.name}
           </Tooltip>
         </CircleMarker>
@@ -147,7 +165,7 @@ export default function MapaConexiones({
           <CircleMarker
             key={nodo.id}
             center={posiciones.get(nodo.id)}
-            radius={e.elegido ? 8 : e.resaltado ? 6 : 4.5}
+            radius={(e.elegido ? 8 : e.resaltado ? 6 : 4.5) * (estrecho ? 0.75 : 1)}
             pathOptions={{
               color: e.elegido ? '#FFFFFF' : '#0B1220',
               weight: e.elegido ? 2.5 : 0.8,
@@ -172,14 +190,18 @@ export default function MapaConexiones({
         const color = nodo.color || '#10B981'
         const pos = posiciones.get(nodo.id)
         const izquierda = pos[1] < -73.6
+        const arriba = pos[0] > 4.4
+        // En celular el rotulo va arriba o abajo del sector para no salirse por los lados.
+        const direccion = estrecho ? (arriba ? 'top' : 'bottom') : izquierda ? 'left' : 'right'
+        const desplazamiento = estrecho ? [0, arriba ? -9 : 9] : [izquierda ? -12 : 12, 0]
         return (
           <CircleMarker
             key={nodo.id}
             center={pos}
-            radius={e.elegido ? 13 : 10}
+            radius={(e.elegido ? 13 : 10) * (estrecho ? 0.7 : 1)}
             pathOptions={{
               color: e.elegido ? '#FFFFFF' : color,
-              weight: e.elegido ? 2.5 : 5,
+              weight: e.elegido ? 2.5 : estrecho ? 3 : 5,
               opacity: e.elegido ? 1 : e.atenuado ? 0.1 : 0.35,
               fillColor: color,
               fillOpacity: e.atenuado ? 0.25 : 1,
@@ -188,9 +210,9 @@ export default function MapaConexiones({
           >
             <Tooltip
               permanent
-              direction={izquierda ? 'left' : 'right'}
-              offset={[izquierda ? -12 : 12, 0]}
-              className="rotulo-red"
+              direction={direccion}
+              offset={desplazamiento}
+              className={`rotulo-red ${estrecho ? 'rotulo-chico' : ''}`}
             >
               {nodo.name}
             </Tooltip>

@@ -392,7 +392,7 @@ export default function Dashboard() {
       </div>
 
       {/* Network Graph Section */}
-      <GlassCard className="p-6">
+      <GlassCard className="p-3 sm:p-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h3 className="text-xl font-bold text-blue-100">RED DE INTERCONEXIÓN X-ROAD</h3>

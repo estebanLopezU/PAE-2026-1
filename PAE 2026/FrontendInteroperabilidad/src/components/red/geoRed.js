@@ -63,21 +63,33 @@ export function ubicarNodos(nodos) {
 // El nucleo va en la capital y los sectores en un anillo alrededor del pais.
 export const NUCLEO = [4.61, -74.08]
 const CENTRO_ANILLO = [4.4, -73.6]
-const RADIO_LAT = 10.2
-const RADIO_LNG = 11.2
-export const LIMITES_RED = [
-  [CENTRO_ANILLO[0] - RADIO_LAT - 1.2, CENTRO_ANILLO[1] - RADIO_LNG - 2.2],
-  [CENTRO_ANILLO[0] + RADIO_LAT + 1.2, CENTRO_ANILLO[1] + RADIO_LNG + 2.2],
-]
+
+// En pantallas angostas (celular) el anillo se hace alto y estrecho para que quepa.
+export function anilloPara(estrecho = false) {
+  const rLat = estrecho ? 11.6 : 10.2
+  const rLng = estrecho ? 8.2 : 11.2
+  const mLat = estrecho ? 2.4 : 1.2
+  const mLng = estrecho ? 1.6 : 2.2
+  return {
+    rLat,
+    rLng,
+    limites: [
+      [CENTRO_ANILLO[0] - rLat - mLat, CENTRO_ANILLO[1] - rLng - mLng],
+      [CENTRO_ANILLO[0] + rLat + mLat, CENTRO_ANILLO[1] + rLng + mLng],
+    ],
+  }
+}
+export const LIMITES_RED = anilloPara(false).limites
 
 // Posicion en el mapa de todos los nodos del grafo: Map(id -> [lat, lng]).
-export function posicionesEnMapa(nodos) {
+export function posicionesEnMapa(nodos, estrecho = false) {
   const mapa = new Map()
+  const { rLat, rLng } = anilloPara(estrecho)
   ubicarNodos(nodos.filter((n) => n.level === 'entity')).forEach(({ nodo, posicion }) => mapa.set(nodo.id, posicion))
   const sectores = nodos.filter((n) => n.level === 'hub')
   sectores.forEach((hub, i) => {
     const angulo = (i / sectores.length) * 2 * Math.PI - Math.PI / 2
-    mapa.set(hub.id, [CENTRO_ANILLO[0] - Math.sin(angulo) * RADIO_LAT, CENTRO_ANILLO[1] + Math.cos(angulo) * RADIO_LNG])
+    mapa.set(hub.id, [CENTRO_ANILLO[0] - Math.sin(angulo) * rLat, CENTRO_ANILLO[1] + Math.cos(angulo) * rLng])
   })
   nodos.filter((n) => n.level === 'root').forEach((n) => mapa.set(n.id, NUCLEO))
   return mapa

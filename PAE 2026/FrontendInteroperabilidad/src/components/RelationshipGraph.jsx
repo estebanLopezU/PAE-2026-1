@@ -3,7 +3,7 @@ import ForceGraph2D from 'react-force-graph-2d';
 import { Search, ZoomIn, ZoomOut, Maximize2, Zap, X, Network, ArrowUpRight, Share2, MapPin } from 'lucide-react';
 import { relationshipsApi, sectorsApi } from '../services/api';
 import MapaConexiones from './red/MapaConexiones';
-import { conexionesDe, departamentosDe, posicionesEnMapa, LIMITES_RED } from './red/geoRed';
+import { anilloPara, conexionesDe, departamentosDe, posicionesEnMapa } from './red/geoRed';
 
 const HUB_RADIUS = 320;
 const ENTITY_RADIUS = 150;
@@ -45,6 +45,24 @@ export default function RelationshipGraph() {
   const [highlightLinks, setHighlightLinks] = useState(new Set());
   const fgRef = useRef();
   const mapaRef = useRef(null);
+  // Tamaño real del recuadro: sin esto la red se dibuja con el ancho de la ventana
+  // y en celular queda cortada.
+  const [tam, setTam] = useState({ w: 0, h: 0 });
+  const observadorRef = useRef(null);
+  const contRef = useCallback((el) => {
+    observadorRef.current?.disconnect();
+    if (!el) return;
+    const medir = () => setTam(prev => {
+      const w = Math.round(el.clientWidth);
+      const h = Math.round(el.clientHeight);
+      return prev.w === w && prev.h === h ? prev : { w, h };
+    });
+    medir();
+    observadorRef.current = new ResizeObserver(medir);
+    observadorRef.current.observe(el);
+  }, []);
+  const estrecho = tam.w > 0 && tam.w < 560;
+  const limites = useMemo(() => anilloPara(estrecho).limites, [estrecho]);
   const [vista, setVista] = useState('red'); // 'red' (arbol) | 'mapa'
   const [enfoque, setEnfoque] = useState(null);
 
@@ -190,7 +208,7 @@ export default function RelationshipGraph() {
 
   const nodosEntidad = useMemo(() => graphData.nodes.filter(n => n.level === 'entity'), [graphData]);
   const departamentos = useMemo(() => departamentosDe(nodosEntidad), [nodosEntidad]);
-  const posiciones = useMemo(() => posicionesEnMapa(graphData.nodes), [graphData]);
+  const posiciones = useMemo(() => posicionesEnMapa(graphData.nodes, estrecho), [graphData, estrecho]);
 
   const connectedEntities = useMemo(() => {
     if (!clickedNode) return [];
@@ -325,7 +343,7 @@ export default function RelationshipGraph() {
   const elegirDepartamento = (nombre) => {
     if (!nombre) {
       clearSelection();
-      mapaRef.current?.flyToBounds(LIMITES_RED, { duration: 0.8 });
+      mapaRef.current?.flyToBounds(limites, { duration: 0.8 });
       return;
     }
     const nodo = { id: `dep-${nombre}`, name: nombre, level: 'departamento' };
@@ -348,8 +366,8 @@ export default function RelationshipGraph() {
   };
 
   const verTodo = () => {
-    if (vista === 'mapa') mapaRef.current?.flyToBounds(LIMITES_RED, { duration: 0.8 });
-    else fgRef.current?.zoomToFit(400, 40);
+    if (vista === 'mapa') mapaRef.current?.flyToBounds(limites, { duration: 0.8 });
+    else fgRef.current?.zoomToFit(400, estrecho ? 14 : 40);
   };
 
   const filteredNodes = entityNodes.filter(n =>
@@ -378,6 +396,13 @@ export default function RelationshipGraph() {
   const conexionesResaltadas = [...highlightLinks].filter(l => l.type === 'data').length;
   const sinUbicacion = nodosEntidad.filter(n => !posiciones.has(n.id)).length;
 
+  // Encaja la red completa en el recuadro al abrir, al cambiar de vista y al girar el celular.
+  useEffect(() => {
+    if (vista !== 'red' || !tam.w || !graphData.nodes.length) return undefined;
+    const t = setTimeout(() => fgRef.current?.zoomToFit(0, estrecho ? 14 : 40), 80);
+    return () => clearTimeout(t);
+  }, [vista, tam.w, tam.h, estrecho, graphData]);
+
   if (loading) {
     return (
       <div className="h-[700px] flex items-center justify-center bg-gray-900 rounded-2xl border border-gray-700">
@@ -392,7 +417,7 @@ export default function RelationshipGraph() {
   return (
     <div className="space-y-4">
       {/* Selector de vista */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-2 sm:px-4 pt-4">
         <div role="tablist" aria-label="Vista de la red" className="inline-flex rounded-xl border border-slate-700 bg-slate-900/70 p-1">
           {[
             { id: 'red', texto: 'Ver en red', Icono: Share2 },
@@ -403,7 +428,7 @@ export default function RelationshipGraph() {
               role="tab"
               aria-selected={vista === id}
               onClick={() => cambiarVista(id)}
-              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all ${
+              className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 sm:px-4 py-2 text-sm font-semibold transition-all ${
                 vista === id ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -433,9 +458,9 @@ export default function RelationshipGraph() {
         </p>
       </div>
 
-      <div className="relative bg-[#050a18] rounded-2xl border border-gray-700 overflow-hidden group h-[700px]">
+      <div ref={contRef} className="relative bg-[#050a18] rounded-2xl border border-gray-700 overflow-hidden group h-[520px] sm:h-[700px]">
         {/* Search Bar */}
-        <div className="absolute top-4 left-4 z-10 w-80">
+        <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10 w-[calc(100%-1.5rem)] max-w-xs">
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
             <input
@@ -467,7 +492,7 @@ export default function RelationshipGraph() {
         </div>
 
         {/* Stats / Legend */}
-        <div className="absolute bottom-4 left-4 z-10 p-4 bg-gray-900/80 backdrop-blur-md border border-gray-700 rounded-xl text-xs space-y-3 pointer-events-none max-w-[220px]">
+        <div className="hidden sm:block absolute bottom-4 left-4 z-10 p-4 bg-gray-900/80 backdrop-blur-md border border-gray-700 rounded-xl text-xs space-y-3 pointer-events-none max-w-[220px]">
           <div className="flex items-center gap-2">
             <Zap className="h-4 w-4 text-yellow-400 fill-yellow-400" />
             <span className="text-white font-bold">{vista === 'mapa' ? 'Red sobre el territorio' : 'Red Neuronal Estatal'}</span>
@@ -500,7 +525,7 @@ export default function RelationshipGraph() {
 
         {/* Info Panel */}
         {hoverNode && (
-          <div className="absolute top-4 right-4 z-10 p-5 bg-blue-900/20 backdrop-blur-xl border border-blue-400/30 rounded-2xl w-72 animate-fade-in shadow-[0_0_20px_rgba(59,130,246,0.1)]">
+          <div className="hidden md:block absolute top-4 right-4 z-10 p-5 bg-blue-900/20 backdrop-blur-xl border border-blue-400/30 rounded-2xl w-72 animate-fade-in shadow-[0_0_20px_rgba(59,130,246,0.1)]">
             <div className="flex items-center justify-between mb-2">
               <h4 className="text-blue-400 font-bold text-[10px] uppercase tracking-[0.2em]">
                 {hoverNode.level === 'root' ? 'Núcleo Central' : hoverNode.level === 'hub' ? 'Sector Estratégico' : 'Entidad'}
@@ -553,6 +578,8 @@ export default function RelationshipGraph() {
             nodos={graphData.nodes}
             enlaces={graphData.links}
             posiciones={posiciones}
+            limites={limites}
+            estrecho={estrecho}
             nodosResaltados={highlightNodes}
             enlacesResaltados={highlightLinks}
             seleccion={clickedNode}
@@ -564,8 +591,10 @@ export default function RelationshipGraph() {
         )}
 
         {/* Neural Graph */}
-        {vista === 'red' && <ForceGraph2D
+        {vista === 'red' && tam.w > 0 && <ForceGraph2D
           ref={fgRef}
+          width={tam.w}
+          height={tam.h}
           graphData={graphData}
           backgroundColor="#050a18"
           nodeRelSize={6}
@@ -691,7 +720,7 @@ export default function RelationshipGraph() {
         />}
 
         {/* Navigation Controls */}
-        <div className="absolute bottom-4 right-4 z-10 flex flex-col gap-2">
+        <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-auto sm:right-4 z-10 flex flex-row sm:flex-col gap-2">
           <button onClick={() => acercar(1.5)} aria-label="Acercar" className="p-2 bg-gray-800/80 border border-gray-700 rounded-xl text-gray-400 hover:text-white hover:bg-gray-700 transition-all">
             <ZoomIn className="h-5 w-5" />
           </button>
