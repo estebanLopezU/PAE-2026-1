@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Download, FileText, Table, BarChart, Lightbulb, AlertTriangle, CheckCircle, Cpu, Database, Share2, Info, ArrowUpRight, ShieldCheck } from 'lucide-react'
+import { Download, FileText, Table, BarChart, Lightbulb, AlertTriangle, CheckCircle, Cpu, Database, Share2, ArrowUpRight, ShieldCheck } from 'lucide-react'
 import { reportsApi } from '../services/api'
 import { obtenerReporte, guardarArchivo, mensajeDeError } from '../services/descargas'
 import GlassCard from '../components/common/GlassCard'
@@ -193,12 +193,18 @@ export default function Reportes() {
                 onClick={() => handleDownload(report.type)}
                 disabled={downloadingType !== null}
                 aria-label={`Descargar ${report.title}`}
-                className="p-3 bg-white hover:bg-blue-50 rounded-xl text-slate-900 transition-all disabled:opacity-50 disabled:grayscale"
+                className="inline-flex items-center gap-2 rounded-xl border border-blue-400/40 bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-900/40 transition-all hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {downloadingType === report.type ? (
-                   <StatusPulse size="xs" />
+                  <>
+                    <StatusPulse size="xs" />
+                    <span>Descargando…</span>
+                  </>
                 ) : (
-                  <Download className="h-5 w-5" />
+                  <>
+                    <Download className="h-4 w-4 text-white" aria-hidden="true" />
+                    <span>Descargar</span>
+                  </>
                 )}
               </button>
             </div>
@@ -275,19 +281,6 @@ export default function Reportes() {
                   </li>
                 ))}
               </ul>
-           </GlassCard>
-
-           <GlassCard className="p-6 border-slate-700/50">
-              <div className="flex items-center gap-3 mb-4">
-                 <Info className="h-6 w-6 text-slate-500" />
-                 <h4 className="text-xs font-black text-white uppercase tracking-widest">Documentación</h4>
-              </div>
-              <p className="text-xs text-slate-400 leading-relaxed mb-6 font-medium">
-                 Los reportes generados cumplen con el estándar técnico de interoperabilidad v2.0. Utilice software compatible con Office 365 para visualización de macros corporativos.
-              </p>
-              <button className="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all border border-slate-700">
-                 Ver Guía de Uso
-              </button>
            </GlassCard>
         </div>
       </div>
