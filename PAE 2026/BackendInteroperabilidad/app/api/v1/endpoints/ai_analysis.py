@@ -11,6 +11,8 @@ from ....services.consultas import ultima_evaluacion_por_entidad
 from ....services.ai_analyzer import ai_analyzer, convert_numpy_types
 from pydantic import BaseModel
 from ....security import get_current_user, require_admin
+from ....services import predictor
+from ....services.agentgd import chat_completion
 
 
 router = APIRouter()
@@ -26,6 +28,70 @@ class SectorAnalysisRequest(BaseModel):
 
 class TrainModelsRequest(BaseModel):
     force_retrain: bool = False
+
+
+def _entidades_activas(db: Session):
+    return (
+        db.query(Entity)
+        .options(selectinload(Entity.services), selectinload(Entity.sector))
+        .filter(Entity.is_active == True)
+        .order_by(Entity.name)
+        .all()
+    )
+
+
+@router.get("/panorama")
+def panorama_ia(
+    db: Session = Depends(get_db),
+    current_user: Dict = Depends(get_current_user),
+):
+    """Cifras reales, modelo entrenado, proyeccion, hallazgos y entidades candidatas."""
+    return predictor.panorama(_entidades_activas(db), ultima_evaluacion_por_entidad(db))
+
+
+def _perfil(db: Session, entity_id: int):
+    entidades = _entidades_activas(db)
+    entidad = next((e for e in entidades if e.id == entity_id), None)
+    if entidad is None:
+        raise HTTPException(status_code=404, detail="Entidad no encontrada")
+    return predictor.perfil(entidad, entidades, ultima_evaluacion_por_entidad(db))
+
+
+@router.get("/entidad/{entity_id}")
+def perfil_ia(
+    entity_id: int,
+    db: Session = Depends(get_db),
+    current_user: Dict = Depends(get_current_user),
+):
+    """Prediccion, acciones con su ganancia y la voz de la entidad."""
+    return _perfil(db, entity_id)
+
+
+@router.post("/entidad/{entity_id}/voz")
+def voz_ia(
+    entity_id: int,
+    db: Session = Depends(get_db),
+    current_user: Dict = Depends(get_current_user),
+):
+    """Pide al modelo de lenguaje que redacte la voz de la entidad con sus datos.
+
+    Si el modelo no esta configurado o falla, devuelve el texto armado con los datos.
+    """
+    datos = _perfil(db, entity_id)
+    try:
+        respuesta = chat_completion(
+            "Interoperabilidad", predictor.instrucciones_para_voz(datos), max_tokens=600
+        )
+        texto = (respuesta["message"].get("content") or "").strip()
+        if not texto:
+            raise RuntimeError("respuesta vacia")
+        return {"texto": texto, "fuente": "modelo de lenguaje", "modelo": respuesta.get("model")}
+    except Exception:
+        return {
+            "texto": datos["voz"],
+            "fuente": "datos",
+            "aviso": "El modelo de lenguaje no está disponible en este momento; se muestra el texto armado con los datos.",
+        }
 
 
 @router.post("/analyze/entity")
@@ -186,9 +252,13 @@ async def train_models(
     # Train models
     try:
         ai_analyzer.train_models(entities_data, assessments_data)
+        modelo = predictor.panorama(
+            _entidades_activas(db), ultima_evaluacion_por_entidad(db), forzar=True
+        )["modelo"]
         return {
             "success": True,
             "message": "AI models trained successfully",
+            "modelo": modelo,
             "entities_count": len(entities_data),
             "assessments_count": len(assessments_data)
         }
