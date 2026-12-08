@@ -1379,8 +1379,16 @@ html.lenis, html.lenis body { height: auto; }
   .scene-showcase { --scene-h: 400vh; }
   .scene-cta { --scene-h: 260vh; }
 
-  .topbar { padding-top: 1rem; }
-  .topbar-cta { display: none; }
+  .topbar { padding-top: 0.8rem; gap: 0.6rem; }
+  .brand { font-size: 0.56rem; white-space: nowrap; }
+  /* En celular el boton Entrar se mantiene visible y facil de tocar. */
+  .topbar-cta {
+    flex: none;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.62rem;
+    background: rgba(13, 10, 28, 0.7);
+    border-color: rgba(167, 139, 250, 0.6);
+  }
 
   .orb-hero { opacity: 0.85; }
 
