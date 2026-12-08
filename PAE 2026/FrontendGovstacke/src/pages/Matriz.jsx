@@ -408,7 +408,7 @@ export default function Matriz() {
         </div>
       </GlassCard>
 
-      <GlassCard className="animate-rise p-6" style={{ animationDelay: '300ms' }}>
+      <GlassCard revela className="p-6">
         <MapaDinamico
           puntos={puntos}
           prioridades={PRIORIDAD}
@@ -423,7 +423,7 @@ export default function Matriz() {
       </GlassCard>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <GlassCard className="animate-rise p-5" style={{ animationDelay: '360ms' }}>
+        <GlassCard revela className="p-5">
           <h2 className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#a1a1aa]">
             <TrendingUp className="h-3.5 w-3.5 text-[#f97316]" /> Mayor influencia
           </h2>
@@ -453,7 +453,7 @@ export default function Matriz() {
           )}
         </GlassCard>
 
-        <GlassCard className="animate-rise p-5" style={{ animationDelay: '400ms' }}>
+        <GlassCard revela className="p-5">
           <h2 className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#a1a1aa]">
             <ShieldAlert className="h-3.5 w-3.5 text-[#ef4444]" /> Riesgo de conflicto
           </h2>
@@ -488,7 +488,7 @@ export default function Matriz() {
           )}
         </GlassCard>
 
-        <GlassCard className="animate-rise p-5" style={{ animationDelay: '440ms' }}>
+        <GlassCard revela className="p-5">
           <h2 className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#a1a1aa]">
             <Activity className="h-3.5 w-3.5 text-[#38bdf8]" /> Cobertura de evaluación
           </h2>

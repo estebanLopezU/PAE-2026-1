@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
+import FondoVideo from './FondoVideo'
 import AgentGDChat from '../chatbot/AgentGDChat'
 
 const NAV_ITEMS = [
@@ -42,6 +43,16 @@ export default function Layout() {
     navigate('/login')
   }
 
+  // El reflejo de las tarjetas sigue al cursor: se le pasa su posición a la tarjeta que tiene debajo.
+  const seguirCursor = (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return
+    const tarjeta = e.target.closest?.('.glass-card')
+    if (!tarjeta) return
+    const r = tarjeta.getBoundingClientRect()
+    tarjeta.style.setProperty('--mx', `${e.clientX - r.left}px`)
+    tarjeta.style.setProperty('--my', `${e.clientY - r.top}px`)
+  }
+
   const sidebar = (
     <div className="flex h-full flex-col">
       {/* Logo / marca */}
@@ -65,9 +76,9 @@ export default function Layout() {
             to={to}
             onClick={() => setMobileOpen(false)}
             className={({ isActive }) =>
-              `group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all ${
+              `gs-nav group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all ${
                 isActive
-                  ? 'bg-gradient-to-r from-[#ef4444]/20 to-transparent text-white border border-[#ef4444]/40 shadow-[0_0_18px_rgba(255,59,59,0.15)]'
+                  ? 'gs-nav-activa bg-gradient-to-r from-[#ef4444]/20 to-transparent text-white border border-[#ef4444]/40 shadow-[0_0_18px_rgba(255,59,59,0.15)]'
                   : 'text-[#a1a1aa] hover:bg-white/5 hover:text-white border border-transparent'
               }`
             }
@@ -108,7 +119,8 @@ export default function Layout() {
   )
 
   return (
-    <div className="relative flex min-h-screen bg-[#09090b]">
+    <div className="relative flex min-h-screen bg-[#09090b]" onPointerMove={seguirCursor}>
+      <FondoVideo />
       <div className="gs-fondo" aria-hidden="true" />
       {/* Sidebar desktop */}
       <aside className="sticky top-0 z-20 hidden h-screen w-64 shrink-0 self-start border-r border-[#3f3f46] bg-[#18181b]/80 backdrop-blur-xl lg:block">

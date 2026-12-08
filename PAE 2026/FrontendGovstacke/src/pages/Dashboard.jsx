@@ -33,6 +33,7 @@ import Contador from '../components/common/Contador'
 import Medidor from '../components/dashboard/Medidor'
 import RedActores, { GRUPOS, grupoDe, sinValorar } from '../components/dashboard/RedActores'
 import Actividad from '../components/dashboard/Actividad'
+import CicloGobernanza from '../components/dashboard/CicloGobernanza'
 import { useAuth } from '../contexts/AuthContext'
 import { construirActividad } from '../services/actividad'
 import { ESTADOS_COMPROMISO, etiquetaTipo } from '../constants/actores'
@@ -222,7 +223,7 @@ export default function Dashboard() {
       <div className="animate-rise flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="font-mono text-[10px] tracking-[0.3em] text-[#ef4444]">DASHBOARD ESTRATÉGICO</p>
-          <h1 className="mt-1 text-2xl font-bold text-white">Tablero de gestión de actores</h1>
+          <h1 className="gs-titulo mt-1 text-2xl font-bold">Tablero de gestión de actores</h1>
           <p className="mt-2 flex items-center gap-2 text-xs text-[#a1a1aa]">
             <span className="gs-latido" aria-hidden="true" />
             Datos al día
@@ -238,6 +239,14 @@ export default function Dashboard() {
           {refrescando ? 'ACTUALIZANDO' : 'ACTUALIZAR'}
         </button>
       </div>
+
+      <CicloGobernanza
+        actores={total}
+        valorados={Math.max(total - pendientes, 0)}
+        interacciones={data?.total_relacionamientos ?? 0}
+        compromisos={data?.compromisos_total ?? 0}
+        alertas={data?.alertas_no_leidas ?? 0}
+      />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <KpiCard
@@ -314,7 +323,7 @@ export default function Dashboard() {
         />
       </div>
 
-      <GlassCard className="animate-rise p-6" style={{ animationDelay: '420ms' }}>
+      <GlassCard revela className="p-6">
         <Titulo>Clasificación de grupos de interés · Mitchell</Titulo>
         <div className="mb-4 flex h-3 overflow-hidden rounded-full bg-white/5" role="img" aria-label={mitchell.map(([, e, n]) => `${e}: ${n}`).join(', ')}>
           {mitchell.map(([clave, , n]) =>
@@ -346,13 +355,13 @@ export default function Dashboard() {
         )}
       </GlassCard>
 
-      <GlassCard className="animate-rise p-6" style={{ animationDelay: '480ms' }}>
+      <GlassCard revela className="p-6">
         <Titulo icon={Share2}>Red de actores alrededor de la entidad</Titulo>
         <RedActores actores={mapa} />
       </GlassCard>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <GlassCard className="animate-rise p-6" style={{ animationDelay: '540ms' }}>
+        <GlassCard revela className="p-6">
           <Titulo>Top 5 · Índice de priorización</Titulo>
           {topPrioridad.length === 0 ? (
             <p className="py-10 text-center text-sm text-[#a1a1aa]">Sin datos</p>
@@ -373,7 +382,7 @@ export default function Dashboard() {
           )}
         </GlassCard>
 
-        <GlassCard className="animate-rise p-6" style={{ animationDelay: '600ms' }}>
+        <GlassCard revela className="p-6">
           <Titulo>Mapa Poder × Interés (tamaño = influencia)</Titulo>
           {valorados.length === 0 ? (
             <p className="py-10 text-center text-sm text-[#a1a1aa]">Sin actores valorados</p>
@@ -401,7 +410,7 @@ export default function Dashboard() {
           )}
         </GlassCard>
 
-        <GlassCard className="animate-rise p-6" style={{ animationDelay: '660ms' }}>
+        <GlassCard revela className="p-6">
           <Titulo icon={Handshake}>Compromisos por estado</Titulo>
           {porEstado.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-10 text-center">
@@ -426,14 +435,14 @@ export default function Dashboard() {
           )}
         </GlassCard>
 
-        <GlassCard className="animate-rise p-6" style={{ animationDelay: '720ms' }}>
+        <GlassCard revela className="p-6">
           <Titulo icon={History}>Actividad reciente</Titulo>
           <Actividad eventos={eventos} />
         </GlassCard>
       </div>
 
       {(data?.mayor_riesgo_conflicto || []).length > 0 && (
-        <GlassCard className="animate-rise p-6" style={{ animationDelay: '780ms' }}>
+        <GlassCard revela className="p-6">
           <Titulo icon={AlertTriangle} color="#ef4444">Actores con mayor riesgo de conflicto</Titulo>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {data.mayor_riesgo_conflicto.map((a) => {
