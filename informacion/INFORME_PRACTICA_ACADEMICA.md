@@ -322,3 +322,30 @@ Toda la suite opera con arquitectura de microservicios (FastAPI + React + Postgr
 - **Visor de Interoperabilidad X-Road:** https://pae-interop.vercel.app (API: https://xroad-api.onrender.com)
 
 El despliegue en la nube (Vercel + Render + Neon.tech PostgreSQL) permite el acceso permanente sin depender de infraestructura local; la guía técnica de despliegue y las credenciales de producción se documentan en `DEPLOY.md`.
+
+---
+
+## ANEXO (Diciembre 2026): Funciones nuevas y estado actual de los datos
+
+Después de la entrega de mayo y de la extensión de septiembre, la plataforma de interoperabilidad incorporó:
+
+- **Estimación automática de madurez** al crear o modificar entidades y servicios, organizada según los lineamientos `LI.IOP.*` del Marco de Interoperabilidad (`METODOLOGIA_MADUREZ.md`).
+- **Red de interconexión** en tres vistas: en red, en mapa de Colombia por departamentos y en 3D.
+- **Informe PDF de la plataforma**, generado con los datos del momento.
+- **Análisis con IA** sobre datos reales: predictor de conexión medido con validación cruzada, proyección a 12 meses, recomendaciones con los puntos que aportan, simulador, seguimiento, medidor de calidad de datos, historial mensual y plan de acción en PDF por entidad.
+- **API pública de solo lectura** y pruebas automáticas en cada cambio.
+
+### Sobre las cifras de este informe
+
+Las cifras del cuerpo del informe (127 entidades, madurez de 2,3 sobre 5 en un modelo de cinco niveles) corresponden al corte del 20 de marzo de 2026 y al instrumento usado entonces. La plataforma registra hoy otra cosa:
+
+| Indicador | Plataforma al 8 de diciembre de 2026 |
+|---|---|
+| Entidades registradas | 124 |
+| Conectadas a X-Road | 77 (62,1 %) |
+| En proceso de vinculación | 47 |
+| Servicios registrados | 170 |
+| Escala de madurez | Cuatro niveles (Inicial, Básico, Intermedio, Avanzado), puntaje de 0 a 100 |
+| Madurez promedio | 65,4 / 100 |
+
+Ambos conjuntos de cifras no son comparables entre sí. El estado actual, sus limitaciones y lo que falta para la operación oficial están en `INFORME_OFICIAL_PLATAFORMA.md`.

@@ -3,7 +3,7 @@
 **Proyecto:** Análisis de Interoperabilidad en el sector público de Colombia
 **Estándar:** X-Road · **Marco:** Interoperabilidad del MinTIC
 **Backend:** `BackendInteroperabilidad` · **Frontend:** `FrontendInteroperabilidad`
-**Generada:** a partir de la revisión del código (estado actual del repo)
+**Generada:** a partir de la revisión del código · **Actualizada:** 8 de diciembre de 2026
 
 Esta matriz vincula cada requisito del PAE con los artefactos que lo implementan.
 Leyenda de estado: ✅ Implementado · ⚠️ Parcial · ❌ Pendiente.
@@ -33,7 +33,7 @@ Leyenda de estado: ✅ Implementado · ⚠️ Parcial · ❌ Pendiente.
 | R10 | **F2:** Entrevistas a CIO / líderes de TI | Entidad | Datos de contacto en `app/models/entity.py` (`cio_name`, `cio_email`, `cio_phone`) | ⚠️ Parcial (no hay módulo de encuestas; se modela la información del CIO) |
 | R11 | **F3 (semanas 9–12):** Aplicar Modelo de Madurez del MinTIC — clasificar en Inicial, Básico, Intermedio, Avanzado | Madurez | `app/api/v1/endpoints/maturity.py` (`/maturity/levels`, `/maturity/assessments`) · `app/schemas/maturity.py` (`MATURITY_LEVELS`) | ✅ Implementado |
 | R12 | **F3:** Identificar cuellos de botella (estándares semánticos, resistencia organizacional) | Brechas | `app/services/gap_analyzer.py` (`/interop/gaps/analyze`, `/interop/gaps/report`) · `app/api/v1/endpoints/interoperability.py` | ✅ Implementado |
-| R13 | **F4 (semanas 13–16):** Dashboard que visualice geográficamente y por sectores qué entidades "hablan entre sí" y qué servicios ofrecen en la Carpeta Ciudadana Digital | Dashboard + Mapa + Grafo | Backend: `/interop/dashboard/kpis`, `/by-sector`, `/by-xroad-status`, `/relationships` · Frontend: `src/pages/Dashboard.jsx`, `MapaInteractivo.jsx` (Leaflet), `components/RelationshipGraph.jsx` | ✅ Implementado |
+| R13 | **F4 (semanas 13–16):** Dashboard que visualice geográficamente y por sectores qué entidades "hablan entre sí" y qué servicios ofrecen en la Carpeta Ciudadana Digital | Dashboard + Mapa + Grafo | Backend: `/interop/dashboard/kpis`, `/by-sector`, `/by-xroad-status`, `/relationships` · Frontend: `src/pages/Dashboard.jsx`, `MapaInteractivo.jsx` (Leaflet), `components/RelationshipGraph.jsx` (vistas en red, en mapa y en 3D) y `components/red/` (`MapaConexiones.jsx`, `Red3D.jsx`, `PanelControl.jsx`, `geoRed.js`) | ✅ Implementado |
 | R14 | **F4:** Servicios de la Carpeta Ciudadana Digital | Conector Carpeta Ciudadana | `app/services/digital_citizen_folder.py` · `/interop/digital-citizen/services`, `/statistics/{id}`, `/interoperability-report` | ✅ Implementado |
 | R15 | **F4:** Informe de recomendaciones técnicas para la administración de los sistemas de información | Reportes | `app/api/v1/endpoints/reports.py` (`/reports/entities|csv|xlsx`, `/services/...`, `/maturity/...`) · `/interop/reports/generate` (json/html/pdf) · `app/services/report_generator.py` | ✅ Implementado |
 ---
@@ -42,13 +42,16 @@ Leyenda de estado: ✅ Implementado · ⚠️ Parcial · ❌ Pendiente.
 
 | ID | Característica | Backend | Frontend | Estado |
 |----|----------------|---------|----------|--------|
-| R16 | Análisis con IA (predicción de madurez, cluster, recomendaciones, plan de acción) | `/ai/analyze/entity` · `app/services/ai_analyzer.py` | `src/pages/AnalisisIA.jsx` · `services/aiApi.js` | ✅ Implementado |
+| R16 | Análisis con IA (predictor de conexión medido con validación cruzada, proyección, recomendaciones con puntos, explicación y voz de la entidad) | `/ai/panorama`, `/ai/entidad/{id}`, `/ai/entidad/{id}/voz`, `/ai/train` · `app/services/predictor.py` | `src/pages/AnalisisIA.jsx` · `services/aiApi.js` | ✅ Implementado |
 | R17 | Autenticación JWT, roles y auditoría | `app/security.py` · `endpoints/auth.py` · `models/usuario.py`, `auditoria.py` | `src/pages/LoginPage.jsx` · `contexts/AuthContext.jsx` | ✅ Implementado |
 | R18 | Dashboard de auditoría / seguridad | (módulo de seguridad/auditoría) | `src/pages/AuditoriaSeguridad.jsx` | ⚠️ Parcial (la vista existe; depende del modelo `Auditoria`) |
-| R19 | Exportación de datos y reportes (CSV/XLSX/PDF) | `endpoints/reports.py` (openpyxl) · `report_generator.py` (reportlab) | `src/services/pdfExportService.js` (jspdf) | ✅ Implementado |
-| R20 | Internacionalización (es/en) | — | `src/i18n/index.js`, `locales/es.json`, `en.json` · `components/LanguageSelector.jsx` | ✅ Implementado |
+| R19 | Exportación de datos y reportes (CSV/XLSX/PDF) | `endpoints/reports.py` (openpyxl) · `report_generator.py` (reportlab) | `src/services/pdfExportService.js` e `informePdf.js` (informe de la plataforma) · `planAccionPdf.js` (plan por entidad) | ✅ Implementado |
+| R20 | Internacionalización (es/en) | — | `src/i18n/index.js`, `locales/es.json`, `en.json` (el selector de idioma visible se retiró en diciembre de 2026; la interfaz se muestra en español) | ✅ Implementado |
 | R21 | Asistente IA (AgentGD) | `/agentgd/chat` · `app/services/agentgd.py` | `src/components/chatbot/AgentGDChat.jsx` | ✅ Implementado |
 | R22 | Despliegue Docker (Backend 8000, Frontend 5173, BD PostgreSQL) | `docker-compose.yml` · `Dockerfile` de cada servicio | `Dockerfile` · `nginx.conf` | ✅ Implementado |
+| R23 | Estimación automática de madurez al crear o modificar entidades y servicios | `app/services/madurez_automatica.py` · `/maturity/methodology`, `/maturity/entity/{id}/estimate`, `/maturity/assessments/generate-all` | Formulario en `components/entidades/` · `EvaluacionMadurez.jsx` | ✅ Implementado |
+| R24 | API pública de solo lectura, sin datos personales | `endpoints/public.py` (`/public/entities`, `/sectors`, `/services`, `/kpis`) | `PAE 2026/ClienteAPI/cliente_api.py` | ✅ Implementado |
+| R25 | Historial mensual de la red, registro de entrenamientos, calidad de datos y seguimiento de recomendaciones | `app/models/ia.py` · `app/services/ia_registro.py` · `/ai/entidad/{id}/acciones/{clave}` | `AnalisisIA.jsx` (simulador, seguimiento, calidad de datos) | ✅ Implementado |
 
 ---
 
@@ -56,12 +59,12 @@ Leyenda de estado: ✅ Implementado · ⚠️ Parcial · ❌ Pendiente.
 
 | Estado | Cantidad de requisitos |
 |--------|------------------------|
-| ✅ Implementado | 19 |
+| ✅ Implementado | 22 |
 | ⚠️ Parcial | 3 (R7, R10, R18) |
 | ❌ Pendiente | 0 |
-| **Total** | **22** |
+| **Total** | **25** |
 
-**Cobertura ≈ 91–96 %** del PAE de interoperabilidad.
+**Cobertura ≈ 88–100 %** del PAE de interoperabilidad, según se cuenten o no los parciales. R23–R25 se añadieron en diciembre de 2026.
 
 ### Notas / pendientes menores
 - **R7 / R10:** El PAE contempla tramitar datos oficiales (derecho de petición a

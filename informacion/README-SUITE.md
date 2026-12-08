@@ -23,9 +23,9 @@ La suite está publicada y **no depende de ningún PC local**:
 (health check: `/api/health` · Swagger: `/api/docs`)
 
 **Infraestructura:** frontends en **Vercel** · backends Docker en **Render** · PostgreSQL en **Neon.tech**
-(datos: 75 entidades, 98 servicios, 15 evaluaciones de madurez y 27 relaciones).
+(datos de interoperabilidad al 8 de diciembre de 2026: 124 entidades, 170 servicios y una evaluación de madurez por entidad).
 
-> 📘 Guía completa de despliegue y credenciales de producción: **[DEPLOY.md](../DEPLOY.md)**
+> 📘 Guía completa de despliegue y credenciales de producción: **[DEPLOY.md](DEPLOY.md)** · Informe oficial de la suite: **[INFORME_OFICIAL_PLATAFORMA.md](INFORME_OFICIAL_PLATAFORMA.md)**
 
 ---
 
@@ -124,10 +124,23 @@ Configuración en los `.env` de los backends: `OPENROUTER_API_KEY`, `OPENROUTER_
 
 ---
 
-## 🎯 Hallazgo Principal del Estudio
-De las **127 entidades** registradas en el nodo central:
-- **77 entidades (60%)**: Operativas con información pública y servicios accesibles.
-- **50 entidades (40%)**: Registradas pero sin presencia pública ni operativa verificable.
+## 🆕 Novedades de diciembre de 2026 (Interoperabilidad)
+
+- **Red de interconexión X-Road** en tres vistas: en red, en mapa de Colombia con departamentos y en 3D, con recorrido automático.
+- **Exportar reporte plataforma:** informe PDF completo, con capítulo de análisis con IA.
+- **Madurez automática:** se estima al crear o modificar entidades y servicios.
+- **Análisis IA:** predictor de conexión medido con validación cruzada, proyección a 12 meses, recomendaciones con puntos, simulador, seguimiento, calidad de datos y plan de acción en PDF por entidad.
+- **API pública de solo lectura** (`/api/v1/public/*`) y cliente de ejemplo en `ClienteAPI`.
+- Se retiraron el selector de tema, el selector de idioma y la música de fondo.
+
+---
+
+## 🎯 Estado de la red (8 de diciembre de 2026)
+De las **124 entidades** registradas en la plataforma:
+- **77 entidades (62,1 %)**: conectadas a X-Road.
+- **47 entidades (37,9 %)**: en proceso de vinculación.
+
+> El informe académico de mayo de 2026 cita 127 entidades (77 operativas y 50 sin presencia verificable). Es un corte anterior; la plataforma registra hoy 124.
 
 ---
 

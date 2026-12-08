@@ -16,12 +16,16 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 | **03** | `README-SUITE.md` | **Presentación de la suite** (era el README de `PAE 2026/`): qué es cada plataforma, acceso rápido y credenciales |
 | **04** | `MANUAL-USUARIO.md` | **Manual de usuario** completo de X-Road Colombia, paso a paso (instalación, uso, BD, problemas) |
 | **05** | `GUIA_EJECUCION.md` | **Guía de ejecución detallada** de la suite (arquitectura de servicios, requisitos, instalación, verificación) |
-| **06** | `INFORME_PRACTICA_ACADEMICA.md` | **Informe académico** del PAE: metodología, hallazgos, conclusiones y evidencias |
-| **07** | `articulo.md` | **Artículo de investigación** (en inglés) sobre evaluación automática de madurez del ecosistema X-Road |
+| **06** | `INFORME_PRACTICA_ACADEMICA.md` | **Informe académico** del PAE (mayo de 2026): metodología, hallazgos, conclusiones y evidencias, con anexos de las extensiones posteriores |
+| **07** | `articulo_xroad_12p.tex` · `articulo_xroad_12p.pdf` | **Artículo de investigación** (en inglés, 12 páginas, formato LNCS): fuente LaTeX y su PDF. Es la única versión del artículo |
 | **08** | `MATRIZ_TRAZABILIDAD_GOVSTAKE.md` | **Trazabilidad PAE → código** de GOVStake 360 (requisitos G1–G22 y su implementación) |
 | **09** | `MATRIZ_TRAZABILIDAD_INTEROPERABILIDAD.md` | **Trazabilidad PAE → código** de Interoperabilidad X-Road (requisitos R1+ y su implementación) |
 | **10** | `SECURITY_HARDENING.md` | **Seguridad y endurecimiento** (JWT, roles, rate limiting, auditoría) de ambos microservicios |
-| **—** | `METODOLOGIA_MADUREZ.md` | **Evaluación de madurez**: origen en el modelo de MinTIC, los cuatro dominios y cómo se calcula la estimación automática |
+| **11** | `INFORME_OFICIAL_PLATAFORMA.md` | **Informe oficial** de toda la plataforma y del proyecto: qué hace cada módulo, estado de los datos, seguridad, calidad, limitaciones y lo que falta para operar oficialmente |
+| **12** | `METODOLOGIA_MADUREZ.md` | **Evaluación de madurez**: origen en el modelo de MinTIC, los cuatro dominios y cómo se calcula la estimación automática |
+| **—** | `GOVSTAKE_MITCHELL.md` | Modelo de stakeholders y clasificación de GOVStake 360 |
+| **—** | `ACCESO_API_COMPANERO.md` | Acceso de solo lectura a las API para un tercero |
+| **—** | `PLAN_AGENTGD.md` · `PLAN_TEORIA_GOVSTAKE_360.md` | Planes de trabajo ya ejecutados; se conservan como registro |
 
 ---
 
@@ -92,7 +96,7 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 ## 06 — `INFORME_PRACTICA_ACADEMICA.md` — Informe del PAE
 **Función:** informe académico formal de la Práctica Académica Especial.
 
-1. Resumen ejecutivo (127 entidades, madurez 2.3/5.0 "Básico")
+1. Resumen ejecutivo (127 entidades, madurez 2.3/5.0 "Básico"; cifras del corte de mayo de 2026, distintas de las que hoy registra la plataforma)
 2. Metodología (6 fases: recolección → validación → instrumento → seguridad → procesamiento → visualización)
 3. Limitaciones del estudio
 4. Trabajos futuros
@@ -104,18 +108,15 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 10. Hallazgos y resultados principales
 11. Conclusiones · Referencias y evidencias
 12. Anexo (Septiembre 2026): extensión GOVStake 360
+13. Anexo (Diciembre 2026): funciones nuevas y estado actual de los datos
 
-## 07 — `articulo.md` — Artículo de investigación
+## 07 — `articulo_xroad_12p.tex` — Artículo de investigación
 **Función:** artículo académico (en inglés) derivado del proyecto, orientado a publicación.
 
-1. Abstract (madurez promedio 2.3/5.0; dominio semántico 1.9, técnico 3.1; Registration–Operation Gap)
-2. Introducción (contribuciones, preguntas RQ1–RQ4)
-3. Contexto técnico del proyecto
-4. Marco de evaluación de madurez (dominios, pesos, niveles, índice)
-5. Datos y notas metodológicas
-6. Resultados (global, brecha registro-operación, dominios)
-7. Discusión · Hoja de ruta estratégica (0–6, 6–18, 18–36 meses)
-8. Amenazas a la validez · Conclusiones y trabajo futuro · Referencias
+- **Título:** *X-Road Colombia: An Automated Maturity Assessment Platform…* (12 páginas, formato LNCS, autoría omitida para revisión ciega).
+- **Archivos:** `articulo_xroad_12p.tex` es la fuente y `articulo_xroad_12p.pdf` su versión compilada.
+- **Única versión:** en diciembre de 2026 se retiraron el borrador en Markdown (`articulo.md`) y el PDF extenso de 20 páginas (`articulo_xroad.pdf`), que decían cosas distintas. Siguen en el historial de git.
+- **Fecha:** septiembre de 2026. No describe las funciones añadidas después (madurez automática, red en mapa y 3D, análisis con IA).
 
 ## 08 — `MATRIZ_TRAZABILIDAD_GOVSTAKE.md` — Trazabilidad GOVStake 360
 **Función:** demostrar que cada requisito del PAE está implementado en el código (módulo GOVStake).
@@ -143,6 +144,23 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 4. Variables relevantes en `.env` (`AUTH_ENABLED`, `JWT_SECRET_KEY`, `RATE_LIMIT_PER_MINUTE`)
 5. Pendientes recomendados para producción
 6. Anexo (Septiembre 2026): endurecimiento aplicado a ambos microservicios
+
+---
+
+## 11 — `INFORME_OFICIAL_PLATAFORMA.md` — Informe oficial
+**Función:** documento de referencia sobre el estado de toda la suite, para quien deba decidir sobre su uso.
+
+1. Resumen ejecutivo · Origen y objetivos
+2. Arquitectura y tecnología
+3. Módulos de Interoperabilidad X-Road y de GOVStake 360
+4. Análisis con IA
+5. Estado de los datos (cifras de producción con fecha de corte)
+6. Seguridad y protección de datos · Calidad y pruebas
+7. Cumplimiento del PAE
+8. Limitaciones · Qué falta para la operación oficial
+
+## 12 — `METODOLOGIA_MADUREZ.md` — Evaluación de madurez
+**Función:** explicar de dónde sale el modelo, cómo se calcula la estimación automática y cómo la usa el análisis con IA.
 
 ---
 

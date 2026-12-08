@@ -7,7 +7,7 @@ description: Redacción y mantenimiento de la documentación del proyecto PAE/GO
 
 Usa esta skill al redactar, editar o traducir documentos del repositorio como
 `MANUAL-USUARIO.md`, `INFORME_PRACTICA_ACADEMICA.md`, `GUIA_EJECUCION.md`,
-`articulo.md`, `SECURITY_HARDENING.md`, u otros `.md`.
+`SECURITY_HARDENING.md`, `INFORME_OFICIAL_PLATAFORMA.md`, u otros `.md`.
 
 ## Objetivo del documento
 
@@ -18,7 +18,8 @@ Cada doc del repo tiene un lector distinto. Define el objetivo antes de escribir
 | `MANUAL-USUARIO.md` | Usuario final / entidad pública | Cómo usar la plataforma paso a paso |
 | `INFORME_PRACTICA_ACADEMICA.md` | Evaluadores académicos | Resultados, metodología, evidencias |
 | `GUIA_EJECUCION.md` | Desarrollador/operador | Cómo levantar y desplegar |
-| `articulo.md` | Comunidad académica | Aporte de investigación aplicada |
+| `articulo_xroad_12p.tex` | Comunidad académica | Aporte de investigación aplicada (única versión del artículo) |
+| `INFORME_OFICIAL_PLATAFORMA.md` | Quien decide sobre el uso de la suite | Estado real, limitaciones y pendientes |
 | `SECURITY_HARDENING.md` | Técnico/Seguridad | Medidas de seguridad |
 
 ## Estilo de escritura

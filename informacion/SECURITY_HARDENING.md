@@ -161,3 +161,18 @@ Las mejoras siguientes se aplicaron a **BackendInteroperabilidad (8000)** y **Ba
 | ✅ Pruebas automáticas | pytest y vitest en GitHub Actions en cada push (`.github/workflows/pruebas.yml`) |
 
 HTTPS/TLS lo terminan Render y Vercel en producción.
+
+---
+
+## 🔄 Anexo (Diciembre 2026, segunda parte): Análisis con IA
+
+| Medida | Detalle |
+|--------|---------|
+| ✅ Escritura solo para el administrador | Reentrenar el modelo (`POST /ai/train`), marcar el seguimiento de una recomendación (`PUT /ai/entidad/{id}/acciones/{clave}`) y unificar la madurez exigen rol `admin`. El resto de `/ai/*` exige sesión iniciada |
+| ✅ Datos mínimos al modelo de lenguaje | Al redactar la voz de una entidad se envían a OpenRouter su nombre, sector, departamento, estado y cifras. No se envían personas, correos ni teléfonos |
+| ✅ Aviso al usuario | La pantalla indica qué datos salen hacia el servicio externo antes de usar «Redactar con IA» |
+| ✅ Cifras verificadas | Si el texto del modelo trae una cifra que no está en los datos enviados, se descarta y se muestra el texto armado con los datos |
+| ✅ Contenido tratado como datos | Las instrucciones al modelo indican que el contenido recibido son datos y no órdenes |
+| ✅ Trazabilidad | Cada entrenamiento queda en `ia_entrenamientos` (fecha, quién lo lanzó, aciertos) y cada cambio de seguimiento en `ia_seguimiento_acciones` (quién y cuándo) |
+
+**Pendiente:** el registro de entrenamientos y el seguimiento guardan el nombre del administrador; si la plataforma pasa a operación oficial, incluirlos en la política de tratamiento de datos.

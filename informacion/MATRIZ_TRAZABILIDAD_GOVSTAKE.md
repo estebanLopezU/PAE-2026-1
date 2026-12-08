@@ -48,7 +48,7 @@ Leyenda de estado: ✅ Implementado · ⚠️ Parcial · ❌ Pendiente.
 | G19 | Datos simulados para validación | `seeds/seed_data.py` (10 actores + 2 usuarios) | — | ✅ Implementado |
 | G20 | Protección de datos y ética (finalidad, minimización, anonimización) | principios aplicados en el modelo y en los endpoints; `modelo/contenido.py` documenta los límites | aviso de finalidad en Fundamentos; no hay gestión de consentimiento por titular | ⚠️ Parcial (principios aplicados y documentados; faltan consentimiento explícito por actor y anonimización automatizada) |
 | G21 | Despliegue Docker (backend + PostgreSQL) | `Dockerfile` · `docker-compose.yml` (`govstake-backend`, `govstake-db`) | — | ✅ Implementado |
-| G22 | Documentación y productos transferibles | `MANUAL-USUARIO.md` · `INFORME_PRACTICA_ACADEMICA.md` · `GUIA_EJECUCION.md` (en la raíz del repo) | — | ✅ Implementado |
+| G22 | Documentación y productos transferibles | `MANUAL-USUARIO.md` · `INFORME_PRACTICA_ACADEMICA.md` · `INFORME_OFICIAL_PLATAFORMA.md` · `GUIA_EJECUCION.md` (en la carpeta `informacion/`) | — | ✅ Implementado |
 
 ---
 

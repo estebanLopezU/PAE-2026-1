@@ -87,6 +87,8 @@ cambiar el comportamiento sin tocar código:
 > pregunta compleja consume hasta **2** (una para pedir herramientas y otra para redactar).
 > Si el cupo se agota, AgentGD responde con un aviso y los respaldos configurados.
 
+> 🧠 La misma `OPENROUTER_API_KEY` habilita el botón **Redactar con IA** de la página Análisis IA. Sin la clave, el botón no aparece y la página muestra el texto armado con los datos. Las tablas del análisis con IA (`ia_historial_red`, `ia_entrenamientos`, `ia_seguimiento_acciones`, `ia_voces`) se crean solas al arrancar el backend.
+
 > ⚠️ El `render.yaml` **no** declara bases de datos: usa directamente las cadenas de conexión de **Neon** en `DATABASE_URL`. Estas se configuran **manualmente en el panel de Render** (`sync: false`) y **no se versionan en git**, para evitar filtrar la contraseña de la base de datos. Las tablas y los datos semilla se crean solos en el primer arranque.
 >
 > 🔐 Si la contraseña de Neon estuvo expuesta previamente en `render.yaml`, **rotala** desde el panel de Neon (Settings → Reset password) y actualiza `DATABASE_URL` en Render.

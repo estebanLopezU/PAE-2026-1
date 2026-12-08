@@ -497,6 +497,43 @@ open http://localhost:5173
 xdg-open http://localhost:5173
 ```
 
+### 8.1. Módulos de la plataforma de interoperabilidad
+
+El menú lateral da acceso a cada módulo. El usuario solo consulta y descarga; crear y modificar es exclusivo del administrador.
+
+| Módulo | Qué encuentra |
+|--------|---------------|
+| **Dashboard** | Indicadores de la red, la **Red de interconexión X-Road** y el botón **Exportar reporte plataforma**, que descarga un informe PDF con los datos del momento |
+| **Entidades** | Directorio de entidades. El administrador registra una entidad con sus servicios; la madurez se estima sola al guardar |
+| **Matriz** | Servicios por entidad y protocolo |
+| **Mapa** | Entidades sobre el mapa, con filtros |
+| **Evaluación** | Madurez por entidad en los cuatro dominios |
+| **Reportes** | Descarga de listados en CSV y Excel |
+| **Análisis IA** | Predicción, recomendaciones y plan de acción por entidad |
+
+#### Red de interconexión X-Road
+
+En el Dashboard, la red tiene tres vistas:
+
+1. **Ver en red:** árbol con el Estado colombiano como núcleo, los sectores alrededor y las entidades en el borde.
+2. **Ver en mapa:** Colombia con sus departamentos. Haga clic en una entidad, un sector, el núcleo o un departamento para ver sus conexiones. **Inclinar 3D** pone el mapa en perspectiva.
+3. **Ver en 3D:** esfera giratoria que se mueve con el ratón o el dedo.
+
+En las tres, al seleccionar algo aparece un panel con sus cifras y, debajo, una tabla con las entidades conectadas. **Recorrido** pasa solo por el núcleo y cada sector.
+
+#### Análisis IA
+
+1. Revise las cuatro cifras superiores y el **Vector de crecimiento** (proyección a 12 meses con tres escenarios).
+2. En **Cómo se entrenó el modelo** compare los aciertos del modelo con los de no usar modelo. El administrador puede pulsar **Reentrenar modelo**; cada entrenamiento queda en el registro.
+3. En **Las más cerca de conectarse**, filtre por sector o departamento y toque una entidad.
+4. En **Análisis por entidad** encontrará:
+   - **Por qué este porcentaje:** qué datos suben o bajan su resultado.
+   - **La entidad en sus palabras:** su situación en primera persona. **Redactar con IA** pide una versión más elaborada a un modelo de lenguaje externo; la pantalla avisa qué datos se envían.
+   - **Qué hacer, en orden de impacto:** marque acciones para simular cómo cambian el puntaje y el nivel. El administrador registra si cada una está pendiente, en curso o cumplida.
+   - **Descargar plan en PDF:** documento para entregar a la entidad, con las acciones marcadas.
+
+> El porcentaje de cada entidad indica cuánto se parecen sus datos a los de las entidades ya conectadas. No es una fecha ni una garantía de conexión.
+
 ---
 
 ## 9. Gestión de la Base de Datos
@@ -872,7 +909,6 @@ PAE-2026-1/
 │   ├── README.md                      ← Documentación general del proyecto
 │   ├── GUIA_EJECUCION.md              ← Guía de ejecución detallada
 │   ├── SECURITY_HARDENING.md          ← Medidas de seguridad implementadas
-│   ├── articulo.md                    ← Artículo académico del proyecto
 │   │
 │   ├── backend/                       ← API REST (FastAPI)
 │   │   ├── Dockerfile                 ← Imagen Docker del backend

@@ -90,3 +90,19 @@ Cada criterio por debajo de 50 agrega a las recomendaciones la acción que MinTI
 - `GET /api/v1/maturity/entity/{id}/estimate`: puntaje criterio por criterio de una entidad, sin guardar nada.
 
 Código: `PAE 2026/BackendInteroperabilidad/app/services/madurez_automatica.py`.
+
+## 3. Cómo la usa el análisis con IA
+
+La página **Análisis IA** reutiliza esta misma fórmula; no tiene una escala propia.
+
+- **Puntos de cada recomendación.** Para cada criterio que no está al 100 %, la ganancia es `(100 − avance) × peso del criterio ÷ 4 dominios`. Por eso, cumplir todas las acciones lleva la estimación a 100.
+- **Simulador.** Suma las ganancias de las acciones marcadas a la estimación actual y aplica los mismos umbrales de nivel (25, 50 y 75).
+- **Proyección.** La madurez promedio proyectada solo cambia por las entidades que se conectarían: para cada una se recalcula la estimación como si ya estuviera conectada.
+
+### Dos escalas que pueden convivir
+
+La cifra "última evaluación" es la que está guardada para la entidad; la "estimada por datos" se calcula en el momento. Coinciden cuando la última evaluación es la estimación automática. Si la última evaluación la registró una persona o viene de la carga inicial, pueden diferir.
+
+El administrador puede igualarlas desde **Análisis IA → Niveles de madurez → Unificar con la estimación automática**. Esa acción agrega a cada entidad una evaluación nueva y conserva las anteriores. Los niveles pueden bajar, porque la estimación solo cuenta lo que está registrado.
+
+Código: `PAE 2026/BackendInteroperabilidad/app/services/predictor.py`.
