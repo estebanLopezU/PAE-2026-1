@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arco, conexionesDe, departamentosDe, ubicarNodos } from './geoRed'
+import { arco, capitalDe, conexionesDe, departamentosDe, posicionesEnMapa, ubicarNodos } from './geoRed'
 
 const nodos = [
   { id: '1', name: 'A', level: 'entity', department: 'Antioquia', latitude: 6.2, longitude: -75.5 },
@@ -19,9 +19,25 @@ const enlaces = [
 describe('ubicarNodos', () => {
   it('omite las entidades sin coordenadas y separa las que coinciden', () => {
     const u = ubicarNodos(nodos.filter((n) => n.level === 'entity'))
-    expect(u.map((x) => x.nodo.id)).toEqual(['1', '2', '3'])
+    expect(u.map((x) => x.nodo.id)).toEqual(['1', '2', '3', '4'])
     expect(u[0].posicion).not.toEqual(u[1].posicion)
     expect(u[2].posicion).toEqual([2.4, -76.6])
+  })
+
+  it('sin coordenadas usa la capital del departamento, y sin departamento no la ubica', () => {
+    expect(ubicarNodos([{ id: '4', department: 'Cauca', latitude: null, longitude: null }])[0].posicion).toEqual([2.44, -76.61])
+    expect(ubicarNodos([{ id: '9', department: null, latitude: null, longitude: null }])).toEqual([])
+    expect(capitalDe('N. Santander')).toEqual([7.89, -72.5])
+    expect(capitalDe('Bogotá D.C.')).toEqual([4.61, -74.08])
+  })
+})
+
+describe('posicionesEnMapa', () => {
+  it('ubica el núcleo, los sectores y las entidades', () => {
+    const p = posicionesEnMapa([...nodos, { id: 'root', level: 'root' }])
+    expect(p.get('root')).toEqual([4.61, -74.08])
+    expect(p.has('hub-x')).toBe(true)
+    expect(p.get('3')).toEqual([2.4, -76.6])
   })
 })
 

@@ -1,16 +1,19 @@
-// Vista en mapa de la red: cada entidad en su ubicacion y sus conexiones como arcos.
+// Los marcadores usan claves estables: si se recrearan al pasar el cursor, el clic se perderia.
+// Vista en mapa de la red: solo el territorio de Colombia, con el nucleo en la capital,
+// los sectores en un anillo alrededor y cada entidad en su ubicacion.
 import { useEffect, useMemo } from 'react'
-import { MapContainer, TileLayer, CircleMarker, Polyline, Tooltip, useMap } from 'react-leaflet'
+import { MapContainer, CircleMarker, Polygon, Polyline, Tooltip, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
-import { arco, ubicarNodos } from './geoRed'
+import { arco, LIMITES_RED } from './geoRed'
+import { CONTORNO_COLOMBIA } from './colombiaContorno'
 
-const CENTRO_COLOMBIA = [4.6, -73.6]
-const ZOOM_INICIAL = 6
+const ORO = '#FBBF24'
 
 function Controlador({ mapaRef, enfoque }) {
   const mapa = useMap()
   useEffect(() => {
     mapaRef.current = mapa
+    mapa.fitBounds(LIMITES_RED, { animate: false })
     return () => {
       mapaRef.current = null
     }
@@ -26,6 +29,7 @@ const idDe = (extremo) => (typeof extremo === 'object' ? extremo.id : extremo)
 export default function MapaConexiones({
   nodos,
   enlaces,
+  posiciones,
   nodosResaltados,
   enlacesResaltados,
   seleccion,
@@ -34,87 +38,161 @@ export default function MapaConexiones({
   onSeleccionar,
   onPasar,
 }) {
-  const ubicados = useMemo(() => ubicarNodos(nodos), [nodos])
-  const porId = useMemo(() => new Map(ubicados.map((n) => [n.nodo.id, n])), [ubicados])
+  const porId = useMemo(() => new Map(nodos.map((n) => [n.id, n])), [nodos])
 
-  const arcos = useMemo(
+  const trazos = useMemo(
     () =>
       enlaces
         .map((enlace, i) => {
-          const a = porId.get(idDe(enlace.source))
-          const b = porId.get(idDe(enlace.target))
+          const origen = porId.get(idDe(enlace.source))
+          const destino = porId.get(idDe(enlace.target))
+          const a = origen && posiciones.get(origen.id)
+          const b = destino && posiciones.get(destino.id)
           if (!a || !b) return null
-          return { enlace, puntos: arco(a.posicion, b.posicion, i) }
+          const deNucleo = enlace.type === 'structural' && origen.level === 'root'
+          const deSector = enlace.type === 'structural' && !deNucleo
+          return {
+            enlace,
+            puntos: enlace.type === 'data' ? arco(a, b, i) : [a, b],
+            clase: deNucleo ? 'nucleo' : deSector ? 'sector' : 'datos',
+            color: deNucleo ? ORO : deSector ? origen.color || '#94A3B8' : '#3B82F6',
+          }
         })
         .filter(Boolean),
-    [enlaces, porId],
+    [enlaces, porId, posiciones],
   )
 
   const hayResaltado = nodosResaltados.size > 0 || enlacesResaltados.size > 0
+  const estado = (nodo) => {
+    const elegido = Boolean(seleccion && seleccion.id === nodo.id)
+    const resaltado = nodosResaltados.has(nodo)
+    return { elegido, resaltado, atenuado: hayResaltado && !resaltado }
+  }
+  const eventos = (nodo) => ({
+    click: () => onSeleccionar(nodo),
+    mouseover: () => onPasar(nodo),
+    mouseout: () => onPasar(null),
+  })
+
+  const nucleo = nodos.find((n) => n.level === 'root')
+  const estadoNucleo = nucleo ? estado(nucleo) : null
+  const sectores = nodos.filter((n) => n.level === 'hub' && posiciones.has(n.id))
+  const entidades = nodos.filter((n) => n.level === 'entity' && posiciones.has(n.id))
 
   return (
     <MapContainer
-      center={CENTRO_COLOMBIA}
-      zoom={ZOOM_INICIAL}
-      minZoom={5}
-      maxZoom={14}
+      bounds={LIMITES_RED}
+      maxBounds={LIMITES_RED}
+      maxBoundsViscosity={1}
+      zoomSnap={0.25}
+      zoomDelta={0.5}
+      minZoom={4.5}
+      maxZoom={12}
       zoomControl={false}
-      attributionControl
+      attributionControl={false}
       className="mapa-red h-full w-full"
       style={{ background: '#050a18', zIndex: 0 }}
     >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        className="teselas-oscuras"
-      />
       <Controlador mapaRef={mapaRef} enfoque={enfoque} />
 
-      {arcos.map(({ enlace, puntos }, i) => {
+      {/* Solo el territorio de Colombia */}
+      <Polygon
+        positions={CONTORNO_COLOMBIA.map((anillo) => [anillo])}
+        interactive={false}
+        className="territorio-colombia"
+        pathOptions={{ color: '#3B82F6', weight: 1.4, opacity: 0.75, fillColor: '#1E3A8A', fillOpacity: 0.22 }}
+      />
+
+      {trazos.map(({ enlace, puntos, clase, color }, i) => {
         const activo = enlacesResaltados.has(enlace)
+        const base = clase === 'nucleo' ? 0.4 : clase === 'sector' ? 0.13 : 0.3
         return (
           <Polyline
             key={`${i}-${activo ? 'a' : hayResaltado ? 'd' : 'n'}`}
             positions={puntos}
             interactive={false}
-            className={activo ? 'flujo-conexion' : undefined}
+            className={activo && clase === 'datos' ? 'flujo-conexion' : undefined}
             pathOptions={{
-              color: activo ? '#60A5FA' : '#3B82F6',
-              weight: activo ? 2.6 : 1,
-              opacity: activo ? 0.95 : hayResaltado ? 0.05 : 0.28,
+              color: activo && clase === 'datos' ? '#60A5FA' : color,
+              weight: activo ? (clase === 'datos' ? 2.6 : 1.8) : clase === 'nucleo' ? 1.2 : 1,
+              opacity: activo ? 0.95 : hayResaltado ? 0.04 : base,
             }}
           />
         )
       })}
 
-      {ubicados.map(({ nodo, posicion }) => {
-        const elegido = seleccion && seleccion.id === nodo.id
-        const resaltado = nodosResaltados.has(nodo)
-        const atenuado = hayResaltado && !resaltado
-        const color = nodo.color || '#3B82F6'
+      {/* Nucleo: un halo sobre la capital, debajo de las entidades para no taparlas */}
+      {nucleo && posiciones.has(nucleo.id) && (
+        <CircleMarker
+          center={posiciones.get(nucleo.id)}
+          radius={26}
+          pathOptions={{
+            color: estadoNucleo.elegido ? '#FFFFFF' : ORO,
+            weight: estadoNucleo.elegido ? 2.5 : 1.6,
+            opacity: estadoNucleo.atenuado ? 0.3 : 0.95,
+            fillColor: ORO,
+            fillOpacity: estadoNucleo.atenuado ? 0.05 : 0.16,
+          }}
+          eventHandlers={eventos(nucleo)}
+        >
+          <Tooltip permanent direction="right" offset={[26, 0]} className="rotulo-red rotulo-nucleo">
+            {nucleo.name}
+          </Tooltip>
+        </CircleMarker>
+      )}
+
+      {entidades.map((nodo) => {
+        const e = estado(nodo)
         return (
           <CircleMarker
-            key={`${nodo.id}-${elegido ? 'e' : resaltado ? 'r' : atenuado ? 'a' : 'n'}`}
-            center={posicion}
-            radius={elegido ? 9 : resaltado ? 7 : 5}
+            key={nodo.id}
+            center={posiciones.get(nodo.id)}
+            radius={e.elegido ? 8 : e.resaltado ? 6 : 4.5}
             pathOptions={{
-              color: elegido ? '#FFFFFF' : color,
-              weight: elegido ? 2.5 : 1,
-              fillColor: color,
-              fillOpacity: atenuado ? 0.2 : 0.9,
-              opacity: atenuado ? 0.25 : 1,
+              color: e.elegido ? '#FFFFFF' : '#0B1220',
+              weight: e.elegido ? 2.5 : 0.8,
+              fillColor: nodo.color || '#3B82F6',
+              fillOpacity: e.atenuado ? 0.18 : 0.95,
+              opacity: e.atenuado ? 0.2 : 1,
             }}
-            eventHandlers={{
-              click: () => onSeleccionar(nodo),
-              mouseover: () => onPasar(nodo),
-              mouseout: () => onPasar(null),
-            }}
+            eventHandlers={eventos(nodo)}
           >
             <Tooltip direction="auto" offset={[8, 0]} opacity={1} className="etiqueta-red">
               <strong>{nodo.acronym || nodo.name}</strong>
               {nodo.acronym ? ` · ${nodo.name}` : ''}
               <br />
-              {nodo.department || 'Sin departamento'}
+              {nodo.sector} · {nodo.department || 'Sin departamento'}
+            </Tooltip>
+          </CircleMarker>
+        )
+      })}
+
+      {sectores.map((nodo) => {
+        const e = estado(nodo)
+        const color = nodo.color || '#10B981'
+        const pos = posiciones.get(nodo.id)
+        const izquierda = pos[1] < -73.6
+        return (
+          <CircleMarker
+            key={nodo.id}
+            center={pos}
+            radius={e.elegido ? 13 : 10}
+            pathOptions={{
+              color: e.elegido ? '#FFFFFF' : color,
+              weight: e.elegido ? 2.5 : 5,
+              opacity: e.elegido ? 1 : e.atenuado ? 0.1 : 0.35,
+              fillColor: color,
+              fillOpacity: e.atenuado ? 0.25 : 1,
+            }}
+            eventHandlers={eventos(nodo)}
+          >
+            <Tooltip
+              permanent
+              direction={izquierda ? 'left' : 'right'}
+              offset={[izquierda ? -12 : 12, 0]}
+              className="rotulo-red"
+            >
+              {nodo.name}
             </Tooltip>
           </CircleMarker>
         )

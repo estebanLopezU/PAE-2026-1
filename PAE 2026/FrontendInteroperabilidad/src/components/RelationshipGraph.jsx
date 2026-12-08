@@ -3,7 +3,7 @@ import ForceGraph2D from 'react-force-graph-2d';
 import { Search, ZoomIn, ZoomOut, Maximize2, Zap, X, Network, ArrowUpRight, Share2, MapPin } from 'lucide-react';
 import { relationshipsApi, sectorsApi } from '../services/api';
 import MapaConexiones from './red/MapaConexiones';
-import { conexionesDe, departamentosDe, ubicarNodos } from './red/geoRed';
+import { conexionesDe, departamentosDe, posicionesEnMapa, LIMITES_RED } from './red/geoRed';
 
 const HUB_RADIUS = 320;
 const ENTITY_RADIUS = 150;
@@ -189,12 +189,8 @@ export default function RelationshipGraph() {
   }, [rawData, sectors]);
 
   const nodosEntidad = useMemo(() => graphData.nodes.filter(n => n.level === 'entity'), [graphData]);
-  const enlacesDatos = useMemo(() => graphData.links.filter(l => l.type === 'data'), [graphData]);
   const departamentos = useMemo(() => departamentosDe(nodosEntidad), [nodosEntidad]);
-  const posiciones = useMemo(
-    () => new Map(ubicarNodos(nodosEntidad).map(u => [u.nodo.id, u.posicion])),
-    [nodosEntidad]
-  );
+  const posiciones = useMemo(() => posicionesEnMapa(graphData.nodes), [graphData]);
 
   const connectedEntities = useMemo(() => {
     if (!clickedNode) return [];
@@ -304,7 +300,7 @@ export default function RelationshipGraph() {
     if (!target) return;
     if (vista === 'mapa') {
       const posicion = posiciones.get(target.id);
-      if (posicion) setEnfoque({ posicion, zoom: 9, sello: Date.now() });
+      if (posicion && target.level === 'entity') setEnfoque({ posicion, zoom: 8, sello: Date.now() });
     } else if (fgRef.current) {
       fgRef.current.centerAt(target.x, target.y, 800);
       fgRef.current.zoom(2.5, 800);
@@ -315,8 +311,8 @@ export default function RelationshipGraph() {
 
   const cambiarVista = (nueva) => {
     if (nueva === vista) return;
-    // Los sectores, el nucleo y los departamentos solo existen en una de las dos vistas.
-    if (clickedNode && clickedNode.level !== 'entity') {
+    // La seleccion por departamento solo existe en el mapa.
+    if (clickedNode && clickedNode.level === 'departamento') {
       setClickedNode(null);
       setHighlightNodes(new Set());
       setHighlightLinks(new Set());
@@ -329,6 +325,7 @@ export default function RelationshipGraph() {
   const elegirDepartamento = (nombre) => {
     if (!nombre) {
       clearSelection();
+      mapaRef.current?.flyToBounds(LIMITES_RED, { duration: 0.8 });
       return;
     }
     const nodo = { id: `dep-${nombre}`, name: nombre, level: 'departamento' };
@@ -351,7 +348,7 @@ export default function RelationshipGraph() {
   };
 
   const verTodo = () => {
-    if (vista === 'mapa') mapaRef.current?.flyTo([4.6, -73.6], 6, { duration: 0.8 });
+    if (vista === 'mapa') mapaRef.current?.flyToBounds(LIMITES_RED, { duration: 0.8 });
     else fgRef.current?.zoomToFit(400, 40);
   };
 
@@ -379,7 +376,7 @@ export default function RelationshipGraph() {
   };
 
   const conexionesResaltadas = [...highlightLinks].filter(l => l.type === 'data').length;
-  const sinUbicacion = nodosEntidad.length - posiciones.size;
+  const sinUbicacion = nodosEntidad.filter(n => !posiciones.has(n.id)).length;
 
   if (loading) {
     return (
@@ -431,7 +428,7 @@ export default function RelationshipGraph() {
         )}
         <p className="text-xs text-slate-500">
           {vista === 'mapa'
-            ? 'Haz clic en una entidad o elige un departamento para ver con quién se conecta.'
+            ? 'Haz clic en una entidad, un sector, el núcleo o elige un departamento para ver sus conexiones.'
             : 'Haz clic en una entidad, un sector o el núcleo para ver sus conexiones.'}
         </p>
       </div>
@@ -476,18 +473,14 @@ export default function RelationshipGraph() {
             <span className="text-white font-bold">{vista === 'mapa' ? 'Red sobre el territorio' : 'Red Neuronal Estatal'}</span>
           </div>
           <div className="space-y-1.5">
-            {vista === 'red' && (
-              <>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_10px_#FBBF24]"></div>
-                  <span className="text-gray-300">Núcleo Central</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_#10B981]"></div>
-                  <span className="text-gray-300">Hubs Sectoriales</span>
-                </div>
-              </>
-            )}
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_10px_#FBBF24]"></div>
+              <span className="text-gray-300">{vista === 'mapa' ? 'Núcleo (Bogotá D.C.)' : 'Núcleo Central'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_#10B981]"></div>
+              <span className="text-gray-300">{vista === 'mapa' ? 'Sectores (alrededor)' : 'Hubs Sectoriales'}</span>
+            </div>
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-blue-400"></div>
               <span className="text-gray-300">{vista === 'mapa' ? 'Entidad (color = sector)' : 'Entidades'}</span>
@@ -557,8 +550,9 @@ export default function RelationshipGraph() {
 
         {vista === 'mapa' && (
           <MapaConexiones
-            nodos={nodosEntidad}
-            enlaces={enlacesDatos}
+            nodos={graphData.nodes}
+            enlaces={graphData.links}
+            posiciones={posiciones}
             nodosResaltados={highlightNodes}
             enlacesResaltados={highlightLinks}
             seleccion={clickedNode}

@@ -1,33 +1,86 @@
 // Calculos de la vista en mapa de la red (sin dependencias, para poder probarlos).
 
-const tieneUbicacion = (n) =>
-  Number.isFinite(Number(n.latitude)) && Number.isFinite(Number(n.longitude)) && n.latitude !== null && n.longitude !== null
+// Capital de cada departamento: se usa cuando una entidad no tiene coordenadas.
+const CAPITALES = {
+  amazonas: [-4.21, -69.94], antioquia: [6.25, -75.57], arauca: [7.08, -70.76], atlantico: [10.97, -74.8],
+  bogota: [4.61, -74.08], bolivar: [10.4, -75.51], boyaca: [5.54, -73.36], caldas: [5.07, -75.52],
+  caqueta: [1.61, -75.61], casanare: [5.34, -72.4], cauca: [2.44, -76.61], cesar: [10.47, -73.25],
+  choco: [5.69, -76.66], cordoba: [8.75, -75.88], cundinamarca: [4.61, -74.08], guainia: [3.87, -67.92],
+  guaviare: [2.57, -72.64], huila: [2.93, -75.29], guajira: [11.54, -72.91], magdalena: [11.24, -74.2],
+  meta: [4.14, -73.63], narino: [1.21, -77.28], santander: [7.12, -73.12], nortedesantander: [7.89, -72.5],
+  putumayo: [1.15, -76.65], quindio: [4.53, -75.68], risaralda: [4.81, -75.7], sanandres: [12.58, -81.7],
+  sucre: [9.3, -75.4], tolima: [4.44, -75.23], valle: [3.45, -76.53], vaupes: [1.25, -70.23], vichada: [6.19, -67.49],
+}
 
-// Devuelve [{ nodo, posicion: [lat, lng] }] solo para nodos con coordenadas.
+export function capitalDe(departamento) {
+  if (!departamento) return null
+  const d = String(departamento).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z]/g, '')
+  if (d.includes('bogota')) return CAPITALES.bogota
+  if (d.includes('sanandres')) return CAPITALES.sanandres
+  if (d.includes('guajira')) return CAPITALES.guajira
+  if (d.includes('valle')) return CAPITALES.valle
+  if (d.includes('santander') && d !== 'santander') return CAPITALES.nortedesantander
+  return CAPITALES[d] || null
+}
+
+// [lat, lng] de una entidad: sus coordenadas o, si no tiene, la capital de su departamento.
+export function coordenadasDe(nodo) {
+  const lat = nodo.latitude
+  const lng = nodo.longitude
+  if (lat !== null && lat !== undefined && lng !== null && lng !== undefined && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng))) {
+    return [Number(lat), Number(lng)]
+  }
+  return capitalDe(nodo.department)
+}
+
+// Devuelve [{ nodo, posicion: [lat, lng] }] para los nodos que se pueden ubicar.
 // Las entidades que comparten el mismo punto se separan en un circulo pequeño.
 export function ubicarNodos(nodos) {
   const grupos = new Map()
-  nodos.filter(tieneUbicacion).forEach((nodo) => {
-    const clave = `${Number(nodo.latitude).toFixed(4)},${Number(nodo.longitude).toFixed(4)}`
-    if (!grupos.has(clave)) grupos.set(clave, [])
-    grupos.get(clave).push(nodo)
+  nodos.forEach((nodo) => {
+    const c = coordenadasDe(nodo)
+    if (!c) return
+    const clave = `${c[0].toFixed(3)},${c[1].toFixed(3)}`
+    if (!grupos.has(clave)) grupos.set(clave, { centro: c, miembros: [] })
+    grupos.get(clave).miembros.push(nodo)
   })
 
   const resultado = []
-  grupos.forEach((grupo) => {
-    grupo.forEach((nodo, i) => {
-      const lat = Number(nodo.latitude)
-      const lng = Number(nodo.longitude)
-      if (grupo.length === 1) {
-        resultado.push({ nodo, posicion: [lat, lng] })
+  grupos.forEach(({ centro, miembros }) => {
+    miembros.forEach((nodo, i) => {
+      if (miembros.length === 1) {
+        resultado.push({ nodo, posicion: centro })
         return
       }
-      const angulo = (i / grupo.length) * 2 * Math.PI
-      const radio = 0.02
-      resultado.push({ nodo, posicion: [lat + Math.sin(angulo) * radio, lng + Math.cos(angulo) * radio] })
+      const angulo = (i / miembros.length) * 2 * Math.PI
+      const radio = Math.min(0.3, 0.03 + miembros.length * 0.006)
+      resultado.push({ nodo, posicion: [centro[0] + Math.sin(angulo) * radio, centro[1] + Math.cos(angulo) * radio] })
     })
   })
   return resultado
+}
+
+// El nucleo va en la capital y los sectores en un anillo alrededor del pais.
+export const NUCLEO = [4.61, -74.08]
+const CENTRO_ANILLO = [4.4, -73.6]
+const RADIO_LAT = 10.2
+const RADIO_LNG = 11.2
+export const LIMITES_RED = [
+  [CENTRO_ANILLO[0] - RADIO_LAT - 1.2, CENTRO_ANILLO[1] - RADIO_LNG - 2.2],
+  [CENTRO_ANILLO[0] + RADIO_LAT + 1.2, CENTRO_ANILLO[1] + RADIO_LNG + 2.2],
+]
+
+// Posicion en el mapa de todos los nodos del grafo: Map(id -> [lat, lng]).
+export function posicionesEnMapa(nodos) {
+  const mapa = new Map()
+  ubicarNodos(nodos.filter((n) => n.level === 'entity')).forEach(({ nodo, posicion }) => mapa.set(nodo.id, posicion))
+  const sectores = nodos.filter((n) => n.level === 'hub')
+  sectores.forEach((hub, i) => {
+    const angulo = (i / sectores.length) * 2 * Math.PI - Math.PI / 2
+    mapa.set(hub.id, [CENTRO_ANILLO[0] - Math.sin(angulo) * RADIO_LAT, CENTRO_ANILLO[1] + Math.cos(angulo) * RADIO_LNG])
+  })
+  nodos.filter((n) => n.level === 'root').forEach((n) => mapa.set(n.id, NUCLEO))
+  return mapa
 }
 
 // Arco suave entre dos puntos (curva cuadratica), como lista de [lat, lng].
