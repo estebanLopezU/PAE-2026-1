@@ -35,6 +35,7 @@ import RedActores, { GRUPOS, grupoDe, sinValorar } from '../components/dashboard
 import Actividad from '../components/dashboard/Actividad'
 import { useAuth } from '../contexts/AuthContext'
 import { construirActividad } from '../services/actividad'
+import { ESTADOS_COMPROMISO, etiquetaTipo } from '../constants/actores'
 import { dashboardApi, matrizApi, alertasApi, compromisosApi, relacionamientosApi, actorsApi } from '../services/api'
 
 const KPI_COLORS = {
@@ -151,7 +152,7 @@ export default function Dashboard() {
       alertasApi.getAll().then(lista).catch(() => []),
       compromisosApi.getAll().then(lista).catch(() => []),
       relacionamientosApi.getAll().then(lista).catch(() => []),
-      actorsApi.getAll({ page_size: 100 }).then(lista).catch(() => []),
+      actorsApi.todos().then(lista).catch(() => []),
     ])
     setEventos(construirActividad({ alertas, compromisos, relacionamientos, actores }))
   }
@@ -214,7 +215,7 @@ export default function Dashboard() {
     indice: a.indice_priorizacion,
   }))
 
-  const porEstado = Object.entries(data?.compromisos_por_estado || {}).map(([estado, n]) => ({ estado, total: n }))
+  const porEstado = Object.entries(data?.compromisos_por_estado || {}).map(([estado, n]) => ({ estado: ESTADOS_COMPROMISO[estado]?.label || String(estado).replace(/_/g, ' '), total: n }))
 
   return (
     <div className="space-y-6">
@@ -440,7 +441,7 @@ export default function Dashboard() {
               return (
                 <div key={a.id} className="gs-vivo rounded-xl border border-[#ef4444]/30 bg-[#ef4444]/5 px-4 py-3" style={{ '--acento': '#ef4444' }}>
                   <p className="text-sm font-bold text-white">{a.nombre}</p>
-                  <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#a1a1aa]">{String(a.tipo || '').replace(/_/g, ' ')}</p>
+                  <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#a1a1aa]">{etiquetaTipo(a.tipo)}</p>
                   <div className="mt-3 flex items-center gap-3">
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
                       <div className="gs-barra h-full rounded-full bg-gradient-to-r from-[#f97316] to-[#ef4444]" style={{ width: `${listo ? riesgo : 0}%` }} />

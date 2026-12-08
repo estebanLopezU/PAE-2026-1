@@ -1,33 +1,37 @@
 import { useEffect, useState } from 'react'
-import { RefreshCw, AlertTriangle, Plus, X, Save } from 'lucide-react'
+import { RefreshCw, AlertTriangle, Plus, X, Save, Trash2 } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
 import { relacionamientosApi, actorsApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
+import { TIPOS_RELACIONAMIENTO, fechaCorta } from '../constants/actores'
 
-const CANALES = ['reunion', 'correo', 'telefono', 'evento', 'oficio', 'redes']
-const CALIDAD_COLOR = { alta: '#10b981', media: '#f97316', baja: '#ef4444' }
+const CAMPO = 'w-full rounded-lg border border-[#3f3f46] bg-black/40 px-3 py-2.5 text-sm text-white outline-none focus:border-[#ef4444]'
+const ROTULO = 'mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#a1a1aa]'
+const FORM_VACIO = { actor_id: '', tipo: 'reunion', descripcion: '', resultado: '', fecha: '' }
+const hoy = () => new Date().toLocaleDateString('en-CA')
 
 export default function Relacionamientos() {
   const { isAdmin } = useAuth()
+  const admin = isAdmin()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [items, setItems] = useState([])
   const [actores, setActores] = useState([])
   const [showModal, setShowModal] = useState(false)
   const [saving, setSaving] = useState(false)
-
-  const emptyForm = { actor_id: '', canal: 'reunion', calidad: 'media', calificacion: 70, resumen: '', fecha: '' }
-  const [form, setForm] = useState(emptyForm)
+  const [errorForm, setErrorForm] = useState('')
+  const [filtroActor, setFiltroActor] = useState('')
+  const [form, setForm] = useState(FORM_VACIO)
 
   const load = async () => {
     setLoading(true)
     setError('')
     try {
-      const [r, a] = await Promise.all([relacionamientosApi.getAll(), actorsApi.getAll()])
+      const [r, a] = await Promise.all([relacionamientosApi.getAll(), actorsApi.todos()])
       setItems(r.data?.items || [])
       setActores(a.data?.items || [])
     } catch {
-      setError('No se pudo cargar el tablero de relacionamiento.')
+      setError('No se pudo cargar el registro de relacionamiento.')
     } finally {
       setLoading(false)
     }
@@ -37,38 +41,57 @@ export default function Relacionamientos() {
 
   const handleCreate = async (e) => {
     e.preventDefault()
+    setErrorForm('')
+    if (form.fecha && form.fecha > hoy()) {
+      setErrorForm('La fecha no puede estar en el futuro: aquí se registra lo que ya ocurrió.')
+      return
+    }
     setSaving(true)
     try {
       await relacionamientosApi.create({
-        ...form,
         actor_id: Number(form.actor_id),
-        calificacion: Number(form.calificacion),
-        fecha: form.fecha || null,
+        tipo: form.tipo,
+        descripcion: form.descripcion.trim() || null,
+        resultado: form.resultado.trim() || null,
+        fecha: form.fecha ? `${form.fecha}T12:00:00` : null,
       })
       setShowModal(false)
-      setForm(emptyForm)
+      setForm(FORM_VACIO)
       load()
     } catch {
-      alert('No se pudo registrar el relacionamiento.')
+      setErrorForm('No se pudo registrar la interacción. Revisa los datos e inténtalo de nuevo.')
     } finally {
       setSaving(false)
     }
   }
-  const nombreActor = (id) => actores.find((a) => a.id === id)?.nombre || `Actor #${id}`
+
+  const handleDelete = async (id) => {
+    if (!confirm('¿Eliminar este registro?')) return
+    try {
+      await relacionamientosApi.delete(id)
+      load()
+    } catch {
+      setError('No se pudo eliminar el registro.')
+    }
+  }
+
+  const conRegistros = actores.filter((a) => items.some((r) => r.actor_id === a.id))
+  const visibles = filtroActor ? items.filter((r) => String(r.actor_id) === filtroActor) : items
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.3em] text-[#ef4444]">TABLERO DE RELACIONAMIENTO</p>
+          <p className="font-mono text-[10px] tracking-[0.3em] text-[#ef4444]">BITÁCORA DE RELACIONAMIENTO</p>
           <h1 className="mt-1 text-2xl font-bold text-white">Relacionamientos</h1>
+          <p className="mt-1 text-xs text-[#a1a1aa]">Cada interacción con un actor: qué se hizo, por qué canal y qué resultó.</p>
         </div>
         <div className="flex gap-2">
           <button onClick={load} className="flex items-center gap-2 rounded-lg border border-[#3f3f46] px-4 py-2 text-xs font-bold text-[#a1a1aa] hover:border-[#ef4444]/50 hover:text-white">
             <RefreshCw className="h-4 w-4" /> ACTUALIZAR
           </button>
-          {isAdmin() && (
-            <button onClick={() => setShowModal(true)} className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#ef4444] to-[#f97316] px-4 py-2 text-xs font-black tracking-wider text-[#1a0505]">
+          {admin && (
+            <button onClick={() => { setErrorForm(''); setShowModal(true) }} className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#ef4444] to-[#f97316] px-4 py-2 text-xs font-black tracking-wider text-[#1a0505]">
               <Plus className="h-4 w-4" /> NUEVO REGISTRO
             </button>
           )}
@@ -77,68 +100,93 @@ export default function Relacionamientos() {
 
       {error && (
         <GlassCard className="p-4">
-          <p className="flex items-center gap-2 text-sm text-[#fca5a5]"><AlertTriangle className="h-4 w-4" /> {error}</p>
+          <p role="alert" className="flex items-center gap-2 text-sm text-[#fca5a5]"><AlertTriangle className="h-4 w-4" /> {error}</p>
         </GlassCard>
       )}
+
+      {!loading && conRegistros.length > 1 && (
+        <label className="flex flex-wrap items-center gap-2 text-xs text-[#a1a1aa]">
+          Ver interacciones de
+          <select value={filtroActor} onChange={(e) => setFiltroActor(e.target.value)} className="rounded-lg border border-[#3f3f46] bg-black/40 px-3 py-1.5 text-xs text-white outline-none focus:border-[#ef4444]">
+            <option value="">Todos los actores ({items.length})</option>
+            {conRegistros.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
+          </select>
+        </label>
+      )}
+
       {loading ? (
         <GlassCard className="flex h-40 items-center justify-center">
           <RefreshCw className="h-6 w-6 animate-spin text-[#ef4444]" />
         </GlassCard>
-      ) : items.length === 0 ? (
-        <GlassCard className="p-14 text-center text-sm text-[#a1a1aa]">No hay registros de relacionamiento.</GlassCard>
+      ) : visibles.length === 0 ? (
+        <GlassCard className="p-14 text-center text-sm text-[#a1a1aa]">No hay interacciones registradas.</GlassCard>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {items.map((r) => {
-            const calidad = r.calidad || (r.calificacion >= 75 ? 'alta' : r.calificacion >= 50 ? 'media' : 'baja')
-            return (
-              <GlassCard key={r.id} className="p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <span
-                    className="rounded-full px-3 py-1 text-[10px] font-black uppercase"
-                    style={{ color: CALIDAD_COLOR[calidad] || '#a1a1aa', background: `${CALIDAD_COLOR[calidad] || '#a1a1aa'}1a` }}
-                  >
-                    {calidad} · {r.calificacion}/100
-                  </span>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#a1a1aa]">{r.canal}</span>
-                </div>
-                <p className="mt-3 font-bold text-white">{nombreActor(r.actor_id)}</p>
-                {r.resumen && <p className="mt-1 text-xs text-[#a1a1aa]">{r.resumen}</p>}
-                {r.fecha && <p className="mt-3 border-t border-[#3f3f46]/60 pt-3 font-mono text-[11px] text-[#a1a1aa]">FECHA: {r.fecha}</p>}
-              </GlassCard>
-            )
-          })}
+          {visibles.map((r) => (
+            <GlassCard key={r.id} className="flex flex-col p-5">
+              <div className="flex items-start justify-between gap-2">
+                <span className="rounded-full bg-[#38bdf8]/15 px-3 py-1 text-[10px] font-black uppercase text-[#38bdf8]">
+                  {TIPOS_RELACIONAMIENTO[r.tipo] || String(r.tipo || '').replace(/_/g, ' ')}
+                </span>
+                <span className="flex items-center gap-2 font-mono text-[10px] text-[#a1a1aa]">
+                  {fechaCorta(r.fecha)}
+                  {admin && (
+                    <button onClick={() => handleDelete(r.id)} className="text-[#a1a1aa] hover:text-[#ef4444]" title="Eliminar registro" aria-label="Eliminar registro">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </span>
+              </div>
+              <p className="mt-3 font-bold text-white">{r.actor_nombre || `Actor #${r.actor_id}`}</p>
+              {r.descripcion && <p className="mt-1 text-xs text-[#d4d4d8]">{r.descripcion}</p>}
+              {r.resultado && (
+                <p className="mt-3 border-t border-[#3f3f46]/60 pt-3 text-xs text-[#a1a1aa]">
+                  <span className="font-bold text-[#10b981]">Resultado:</span> {r.resultado}
+                </p>
+              )}
+            </GlassCard>
+          ))}
         </div>
       )}
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowModal(false)} />
-          <GlassCard className="relative z-10 w-full max-w-lg p-6">
+          <GlassCard className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto p-6" role="dialog" aria-modal="true" aria-label="Nuevo registro de relacionamiento">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white">Nuevo relacionamiento</h2>
-              <button onClick={() => setShowModal(false)} className="text-[#a1a1aa] hover:text-white"><X className="h-5 w-5" /></button>
+              <h2 className="text-lg font-bold text-white">Nueva interacción</h2>
+              <button onClick={() => setShowModal(false)} className="text-[#a1a1aa] hover:text-white" aria-label="Cerrar"><X className="h-5 w-5" /></button>
             </div>
             <form onSubmit={handleCreate} className="space-y-4">
-              <select required value={form.actor_id} onChange={(e) => setForm({ ...form, actor_id: e.target.value })} className="w-full rounded-lg border border-[#3f3f46] bg-black/40 px-3 py-2.5 text-sm text-white outline-none focus:border-[#ef4444]">
-                <option value="">Selecciona actor *</option>
-                {actores.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
-              </select>
-              <div className="grid grid-cols-2 gap-3">
-                <select value={form.canal} onChange={(e) => setForm({ ...form, canal: e.target.value })} className="rounded-lg border border-[#3f3f46] bg-black/40 px-3 py-2.5 text-sm text-white outline-none focus:border-[#ef4444]">
-                  {CANALES.map((c) => <option key={c} value={c}>{c}</option>)}
+              <label className="block">
+                <span className={ROTULO}>Actor *</span>
+                <select required value={form.actor_id} onChange={(e) => setForm({ ...form, actor_id: e.target.value })} className={CAMPO}>
+                  <option value="">Selecciona un actor</option>
+                  {actores.map((a) => <option key={a.id} value={a.id}>{a.nombre}</option>)}
                 </select>
-                <select value={form.calidad} onChange={(e) => setForm({ ...form, calidad: e.target.value })} className="rounded-lg border border-[#3f3f46] bg-black/40 px-3 py-2.5 text-sm text-white outline-none focus:border-[#ef4444]">
-                  <option value="alta">alta</option>
-                  <option value="media">media</option>
-                  <option value="baja">baja</option>
-                </select>
-              </div>
-              <label className="block text-xs text-[#d4d4d8]">
-                Calificación: <span className="font-mono text-[#f97316]">{form.calificacion}</span>
-                <input type="range" min="0" max="100" value={form.calificacion} onChange={(e) => setForm({ ...form, calificacion: e.target.value })} className="mt-1 w-full accent-[#ef4444]" />
               </label>
-              <textarea value={form.resumen} onChange={(e) => setForm({ ...form, resumen: e.target.value })} placeholder="Resumen de la interacción" rows={3} className="w-full rounded-lg border border-[#3f3f46] bg-black/40 px-3 py-2.5 text-sm text-white outline-none focus:border-[#ef4444]" />
-              <input type="date" value={form.fecha} onChange={(e) => setForm({ ...form, fecha: e.target.value })} className="w-full rounded-lg border border-[#3f3f46] bg-black/40 px-3 py-2.5 text-sm text-white outline-none focus:border-[#ef4444]" />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className={ROTULO}>Tipo de interacción</span>
+                  <select value={form.tipo} onChange={(e) => setForm({ ...form, tipo: e.target.value })} className={CAMPO}>
+                    {Object.entries(TIPOS_RELACIONAMIENTO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  </select>
+                </label>
+                <label className="block">
+                  <span className={ROTULO}>Fecha</span>
+                  <input type="date" max={hoy()} value={form.fecha} onChange={(e) => setForm({ ...form, fecha: e.target.value })} className={CAMPO} />
+                  <span className="mt-1 block text-[10px] text-[#71717a]">Si se deja vacía se usa la de hoy.</span>
+                </label>
+              </div>
+              <label className="block">
+                <span className={ROTULO}>Qué se trató *</span>
+                <textarea required value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} rows={3} className={CAMPO} />
+              </label>
+              <label className="block">
+                <span className={ROTULO}>Resultado o acuerdo</span>
+                <textarea value={form.resultado} onChange={(e) => setForm({ ...form, resultado: e.target.value })} rows={2} className={CAMPO} />
+              </label>
+              {errorForm && <p role="alert" className="text-xs text-[#fca5a5]">{errorForm}</p>}
               <button type="submit" disabled={saving} className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#ef4444] to-[#f97316] py-3 font-mono text-sm font-black tracking-widest text-[#1a0505] disabled:opacity-50">
                 <Save className="h-4 w-4" /> {saving ? 'GUARDANDO…' : 'REGISTRAR'}
               </button>
@@ -149,4 +197,3 @@ export default function Relacionamientos() {
     </div>
   )
 }
-

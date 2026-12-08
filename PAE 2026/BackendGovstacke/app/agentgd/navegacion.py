@@ -182,7 +182,7 @@ PAGINAS: Dict[str, Dict[str, object]] = {
     "/compromisos": {
         "titulo": "Compromisos",
         "que_muestra": "Compromisos adquiridos con actores, su estado, prioridad y fecha de vencimiento.",
-        "como_leerlo": "Pendiente y en progreso cuentan como abiertos; vencido indica fecha superada.",
+        "como_leerlo": "Pendiente y en progreso cuentan como abiertos; aparece como vencido el abierto cuya fecha limite ya paso.",
         "preguntas": ["Que compromisos estan vencidos", "Compromisos pendientes por actor"],
         "guia": [
             "Filtra por estado para separar lo abierto de lo cumplido.",

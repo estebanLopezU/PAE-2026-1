@@ -34,8 +34,7 @@ def dashboard(db: Session = Depends(get_db), _=Depends(get_current_user)):
     for a in actor_dicts:
         grupo = a.get("mitchell", {}).get("grupo", "no_relevante")
         mitchell_resumen[grupo] = mitchell_resumen.get(grupo, 0) + 1
-        v = a.get("variables") or {}
-        if (v.get("poder") or 0) <= 0 and (v.get("legitimidad") or 0) <= 0 and (v.get("urgencia") or 0) <= 0:
+        if a.get("mitchell", {}).get("sin_percepcion"):
             pendientes_evaluacion += 1
 
     # Top 5 actores priorizados

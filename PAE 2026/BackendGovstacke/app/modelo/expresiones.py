@@ -49,17 +49,17 @@ EXPRESIONES = {
         "nombre": "Autocracia",
         "grado_influencia": 1,
         "descripcion": (
-            "El lider decide sin incorporar la opinion del grupo de interes. "
-            "La relacion es informativa y unidireccional."
+            "El líder decide sin incorporar la opinión del grupo de interés. "
+            "La relación es informativa y unidireccional."
         ),
         "practicas": [
-            "Comunicar la decision ya tomada",
+            "Comunicar la decisión ya tomada",
             "Informar por canales oficiales",
             "No abrir espacio de incidencia",
         ],
         "cuando_recomendar": (
-            "Grupos de interes con relevancia baja o nula: no poseen atributos "
-            "suficientes para incidir y su atencion no altera la decision."
+            "Grupos de interés con relevancia baja o nula: no poseen atributos "
+            "suficientes para incidir y su atención no altera la decisión."
         ),
         "riesgo": (
             "Aplicarla a un actor con relevancia alta incrementa el riesgo de "
@@ -71,66 +71,66 @@ EXPRESIONES = {
         "nombre": "Consulta",
         "grado_influencia": 2,
         "descripcion": (
-            "El lider pide opinion y escucha, pero conserva la decision. La "
-            "influencia del grupo de interes es parcial."
+            "El líder pide opinión y escucha, pero conserva la decisión. La "
+            "influencia del grupo de interés es parcial."
         ),
         "practicas": [
             "Mesas de escucha y audiencias",
-            "Comentarios a borradores de decision",
+            "Comentarios a borradores de decisión",
             "Respuesta trazable a cada solicitud",
         ],
         "cuando_recomendar": (
-            "Grupos de interes con relevancia media: tienen atributos para "
+            "Grupos de interés con relevancia media: tienen atributos para "
             "opinar y deben ser escuchados, pero no para decidir."
         ),
         "riesgo": (
-            "Consultar sin retroalimentar produce la sensacion de participacion "
+            "Consultar sin retroalimentar produce la sensación de participación "
             "simulada y desgasta la confianza."
         ),
     },
     "decision_conjunta": {
         "clave": "decision_conjunta",
-        "nombre": "Decision conjunta",
+        "nombre": "Decisión conjunta",
         "grado_influencia": 3,
         "descripcion": (
-            "Lider y grupo de interes deciden juntos. La influencia es "
+            "Líder y grupo de interés deciden juntos. La influencia es "
             "bidireccional y la responsabilidad se comparte."
         ),
         "practicas": [
-            "Comites mixtos con capacidad de decision",
+            "Comités mixtos con capacidad de decisión",
             "Actas y compromisos con responsables y fechas",
-            "Cogestion de proyectos o programas",
+            "Cogestión de proyectos o programas",
         ],
         "cuando_recomendar": (
-            "Grupos de interes de relevancia alta que ademas presionan de forma "
-            "recurrente: excluirlos de la decision genera conflicto abierto."
+            "Grupos de interés de relevancia alta que además presionan de forma "
+            "recurrente: excluirlos de la decisión genera conflicto abierto."
         ),
         "riesgo": (
-            "Compartir decision con actores de baja legitimidad puede trasladar "
-            "la responsabilidad publica a quien no responde por ella."
+            "Compartir decisión con actores de baja legitimidad puede trasladar "
+            "la responsabilidad pública a quien no responde por ella."
         ),
     },
     "delegacion": {
         "clave": "delegacion",
-        "nombre": "Delegacion",
+        "nombre": "Delegación",
         "grado_influencia": 4,
         "descripcion": (
-            "El lider transfiere la decision al grupo de interes, que actua con "
-            "autonomia dentro de un marco acordado."
+            "El líder transfiere la decisión al grupo de interés, que actúa con "
+            "autonomía dentro de un marco acordado."
         ),
         "practicas": [
             "Transferencia de recursos y competencias",
-            "Acuerdos de autonomia con rendicion de cuentas",
-            "Acompanamiento sin sustitucion",
+            "Acuerdos de autonomía con rendición de cuentas",
+            "Acompañamiento sin sustitución",
         ],
         "cuando_recomendar": (
-            "Grupos de interes de relevancia alta y baja presion directa: "
+            "Grupos de interés de relevancia alta y baja presión directa: "
             "tienen capacidad y legitimidad, y no necesitan presionar para ser "
-            "atendidos. La delegacion reconoce esa madurez."
+            "atendidos. La delegación reconoce esa madurez."
         ),
         "riesgo": (
-            "Delegar en un actor sin capacidad tecnica o sin control ciudadano "
-            "puede producir perdida de rectoria publica."
+            "Delegar en un actor sin capacidad técnica o sin control ciudadano "
+            "puede producir pérdida de rectoría pública."
         ),
     },
 }
@@ -166,8 +166,8 @@ CORRELACIONES_HIPOTESIS_F = [
         "rho": 0.216,
         "significancia": "**",
         "lectura": (
-            "La legitimidad de los grupos de investigacion se asocia con la "
-            "decision conjunta."
+            "La legitimidad de los grupos de investigación se asocia con la "
+            "decisión conjunta."
         ),
     },
     {
@@ -177,7 +177,7 @@ CORRELACIONES_HIPOTESIS_F = [
         "significancia": "*",
         "lectura": (
             "La frecuencia de intentos de los estudiantes se asocia con la "
-            "delegacion."
+            "delegación."
         ),
     },
     {
@@ -186,8 +186,8 @@ CORRELACIONES_HIPOTESIS_F = [
         "rho": -0.355,
         "significancia": "**",
         "lectura": (
-            "A mayor legitimidad del gobierno, menor delegacion: el lider "
-            "conserva la decision de lo publico."
+            "A mayor legitimidad del gobierno, menor delegación: el líder "
+            "conserva la decisión de lo público."
         ),
     },
     {
@@ -196,7 +196,7 @@ CORRELACIONES_HIPOTESIS_F = [
         "rho": -0.258,
         "significancia": "**",
         "lectura": (
-            "A mayor legitimidad de los grupos de investigacion, menor "
+            "A mayor legitimidad de los grupos de investigación, menor "
             "autocracia."
         ),
     },
@@ -274,8 +274,8 @@ def recomendar_expresion(
         "confianza": _confianza(valor, frecuencia),
         "origen": "recomendacion_del_modelo",
         "regla": (
-            f"relevancia={valor:.2f} (0-3) y frecuencia_intentos nivel "
-            f"{frecuencia} (0-3) -> {clave}"
+            f"Relevancia {valor:.2f} de 3 y frecuencia de intentos de influencia "
+            f"en nivel {frecuencia} de 3: se recomienda {str(meta['nombre']).lower()}."
         ),
         "correlaciones": correlaciones_de(clave),
         "niveles": dict(niveles or {}),

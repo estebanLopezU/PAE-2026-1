@@ -102,7 +102,7 @@ def _snapshot(db) -> Dict[str, object]:
         .filter(
             Compromiso.fecha_vencimiento.isnot(None),
             Compromiso.fecha_vencimiento < func.now(),
-            Compromiso.estado.notin_(("cumplido", "vencido")),
+            Compromiso.estado.notin_(("cumplido", "vencido", "cancelado")),
         )
         .scalar()
         or 0

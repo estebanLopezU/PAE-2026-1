@@ -365,7 +365,7 @@ def _listar_compromisos(db, args):
         consulta = consulta.filter(
             Compromiso.fecha_vencimiento.isnot(None),
             Compromiso.fecha_vencimiento < func.now(),
-            Compromiso.estado.notin_(("cumplido", "vencido")),
+            Compromiso.estado.notin_(("cumplido", "vencido", "cancelado")),
         )
 
     filas = consulta.order_by(Compromiso.fecha_vencimiento.asc().nullslast()).limit(limite).all()
@@ -734,7 +734,7 @@ ESQUEMAS: List[Dict[str, Any]] = [
         "listar_compromisos",
         "Lista compromisos con su estado, prioridad, actor y fecha de vencimiento. Permite filtrar por estado, actor o solo vencidos.",
         {
-            "estado": {"type": "string", "enum": ["pendiente", "en_progreso", "cumplido", "vencido"]},
+            "estado": {"type": "string", "enum": ["pendiente", "en_progreso", "cumplido", "cancelado"]},
             "actor": {"type": "string"},
             "solo_vencidos": {"type": "boolean"},
             "limite": {"type": "integer", "minimum": 1, "maximum": 40},

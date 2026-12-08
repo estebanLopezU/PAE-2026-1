@@ -98,6 +98,6 @@ def descripcion_escala() -> Dict[str, object]:
         ],
         "nota": (
             "La escala continua 0-100 se conserva como dato original; el nivel "
-            "ordinal es la lectura que usa el modelo de clasificacion."
+            "ordinal es la lectura que usa el modelo de clasificación."
         ),
     }

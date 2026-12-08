@@ -6,7 +6,8 @@ from sqlalchemy.orm import Session
 from ....database import get_db
 from ....models import Alerta, Actor
 from ....schemas import AlertaCreate, AlertaUpdate, AlertaList
-from ....security import get_current_user
+from ....security import get_current_user, require_admin
+from ....services.alertas import evaluar_todas
 
 
 router = APIRouter()
@@ -44,7 +45,7 @@ def list_alertas(
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create_alerta(payload: AlertaCreate, db: Session = Depends(get_db), _=Depends(get_current_user)):
+def create_alerta(payload: AlertaCreate, db: Session = Depends(get_db), _=Depends(require_admin)):
     actor = db.query(Actor).filter(Actor.id == payload.actor_id).first()
     if not actor:
         raise HTTPException(status_code=404, detail="Actor no encontrado")
@@ -55,8 +56,14 @@ def create_alerta(payload: AlertaCreate, db: Session = Depends(get_db), _=Depend
     return _serialize(a)
 
 
+@router.post("/evaluar")
+def evaluar_alertas_de_todos(db: Session = Depends(get_db), _=Depends(require_admin)):
+    """Revisa a todos los actores valorados y los compromisos vencidos."""
+    return evaluar_todas(db)
+
+
 @router.patch("/{alerta_id}")
-def update_alerta(alerta_id: int, payload: AlertaUpdate, db: Session = Depends(get_db), _=Depends(get_current_user)):
+def update_alerta(alerta_id: int, payload: AlertaUpdate, db: Session = Depends(get_db), _=Depends(require_admin)):
     a = db.query(Alerta).filter(Alerta.id == alerta_id).first()
     if not a:
         raise HTTPException(status_code=404, detail="Alerta no encontrada")
@@ -68,7 +75,7 @@ def update_alerta(alerta_id: int, payload: AlertaUpdate, db: Session = Depends(g
 
 
 @router.post("/marcar-todas")
-def marcar_todas_leidas(db: Session = Depends(get_db), _=Depends(get_current_user)):
+def marcar_todas_leidas(db: Session = Depends(get_db), _=Depends(require_admin)):
     db.query(Alerta).filter(Alerta.leida == False).update({"leida": True})
     db.commit()
     return {"ok": True}

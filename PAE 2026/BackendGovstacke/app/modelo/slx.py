@@ -33,11 +33,11 @@ ETAPAS_SLX = {
         "orden": 1,
         "nombre": "Expectativas del papel",
         "descripcion": (
-            "Lo que la entidad espera del grupo de interes: que aporte, que "
+            "Lo que la entidad espera del grupo de interés: que aporte, que "
             "represente, que controle o que reciba."
         ),
-        "pregunta_clave": "Que espera la entidad de este actor?",
-        "senal_en_govstake": "Descripcion del actor, tipo y protocolo de participacion.",
+        "pregunta_clave": "¿Qué espera la entidad de este actor?",
+        "senal_en_govstake": "Descripción del actor, tipo y protocolo de participación.",
     },
     "transmitido": {
         "clave": "transmitido",
@@ -47,7 +47,7 @@ ETAPAS_SLX = {
             "Lo que la entidad efectivamente comunica al actor: invitaciones, "
             "solicitudes, compromisos y canales habilitados."
         ),
-        "pregunta_clave": "Que se le comunico y por que canal?",
+        "pregunta_clave": "¿Qué se le comunicó y por qué canal?",
         "senal_en_govstake": "Relacionamientos registrados y compromisos adquiridos.",
     },
     "recibido": {
@@ -55,11 +55,11 @@ ETAPAS_SLX = {
         "orden": 3,
         "nombre": "Papel recibido",
         "descripcion": (
-            "Lo que el actor entendio que se esperaba de el. Una brecha aqui "
-            "explica la mayoria de los conflictos que parecen de voluntad."
+            "Lo que el actor entendió que se esperaba de él. Una brecha aquí "
+            "explica la mayoría de los conflictos que parecen de voluntad."
         ),
-        "pregunta_clave": "Que entendio el actor que debia hacer?",
-        "senal_en_govstake": "Alertas de tension y notas de seguimiento del actor.",
+        "pregunta_clave": "¿Qué entendió el actor que debía hacer?",
+        "senal_en_govstake": "Alertas de tensión y notas de seguimiento del actor.",
     },
     "conducta": {
         "clave": "conducta",
@@ -69,7 +69,7 @@ ETAPAS_SLX = {
             "Lo que el actor hace: participa, presiona, cumple o se retira. Es "
             "la evidencia observable del ciclo completo."
         ),
-        "pregunta_clave": "Que hace el actor con el papel que recibio?",
+        "pregunta_clave": "¿Qué hace el actor con el papel que recibió?",
         "senal_en_govstake": "Compromisos cumplidos, alertas y frecuencia de intentos.",
     },
 }
@@ -82,7 +82,7 @@ def resumen_slx() -> Dict[str, object]:
         "descripcion": (
             "El liderazgo se explica por la secuencia expectativas -> papel "
             "transmitido -> papel recibido -> conducta en el papel. GOVStake "
-            "360 registra cada momento para ubicar donde se rompe el ciclo."
+            "360 registra cada momento para ubicar dónde se rompe el ciclo."
         ),
         "etapas": [dict(ETAPAS_SLX[clave]) for clave in CLAVES_SLX],
         "cita": "Katz, D. y Kahn, R. L. (1978). The Social Psychology of Organizations.",
@@ -106,12 +106,12 @@ def siguiente_paso(orden_actual: int) -> List[str]:
             "Formalizar los compromisos con responsable y plazo.",
         ],
         3: [
-            "Confirmar con el actor que entendio lo mismo que se le comunico.",
-            "Documentar la confirmacion en notas o en el acta del relacionamiento.",
+            "Confirmar con el actor que entendió lo mismo que se le comunicó.",
+            "Documentar la confirmación en notas o en el acta del relacionamiento.",
         ],
         4: [
-            "Medir cumplimiento y ajustar la expresion de liderazgo recomendada.",
-            "Cerrar el ciclo con rendicion de cuentas ante el actor.",
+            "Medir cumplimiento y ajustar la expresión de liderazgo recomendada.",
+            "Cerrar el ciclo con rendición de cuentas ante el actor.",
         ],
     }
     return recomendaciones.get(int(orden_actual or 1), [])

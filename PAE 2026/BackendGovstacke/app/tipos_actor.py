@@ -28,7 +28,7 @@ __all__ = [
 TIPOS_ACTOR: List[Dict[str, object]] = [
     {
         "clave": "ciudadania",
-        "nombre": "Ciudadania",
+        "nombre": "Ciudadanía",
         "protocolo": "ciudadania",
         "alias": ["ciudadanos", "comunidad", "comunidad_local"],
     },
@@ -40,7 +40,7 @@ TIPOS_ACTOR: List[Dict[str, object]] = [
     },
     {
         "clave": "veeduria",
-        "nombre": "Veedurias ciudadanas",
+        "nombre": "Veedurías ciudadanas",
         "protocolo": "veeduria",
         "alias": ["veedurias", "veeduria_ciudadana"],
     },
@@ -52,7 +52,7 @@ TIPOS_ACTOR: List[Dict[str, object]] = [
     },
     {
         "clave": "servidor_publico",
-        "nombre": "Servidores publicos",
+        "nombre": "Servidores públicos",
         "protocolo": "servidor_publico",
         "alias": ["servidores_publicos", "funcionario"],
     },
@@ -64,13 +64,13 @@ TIPOS_ACTOR: List[Dict[str, object]] = [
     },
     {
         "clave": "medios",
-        "nombre": "Medios de comunicacion",
+        "nombre": "Medios de comunicación",
         "protocolo": "medio_comunicacion",
         "alias": ["medio_comunicacion", "medios_comunicacion", "prensa"],
     },
     {
         "clave": "universidad",
-        "nombre": "Universidades y centros de investigacion",
+        "nombre": "Universidades y centros de investigación",
         "protocolo": "universidad",
         "alias": ["universidades", "academia", "centro_investigacion"],
     },
@@ -82,7 +82,7 @@ TIPOS_ACTOR: List[Dict[str, object]] = [
     },
     {
         "clave": "cooperacion",
-        "nombre": "Cooperacion internacional",
+        "nombre": "Cooperación internacional",
         "protocolo": "cooperacion",
         "alias": ["cooperacion_internacional", "cooperantes"],
     },
@@ -100,7 +100,7 @@ TIPOS_ACTOR: List[Dict[str, object]] = [
     },
     {
         "clave": "entidad_publica",
-        "nombre": "Entidad publica (sincronizada)",
+        "nombre": "Entidad pública (sincronizada)",
         "protocolo": "entidad_publica",
         "alias": ["entidades_publicas", "sincronizada"],
     },

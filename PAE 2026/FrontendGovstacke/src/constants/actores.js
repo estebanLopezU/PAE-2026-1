@@ -25,3 +25,53 @@ export function etiquetaTipo(clave) {
   if (!clave) return 'Sin clasificar'
   return TIPO_LABELS[clave] || clave.replace(/_/g, ' ')
 }
+
+// Niveles de prioridad que calcula el servicio a partir del índice de priorización.
+export const PRIORIDADES = {
+  prioridad_alta: { label: 'Alta', color: '#ef4444' },
+  prioridad_media: { label: 'Media', color: '#f97316' },
+  prioridad_baja: { label: 'Baja', color: '#eab308' },
+  monitoreo: { label: 'Monitoreo', color: '#94a3b8' },
+}
+
+export const etiquetaPrioridad = (clave) => PRIORIDADES[clave]?.label || 'Sin dato'
+export const colorPrioridad = (clave) => PRIORIDADES[clave]?.color || '#a1a1aa'
+
+export const ESTADOS_COMPROMISO = {
+  pendiente: { label: 'Pendiente', color: '#f59e0b' },
+  en_progreso: { label: 'En progreso', color: '#38bdf8' },
+  cumplido: { label: 'Cumplido', color: '#10b981' },
+  cancelado: { label: 'Cancelado', color: '#a1a1aa' },
+}
+
+export const TIPOS_RELACIONAMIENTO = {
+  reunion: 'Reunión',
+  consulta: 'Consulta',
+  mesa_tecnica: 'Mesa técnica',
+  audiencia: 'Audiencia pública',
+  oficio: 'Oficio',
+  correo: 'Correo',
+  llamada: 'Llamada',
+  evento: 'Evento',
+  acuerdo: 'Acuerdo',
+}
+
+export const NIVELES_ALERTA = {
+  critical: { label: 'Crítica', color: '#ef4444' },
+  warning: { label: 'Atención', color: '#f97316' },
+  info: { label: 'Informativa', color: '#38bdf8' },
+}
+
+export function fechaCorta(valor) {
+  if (!valor) return ''
+  const f = new Date(valor)
+  if (Number.isNaN(f.getTime())) return ''
+  return f.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+/** Un compromiso abierto cuya fecha límite ya pasó. */
+export function estaVencido(compromiso, ahora = new Date()) {
+  if (!compromiso?.fecha_vencimiento) return false
+  if (!['pendiente', 'en_progreso'].includes(compromiso.estado)) return false
+  return new Date(compromiso.fecha_vencimiento) < ahora
+}

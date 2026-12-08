@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from ....database import get_db
 from ....models import Actor
 from ....security import get_current_user
+from ....tipos_actor import TIPOS_ACTOR, normalizar_tipo
 from ._helpers import actor_query, actor_to_dict
 
 router = APIRouter()
@@ -165,14 +166,21 @@ def protocolo_para_actor(actor_id: int, db: Session = Depends(get_db), _=Depends
     actor = actor_query(db).filter(Actor.id == actor_id).first()
     if not actor:
         raise HTTPException(status_code=404, detail="Actor no encontrado")
-    base = dict(PROTOCOLOS.get(actor.tipo, {}))
+    tipo = normalizar_tipo(actor.tipo)
+    clave = next((str(t["protocolo"]) for t in TIPOS_ACTOR if t["clave"] == tipo), tipo)
+    base = dict(PROTOCOLOS.get(clave, {}))
     if not base:
         raise HTTPException(status_code=400, detail=TIPOS_SIN_PROTOCOLO_MSG)
     d = actor_to_dict(actor)
     v = d["variables"]
     ajustes = []
+    sin_valorar = bool((d.get("mitchell") or {}).get("sin_percepcion"))
+    base["sin_valorar"] = sin_valorar
     riesgo = v["riesgo_conflicto"] if v else 0
-    if riesgo >= 70:
+    if sin_valorar:
+        base["prioridad_gestion"] = "SIN VALORAR"
+        ajustes.append("El actor aún no tiene valoración: se muestra el protocolo general de su tipo, sin ajustes.")
+    elif riesgo >= 70:
         base["frecuencia_sugerida"] = "Inmediata y semanal mientras persista el riesgo"
         base["prioridad_gestion"] = "CRÍTICA"
         ajustes.append("Riesgo de conflicto alto: anticipar comunicación directa y mediación.")
@@ -181,12 +189,12 @@ def protocolo_para_actor(actor_id: int, db: Session = Depends(get_db), _=Depends
         ajustes.append("Riesgo moderado: seguimiento cercano y canales de desescalamiento.")
     else:
         base["prioridad_gestion"] = "NORMAL"
-    posicion = v["posicion"] if v else 50
+    posicion = v["posicion"] if v and not sin_valorar else 50
     if posicion <= 30:
         ajustes.append("Actor con posición contraria: priorizar espacios de diálogo y construcción de confianza.")
     elif posicion >= 70:
         ajustes.append("Actor aliado: explorar co-ejecución y posicionamiento conjunto.")
-    if d["nivel_prioridad"] == "alta":
+    if d["nivel_prioridad"] == "prioridad_alta":
         ajustes.append("Actor de prioridad ALTA: asignar responsable de relacionamiento dedicado.")
     base["ajustes_dinamicos"] = ajustes
 
@@ -203,8 +211,8 @@ def protocolo_para_actor(actor_id: int, db: Session = Depends(get_db), _=Depends
         "regla": expresion.get("regla"),
         "correlaciones": expresion.get("correlaciones", []),
         "nota": (
-            "Recomendacion fundamentada en las correlaciones observadas entre "
-            "atributos y expresiones. El lider puede sobrescribirla y el cambio queda "
+            "Recomendación fundamentada en las correlaciones observadas entre "
+            "atributos y expresiones. El líder puede sobrescribirla y el cambio queda "
             "registrado."
         ),
     }

@@ -1,3 +1,4 @@
+import { TIPOS_RELACIONAMIENTO } from '../constants/actores'
 // Arma la franja de "actividad reciente" del tablero a partir de lo que ya
 // devuelve la API: alertas, compromisos, relacionamientos y actores.
 // No inventa eventos: cada entrada sale de un registro con su fecha.
@@ -58,7 +59,7 @@ export function construirActividad({ alertas = [], compromisos = [], relacionami
   for (const c of compromisos) {
     const creado = fechaValida(c.created_at)
     const cambiado = fechaValida(c.updated_at)
-    const cerrado = ['cumplido', 'completado', 'cerrado'].includes(String(c.estado || '').toLowerCase())
+    const cerrado = ['cumplido'].includes(String(c.estado || '').toLowerCase())
     if (cerrado && cambiado) {
       eventos.push({
         clave: `compromiso-ok-${c.id}`,
@@ -87,7 +88,7 @@ export function construirActividad({ alertas = [], compromisos = [], relacionami
     eventos.push({
       clave: `relacionamiento-${r.id}`,
       tipo: 'relacionamiento',
-      titulo: `Interacción registrada${r.tipo ? `: ${String(r.tipo).replace(/_/g, ' ')}` : ''}`,
+      titulo: `Interacción registrada${r.tipo ? `: ${(TIPOS_RELACIONAMIENTO[r.tipo] || String(r.tipo).replace(/_/g, ' ')).toLowerCase()}` : ''}`,
       detalle: de(r.actor_id),
       fecha,
       ruta: '/relacionamientos',

@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from ....database import get_db
-from ....models import Actor
+from ....models import Actor, Alerta, Compromiso
 from ....security import get_current_user
 from ._helpers import actor_query, actor_to_dict
 
@@ -19,7 +19,10 @@ router = APIRouter()
 
 def _generar_recomendaciones(filas):
     rec = []
-    criticos = [f for f in filas if f["nivel_prioridad"] == "alta"]
+    sin_valorar = [f for f in filas if (f.get("mitchell") or {}).get("sin_percepcion")]
+    # Un actor sin valoracion tiene todo en cero: no se le aplican reglas.
+    filas = [f for f in filas if not (f.get("mitchell") or {}).get("sin_percepcion")]
+    criticos = [f for f in filas if f["nivel_prioridad"] == "prioridad_alta"]
     if criticos:
         rec.append({
             "titulo": f"Gestionar {len(criticos)} actor(es) de prioridad ALTA",
@@ -85,6 +88,13 @@ def _generar_recomendaciones(filas):
             "actores": [f["nombre"] for f in dependientes[:5]],
             "severidad": "media",
         })
+    if sin_valorar:
+        rec.append({
+            "titulo": f"Valorar {len(sin_valorar)} actor(es) que aun no tienen percepcion",
+            "detalle": "Sin valoración no entran en la priorización ni en las recomendaciones.",
+            "actores": [f["nombre"] for f in sin_valorar[:5]],
+            "severidad": "baja",
+        })
     if not rec:
         rec.append({
             "titulo": "Ecosistema saludable",
@@ -105,22 +115,19 @@ def reporte_ejecutivo(db: Session = Depends(get_db), _=Depends(get_current_user)
     por_tipo = Counter(f["tipo"] for f in filas)
     por_prioridad = Counter(f["nivel_prioridad"] for f in filas)
     por_mitchell = Counter(f.get("mitchell", {}).get("tipo_mitchell", "no_relevante") for f in filas)
-    indices_rel = [f["indice_relacionamiento"] for f in filas] or [0]
-    indices_pri = [f["indice_priorizacion"] for f in filas] or [0]
+    valorados = [f for f in filas if not (f.get("mitchell") or {}).get("sin_percepcion")]
+    indices_rel = [f["indice_relacionamiento"] for f in valorados] or [0]
+    indices_pri = [f["indice_priorizacion"] for f in valorados] or [0]
 
     definitivos = [f for f in filas if f.get("mitchell", {}).get("tipo_mitchell") == "definitivo"]
     peligrosos = [f for f in filas if f.get("mitchell", {}).get("tipo_mitchell") == "expectante_peligroso"]
     dependientes = [f for f in filas if f.get("mitchell", {}).get("tipo_mitchell") == "expectante_dependiente"]
-    pendientes = [
-        f for f in filas
-        if (f.get("variables") or {}).get("poder", 0) <= 0
-        and (f.get("variables") or {}).get("legitimidad", 0) <= 0
-        and (f.get("variables") or {}).get("urgencia", 0) <= 0
-    ]
+    pendientes = [f for f in filas if (f.get("mitchell") or {}).get("sin_percepcion")]
 
     return {
         "resumen": {
             "total_actores": len(filas),
+            "actores_valorados": len(valorados),
             "por_tipo": dict(por_tipo),
             "por_prioridad": dict(por_prioridad),
             "por_mitchell": dict(por_mitchell),
@@ -130,8 +137,8 @@ def reporte_ejecutivo(db: Session = Depends(get_db), _=Depends(get_current_user)
             "indice_relacionamiento_promedio": round(sum(indices_rel) / len(indices_rel), 1),
             "indice_priorizacion_promedio": round(sum(indices_pri) / len(indices_pri), 1),
             "actores_riesgo_alto": sum(1 for f in filas if (f["variables"] or {}).get("riesgo_conflicto", 0) >= 70),
-            "compromisos_pendientes": sum(f["compromisos_count"] for f in filas),
-            "alertas_activas": sum(f["alertas_count"] for f in filas),
+            "compromisos_pendientes": db.query(Compromiso).filter(Compromiso.estado.in_(("pendiente", "en_progreso"))).count(),
+            "alertas_activas": db.query(Alerta).filter(Alerta.leida == False).count(),  # noqa: E712
         },
         "top_prioridad": filas[:10],
         "mitchell": {
@@ -164,6 +171,8 @@ def reporte_por_actor(db: Session = Depends(get_db), _=Depends(get_current_user)
             "urgencia": v.get("urgencia", 0),
             "frecuencia_intentos": v.get("frecuencia_intentos", 0),
             "tipo_mitchell": m["tipo_mitchell"],
+            "sin_valorar": bool(m.get("sin_percepcion")),
+            "expresion_sugerida": (m.get("expresion_sugerida") or {}).get("nombre"),
             "grupo_mitchell": m["grupo"],
             "relevancia_mitchell": m["relevancia_mitchell"],
             "compromisos": d["compromisos_count"],

@@ -51,7 +51,7 @@ router = APIRouter()
 
 
 class CalculoPLU(BaseModel):
-    """Valoracion de un actor en la escala del doctorado."""
+    """Valoracion de un actor en la escala del modelo."""
 
     poder: int = Field(ge=0, le=3, description="Nivel 0-3 (nula, baja, media, alta)")
     legitimidad: int = Field(ge=0, le=3)
@@ -61,7 +61,7 @@ class CalculoPLU(BaseModel):
     )
     pesos: Optional[Dict[str, float]] = Field(
         default=None,
-        description="Pesos propios del lider (deben sumar 1). Si se omite se usan los de referencia.",
+        description="Pesos propios del líder (deben sumar 1). Si se omite se usan los de referencia.",
     )
 
 
@@ -111,7 +111,7 @@ def listar_casos(
         if clave not in RANGOS:
             raise HTTPException(
                 status_code=400,
-                detail="Rango invalido. Valores: " + ", ".join(RANGOS.keys()),
+                detail="Rango inválido. Valores: " + ", ".join(RANGOS.keys()),
             )
         casos = [c for c in casos if c["rango"] == clave]
     if estado:
@@ -136,7 +136,7 @@ def obtener_caso(codigo: str):
     if not caso:
         raise HTTPException(
             status_code=404,
-            detail="Caso PLU invalido. Debe tener tres digitos entre 0 y 3.",
+            detail="Caso PLU inválido. Debe tener tres dígitos entre 0 y 3.",
         )
     ficha = ficha_plu(caso)
     ficha["expresion_sugerida"] = recomendar_expresion(
@@ -153,9 +153,9 @@ def listar_expresiones():
         "total": len(EXPRESIONES),
         "correlaciones": [dict(c) for c in CORRELACIONES_HIPOTESIS_F],
         "nota": (
-            "El modelo no deduce la expresion a partir de los atributos: "
+            "El modelo no deduce la expresión a partir de los atributos: "
             "se apoya en correlaciones observadas. GOVStake recomienda y el "
-            "lider decide."
+            "líder decide."
         ),
     }
 
@@ -166,7 +166,7 @@ def obtener_expresion(clave: str):
     if not expresion:
         raise HTTPException(
             status_code=404,
-            detail="Expresion invalida. Valores: " + ", ".join(ORDEN_EXPRESIONES),
+            detail="Expresión inválida. Valores: " + ", ".join(ORDEN_EXPRESIONES),
         )
     expresion["correlaciones"] = [
         dict(c) for c in CORRELACIONES_HIPOTESIS_F if c["expresion"] == clave
@@ -211,7 +211,7 @@ def calcular(payload: CalculoPLU):
     codigo = f"{payload.poder}{payload.legitimidad}{payload.urgencia}"
     caso = buscar_caso_plu(codigo)
     if not caso:
-        raise HTTPException(status_code=400, detail="Combinacion PLU invalida.")
+        raise HTTPException(status_code=400, detail="Combinación PLU inválida.")
 
     if payload.pesos:
         suma = round(sum(payload.pesos.values()), 6)
@@ -256,8 +256,8 @@ def calcular(payload: CalculoPLU):
     if sin_percepcion:
         expresion = {
             "clave": None,
-            "nombre": "Sin recomendacion",
-            "descripcion": "No hay atributos valorados; no se puede recomendar una expresion.",
+            "nombre": "Sin recomendación",
+            "descripcion": "No hay atributos valorados; no se puede recomendar una expresión.",
             "regla": "Valora al menos un atributo.",
             "confianza": 0,
             "origen": "sin_percepcion",
@@ -298,7 +298,7 @@ def calcular_ponderacion(payload: PonderacionIn):
     if len(payload.parejas) != 3:
         raise HTTPException(
             status_code=400,
-            detail="La ponderacion requiere exactamente tres parejas.",
+            detail="La ponderación requiere exactamente tres parejas.",
         )
     try:
         resultado = ponderar([p.model_dump() for p in payload.parejas])

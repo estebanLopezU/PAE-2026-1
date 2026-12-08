@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from ....database import get_db
 from ....modelo import ponderar
 from ....models import Actor, ActorVariables
-from ....models import evaluar_alertas, Alerta
+from ....services.alertas import sincronizar_alertas
 from ....schemas import ActorCreate, ActorUpdate, ActorList
 from ....security import get_current_user, require_admin
 from ....tipos_actor import listar_tipos, normalizar_tipo
@@ -108,6 +108,8 @@ def create_actor(
         actor.variables = ActorVariables(actor_id=actor.id)
 
     db.add(actor)
+    db.flush()
+    sincronizar_alertas(db, actor)
     db.commit()
     db.refresh(actor)
     return actor_to_dict(actor)
@@ -168,6 +170,9 @@ def update_actor_variables(
     variables.evaluado_por = current_user.get("email", "desconocido")
     variables.evaluado_en = datetime.now(timezone.utc)
 
+    db.flush()
+    actor.variables = variables
+    sincronizar_alertas(db, actor)
     db.commit()
     db.refresh(actor)
     return actor_to_dict(actor)
@@ -194,17 +199,6 @@ def evaluar_alertas_actor(
     if not actor:
         raise HTTPException(status_code=404, detail="Actor no encontrado")
 
-    generadas = evaluar_alertas(actor.variables)
-    creadas = []
-    for g in generadas:
-        alerta = Alerta(
-            actor_id=actor_id,
-            tipo=g["tipo"],
-            nivel=g["nivel"],
-            titulo=g["titulo"],
-            descripcion=g["descripcion"],
-        )
-        db.add(alerta)
-        creadas.append(g)
+    creadas = sincronizar_alertas(db, actor)
     db.commit()
-    return {"generadas": creadas, "total": len(creadas)}
+    return {"actor_id": actor_id, "alertas_creadas": creadas}

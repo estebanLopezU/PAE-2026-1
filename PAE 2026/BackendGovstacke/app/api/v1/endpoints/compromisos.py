@@ -4,12 +4,30 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from ....database import get_db
-from ....models import Compromiso, Actor
+from ....models import Alerta, Compromiso, Actor
 from ....schemas import CompromisoCreate, CompromisoUpdate, CompromisoList
 from ....security import get_current_user, require_admin
 
 
 router = APIRouter()
+
+ESTADOS = ("pendiente", "en_progreso", "cumplido", "cancelado")
+PRIORIDADES = ("baja", "media", "alta")
+_ALIAS_ESTADO = {"en_proceso": "en_progreso", "vencido": "pendiente"}
+
+
+def _validar(data: dict) -> dict:
+    """Normaliza estado y prioridad. 'Vencido' no se guarda: se deduce de la fecha."""
+    if data.get("estado") is not None:
+        estado = _ALIAS_ESTADO.get(data["estado"], data["estado"])
+        if estado not in ESTADOS:
+            raise HTTPException(status_code=422, detail="Estado no válido. Usa: " + ", ".join(ESTADOS))
+        data["estado"] = estado
+    if data.get("prioridad") is not None and data["prioridad"] not in PRIORIDADES:
+        raise HTTPException(status_code=422, detail="Prioridad no valida. Usa: " + ", ".join(PRIORIDADES))
+    if data.get("titulo") is not None and not data["titulo"].strip():
+        raise HTTPException(status_code=422, detail="El título es obligatorio.")
+    return data
 
 
 def _serialize(c: Compromiso):
@@ -46,11 +64,13 @@ def list_compromisos(
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create_compromiso(payload: CompromisoCreate, db: Session = Depends(get_db), _=Depends(require_admin)):
+def create_compromiso(payload: CompromisoCreate, db: Session = Depends(get_db), usuario=Depends(require_admin)):
     actor = db.query(Actor).filter(Actor.id == payload.actor_id).first()
     if not actor:
         raise HTTPException(status_code=404, detail="Actor no encontrado")
-    c = Compromiso(**payload.model_dump())
+    data = _validar(payload.model_dump())
+    data["creado_por"] = data.get("creado_por") or usuario.get("email")
+    c = Compromiso(**data)
     db.add(c)
     db.commit()
     db.refresh(c)
@@ -62,9 +82,15 @@ def update_compromiso(compromiso_id: int, payload: CompromisoUpdate, db: Session
     c = db.query(Compromiso).filter(Compromiso.id == compromiso_id).first()
     if not c:
         raise HTTPException(status_code=404, detail="Compromiso no encontrado")
-    data = payload.model_dump(exclude_unset=True)
+    data = _validar(payload.model_dump(exclude_unset=True))
     for k, v in data.items():
         setattr(c, k, v)
+    if c.estado in ("cumplido", "cancelado"):
+        # El compromiso se cerro: su alerta de vencimiento deja de estar pendiente.
+        db.query(Alerta).filter(
+            Alerta.actor_id == c.actor_id, Alerta.tipo == "vencimiento",
+            Alerta.titulo == f"Compromiso vencido: {c.titulo}"[:255], Alerta.leida == False,  # noqa: E712
+        ).update({"leida": True})
     db.commit()
     db.refresh(c)
     return _serialize(c)

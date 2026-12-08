@@ -1,4 +1,4 @@
-// Colores y etiquetas del modelo del doctorado, compartidos por las páginas
+// Colores y etiquetas del modelo de relevancia, compartidos por las páginas
 // que muestran la clasificación (Fundamentos y Mitchell).
 
 export const RANGO_COLORS = {
@@ -21,6 +21,16 @@ export const EXPR_LABELS = {
   consulta: 'Consulta',
   decision_conjunta: 'Decisión conjunta',
   delegacion: 'Delegación',
+}
+
+// Factores de las correlaciones que respaldan la recomendación.
+export const FACTOR_LABELS = {
+  poder: 'Poder',
+  poder_financiadores: 'Poder de los financiadores',
+  poder_directivas: 'Poder de las directivas',
+  legitimidad_investigacion: 'Legitimidad de los grupos de investigación',
+  legitimidad_gobierno: 'Legitimidad del gobierno',
+  frecuencia_estudiantes: 'Frecuencia de intentos de los estudiantes',
 }
 
 export const RANGO_LABELS = {

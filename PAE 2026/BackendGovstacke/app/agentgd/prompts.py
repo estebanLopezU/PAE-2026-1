@@ -14,9 +14,9 @@ __all__ = ["CONOCIMIENTO", "sistema"]
 CONOCIMIENTO = """\
 ## Modelo que aplica GOVStake 360
 
-GOVStake 360 aplica un modelo de liderazgo y grupos de interes (Pantoja
-Ospina, 2015). Al responder habla de "el modelo de GOVStake 360" o "el modelo
-de relevancia": no menciones las palabras doctorado ni tesis. Sus piezas son:
+GOVStake 360 aplica un modelo de liderazgo y grupos de interes. Al responder
+habla de "el modelo de GOVStake 360" o "el modelo de relevancia": no menciones
+un doctorado, una tesis ni el nombre de un autor del modelo. Sus piezas son:
 
 1. **Tres atributos de Mitchell**: poder, legitimidad y urgencia. Se valoran en
    una escala verbal de cuatro niveles (nula=0, baja=1, media=2, alta=3).

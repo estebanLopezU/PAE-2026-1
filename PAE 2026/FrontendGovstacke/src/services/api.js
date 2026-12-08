@@ -56,16 +56,17 @@ export const authApi = {
 // Actores API
 export const actorsApi = {
   getAll: (params = {}) => api.get('/actors', { params }),
+  // Todos los actores, para los selectores de los formularios.
+  todos: () => api.get('/actors', { params: { page_size: 1000 } }),
   getById: (id) => api.get(`/actors/${id}`),
   tipos: () => api.get('/actors/tipos'),
   create: (data) => api.post('/actors', data),
   update: (id, data) => api.put(`/actors/${id}`, data),
   updateVariables: (id, variables) => api.put(`/actors/${id}/variables`, variables),
   delete: (id) => api.delete(`/actors/${id}`),
-  evaluarAlertas: (id) => api.post(`/actors/${id}/evaluar-alertas`),
 }
 
-// Modelo teórico (doctorado): casos PLU, expresiones, procedimiento y SLX
+// Modelo teórico: casos PLU, expresiones, procedimiento y SLX
 export const modeloApi = {
   teoria: () => api.get('/modelo/teoria'),
   queEs: () => api.get('/modelo/que-es'),
@@ -108,6 +109,7 @@ export const alertasApi = {
   getAll: (params = {}) => api.get('/alertas', { params }),
   marcarLeida: (id) => api.patch(`/alertas/${id}`, { leida: true }),
   marcarTodas: () => api.post('/alertas/marcar-todas'),
+  evaluar: () => api.post('/alertas/evaluar'),
 }
 
 // Relacionamientos API

@@ -26,9 +26,9 @@ ETAPAS = [
             "puntos en cada pareja: poder-legitimidad, poder-urgencia y "
             "legitimidad-urgencia. El total es de treinta puntos."
         ),
-        "entrada": "Juicio del entrevistado o del lider.",
-        "salida": "Factores de ponderacion que suman 1.",
-        "evidencia_en_govstake": "app/modelo/ponderacion.py y la pantalla de ponderacion.",
+        "entrada": "Juicio del entrevistado o del líder.",
+        "salida": "Factores de ponderación que suman 1.",
+        "evidencia_en_govstake": "Ponderación por parejas al valorar un actor.",
         "cita": "Adaptado de Grech (2001).",
     },
     {
@@ -37,13 +37,13 @@ ETAPAS = [
         "nombre": "Identificar las combinaciones posibles",
         "descripcion": (
             "Con una escala de cuatro niveles por atributo existen 4 x 4 x 4 "
-            "= 64 combinaciones posibles. Cada combinacion se identifica con "
-            "un codigo PLU de tres digitos."
+            "= 64 combinaciones posibles. Cada combinación se identifica con "
+            "un código PLU de tres dígitos."
         ),
         "entrada": "Escala verbal cerrada de cuatro niveles.",
-        "salida": "Tabla de 64 casos con su identificacion de Mitchell.",
-        "evidencia_en_govstake": "app/modelo/plu.py (TABLA_CASOS).",
-        "cita": "Pantoja Ospina (2015), tabla 4.3.",
+        "salida": "Tabla de 64 casos con su identificación de Mitchell.",
+        "evidencia_en_govstake": "Tabla de los 64 casos en Fundamentos.",
+        "cita": "Modelo PLU: tabla de los 64 casos.",
     },
     {
         "numero": 3,
@@ -51,13 +51,13 @@ ETAPAS = [
         "nombre": "Identificar los actores y clasificar su estado",
         "descripcion": (
             "Cada actor recibe un nivel en poder, legitimidad y urgencia. "
-            "Segun cuantos atributos tenga presentes se clasifica como nulo, "
+            "Según cuántos atributos tenga presentes se clasifica como nulo, "
             "latente, expectante o definitivo."
         ),
-        "entrada": "Percepcion del lider sobre cada actor.",
-        "salida": "Codigo PLU, identificacion de Mitchell y estado.",
-        "evidencia_en_govstake": "clasificar_mitchell() en app/models y la ficha del actor.",
-        "cita": "Pantoja Ospina (2015), tabla 4.4.",
+        "entrada": "Percepción del líder sobre cada actor.",
+        "salida": "Código PLU, identificación de Mitchell y estado.",
+        "evidencia_en_govstake": "Columna Mitchell de Actores y página Clasificación Mitchell.",
+        "cita": "Modelo PLU: identificación y estado de cada actor.",
     },
     {
         "numero": 4,
@@ -65,13 +65,13 @@ ETAPAS = [
         "nombre": "Ordenar por relevancia calculada",
         "descripcion": (
             "La relevancia es la suma de los puntos de cada atributo "
-            "multiplicados por su factor de ponderacion. Los actores se "
+            "multiplicados por su factor de ponderación. Los actores se "
             "ordenan de menor a mayor relevancia."
         ),
         "entrada": "Niveles de los atributos y pesos vigentes.",
         "salida": "Lista ordenada con la relevancia de cada actor (0 a 3).",
-        "evidencia_en_govstake": "relevancia_calculada() en app/modelo/plu.py.",
-        "cita": "Pantoja Ospina (2015), seccion 4.4.",
+        "evidencia_en_govstake": "Columna Relevancia de la Clasificación Mitchell.",
+        "cita": "Modelo PLU: relevancia ponderada.",
     },
     {
         "numero": 5,
@@ -80,12 +80,12 @@ ETAPAS = [
         "descripcion": (
             "La relevancia calculada se clasifica en los rangos de la tabla: "
             "nula, baja, media-baja, media-alta y alta. El rango orienta la "
-            "intensidad de la atencion y la expresion de liderazgo sugerida."
+            "intensidad de la atención y la expresión de liderazgo sugerida."
         ),
         "entrada": "Relevancia calculada en el paso anterior.",
-        "salida": "Rango de relevancia y jerarquia del actor.",
-        "evidencia_en_govstake": "rango_relevancia() en app/modelo/plu.py.",
-        "cita": "Pantoja Ospina (2015), tabla 4.5.",
+        "salida": "Rango de relevancia y jerarquía del actor.",
+        "evidencia_en_govstake": "Rango mostrado junto a la relevancia de cada actor.",
+        "cita": "Modelo PLU: rangos de relevancia.",
     },
 ]
 
@@ -93,10 +93,10 @@ ETAPAS = [
 def resumen_procedimiento() -> Dict[str, object]:
     """Procedimiento completo listo para la API y la interfaz."""
     return {
-        "nombre": "Metodologia procesal en cinco etapas",
+        "nombre": "Metodología procesal en cinco etapas",
         "descripcion": (
             "Procedimiento replicable para clasificar grupos de "
-            "interes. Cada etapa queda registrada y es auditable en GOVStake."
+            "interés. Cada etapa queda registrada y es auditable en GOVStake."
         ),
         "etapas": [dict(etapa) for etapa in ETAPAS],
         "total": len(ETAPAS),

@@ -4,6 +4,7 @@ import { RefreshCw, AlertTriangle, UploadCloud, Grid3X3, Info, BookOpen } from '
 import GlassCard from '../components/common/GlassCard'
 import { matrizApi, sincronizacionesApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
+import { etiquetaTipo } from '../constants/actores'
 import {
   EXPR_COLORS,
   EXPR_LABELS,
@@ -252,7 +253,7 @@ export default function Mitchell() {
                     <tr key={a.id} className="transition-colors hover:bg-white/5">
                       <td className="px-4 py-3">
                         <p className="text-sm font-bold text-white">{a.nombre}</p>
-                        <p className="mt-0.5 text-xs text-[#a1a1aa]">{a.tipo.replace(/_/g, ' ')}</p>
+                        <p className="mt-0.5 text-xs text-[#a1a1aa]">{etiquetaTipo(a.tipo)}</p>
                       </td>
                       <td className="px-4 py-3">
                         <span className="rounded-full border border-[#3f3f46] px-2 py-1 text-[10px] font-bold uppercase text-[#d4d4d8]">

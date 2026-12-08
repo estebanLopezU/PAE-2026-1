@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { RefreshCw, AlertTriangle, Users, ScrollText } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
 import { protocoloApi, actorsApi } from '../services/api'
+import { etiquetaPrioridad, etiquetaTipo } from '../constants/actores'
 
 export default function Protocolo() {
   const [loading, setLoading] = useState(true)
@@ -10,12 +11,13 @@ export default function Protocolo() {
   const [actores, setActores] = useState([])
   const [actorSel, setActorSel] = useState('')
   const [detalle, setDetalle] = useState(null)
+  const [errorActor, setErrorActor] = useState('')
 
   const load = async () => {
     setLoading(true)
     setError('')
     try {
-      const [p, a] = await Promise.all([protocoloApi.getAll(), actorsApi.getAll()])
+      const [p, a] = await Promise.all([protocoloApi.getAll(), actorsApi.todos()])
       setItems(p.data?.items || [])
       setActores(a.data?.items || [])
     } catch {
@@ -30,11 +32,14 @@ export default function Protocolo() {
   const verActor = async (id) => {
     setActorSel(id)
     setDetalle(null)
+    setErrorActor('')
+    if (!id) return
     try {
       const res = await protocoloApi.porActor(id)
       setDetalle(res.data)
     } catch {
       setDetalle(null)
+      setErrorActor('No se pudo cargar el protocolo de este actor.')
     }
   }
 
@@ -80,11 +85,12 @@ export default function Protocolo() {
         >
           <option value="">Selecciona un actor…</option>
           {actores.map((a) => (
-            <option key={a.id} value={a.id}>{a.nombre} · {a.tipo.replace('_', ' ')}</option>
+            <option key={a.id} value={a.id}>{a.nombre} · {etiquetaTipo(a.tipo)}</option>
           ))}
         </select>
 
-        {actorSel && !detalle && (
+        {errorActor && <p role="alert" className="mt-3 text-xs text-[#fca5a5]">{errorActor}</p>}
+        {actorSel && !detalle && !errorActor && (
           <p className="mt-3 text-xs text-[#a1a1aa]">Cargando protocolo…</p>
         )}
 
@@ -93,7 +99,7 @@ export default function Protocolo() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-bold text-white">{detalle.actor?.nombre}</p>
               <span className="rounded-full bg-[#f97316]/15 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-[#f97316]">
-                Gestión: {detalle.prioridad_gestion} · Prioridad: {detalle.actor?.nivel_prioridad}
+                {detalle.sin_valorar ? 'Sin valorar' : `Gestión: ${String(detalle.prioridad_gestion || '').toLowerCase()} · Prioridad: ${etiquetaPrioridad(detalle.actor?.nivel_prioridad).toLowerCase()}`}
               </span>
             </div>
             <p className="text-sm text-[#d4d4d8]">{detalle.objetivo}</p>
@@ -103,9 +109,15 @@ export default function Protocolo() {
               <div><p className="text-[11px] uppercase tracking-wider text-[#a1a1aa]">Formato</p><p className="text-sm text-white">{detalle.formato_participacion}</p></div>
               <div><p className="text-[11px] uppercase tracking-wider text-[#a1a1aa]">Requisitos</p><p className="text-sm text-white">{detalle.requisitos_habilitacion}</p></div>
             </div>
+            {!detalle.sin_valorar && detalle.expresion_liderazgo?.nombre && (
+              <div className="rounded-lg border border-[#38bdf8]/30 bg-[#38bdf8]/5 p-3">
+                <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-[#38bdf8]">Cómo decidir con este actor: {detalle.expresion_liderazgo.nombre}</p>
+                <p className="text-sm text-[#d4d4d8]">{detalle.expresion_liderazgo.descripcion}</p>
+              </div>
+            )}
             {detalle.ajustes_dinamicos?.length > 0 && (
               <div className="rounded-lg border border-[#f97316]/30 bg-[#f97316]/5 p-3">
-                <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-[#f97316]">Ajustes dinámicos</p>
+                <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-[#f97316]">Ajustes según su valoración</p>
                 <ul className="list-inside list-disc text-sm text-[#d4d4d8]">
                   {detalle.ajustes_dinamicos.map((aj, i) => <li key={i}>{aj}</li>)}
                 </ul>
@@ -121,12 +133,13 @@ export default function Protocolo() {
             <p className="mb-1 flex items-center gap-2 font-bold text-white">
               <ScrollText className="h-4 w-4 text-[#f97316]" /> {p.nombre}
             </p>
-            <p className="text-xs uppercase tracking-wider text-[#a1a1aa]">{p.tipo.replace('_', ' ')} · Incidencia: {p.nivel_incidencia}</p>
+            <p className="text-xs uppercase tracking-wider text-[#a1a1aa]">Incidencia: {p.nivel_incidencia}</p>
             <p className="mt-2 text-sm text-[#d4d4d8]">{p.objetivo}</p>
             <div className="mt-3 space-y-1.5 text-xs text-[#a1a1aa]">
               <p><span className="font-bold text-[#f97316]">Canales:</span> {p.canales_recomendados?.join(', ')}</p>
               <p><span className="font-bold text-[#f97316]">Frecuencia:</span> {p.frecuencia_sugerida}</p>
               <p><span className="font-bold text-[#f97316]">Formato:</span> {p.formato_participacion}</p>
+              <p><span className="font-bold text-[#f97316]">Requisitos:</span> {p.requisitos_habilitacion}</p>
               <p><span className="font-bold text-[#f97316]">Indicadores:</span> {p.indicadores_seguimiento?.join(', ')}</p>
             </div>
           </GlassCard>

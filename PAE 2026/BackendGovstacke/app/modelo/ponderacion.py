@@ -106,8 +106,8 @@ def ponderar(parejas: Optional[List[Dict[str, int]]] = None) -> Dict[str, object
         "subtotales": subtotales,
         "parejas": detalle,
         "nota": (
-            "La ponderacion se realizo por apareamiento; estos pesos sustituyen "
-            "a los de referencia para el calculo "
+            "La ponderación se realizó por apareamiento; estos pesos sustituyen "
+            "a los de referencia para el cálculo "
             "de la relevancia de los actores valorados por este usuario."
         ),
     }

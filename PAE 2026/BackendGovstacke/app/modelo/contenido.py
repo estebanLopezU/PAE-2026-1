@@ -27,29 +27,29 @@ __all__ = ["QUE_ES", "PROPOSITO", "ETICA", "FUENTES", "resumen_teoria", "ficha_p
 QUE_ES = {
     "titulo": "Que es GOVStake 360",
     "frase": (
-        "GOVStake 360 convierte la percepcion del lider sobre sus grupos de "
-        "interes en una jerarquia de atencion, una recomendacion de estilo de "
+        "GOVStake 360 convierte la percepción del líder sobre sus grupos de "
+        "interés en una jerarquía de atención, una recomendación de estilo de "
         "relacionamiento y un registro auditable de compromisos."
     ),
     "parrafos": [
         (
-            "Una entidad publica no se relaciona con un publico indiferenciado: "
-            "se relaciona con grupos de interes que tienen poder, legitimidad y "
+            "Una entidad pública no se relaciona con un público indiferenciado: "
+            "se relaciona con grupos de interés que tienen poder, legitimidad y "
             "urgencia distintos. Tratarlos a todos igual desgasta recursos "
-            "escasos y deja sin atencion a quien realmente puede afectar o ser "
-            "afectado por la decision publica."
+            "escasos y deja sin atención a quien realmente puede afectar o ser "
+            "afectado por la decisión pública."
         ),
         (
             "GOVStake 360 ordena ese relacionamiento. Registra a los actores, "
-            "recoge la valoracion del lider sobre sus atributos, calcula la "
+            "recoge la valoración del líder sobre sus atributos, calcula la "
             "relevancia con su modelo de referencia, clasifica a cada actor y "
-            "sugiere una expresion de liderazgo participativo. Todo queda con "
-            "trazabilidad: quien valoro, cuando y con que ponderacion."
+            "sugiere una expresión de liderazgo participativo. Todo queda con "
+            "trazabilidad: quién valoró, cuándo y con qué ponderación."
         ),
         (
-            "La aplicacion no reemplaza el juicio del lider. Lo hace explicito, "
-            "comparable y auditable. El lider decide; el sistema documenta por "
-            "que esa decision es defendible."
+            "La aplicación no reemplaza el juicio del líder. Lo hace explícito, "
+            "comparable y auditable. El líder decide; el sistema documenta por "
+            "qué esa decisión es defendible."
         ),
     ],
     "pilares": [
@@ -63,7 +63,7 @@ QUE_ES = {
         },
         {
             "titulo": "Relacionar",
-            "descripcion": "Sugerir la expresion de liderazgo y el protocolo de participacion.",
+            "descripcion": "Sugerir la expresión de liderazgo y el protocolo de participación.",
         },
         {
             "titulo": "Auditar",
@@ -73,90 +73,87 @@ QUE_ES = {
 }
 
 PROPOSITO = {
-    "titulo": "Para que sirve en la gestion publica",
+    "titulo": "Para qué sirve en la gestión pública",
     "usos": [
         "Decidir a quien atender primero cuando los recursos y el tiempo son limitados.",
-        "Justificar ante control interno y ciudadania por que un actor recibio atencion preferente.",
+        "Justificar ante control interno y ciudadanía por qué un actor recibió atención preferente.",
         "Detectar actores con alta relevancia y baja frecuencia de contacto: relevancia no capturada.",
-        "Detectar presion recurrente sobre actores poco formalizados: riesgo de conflicto.",
-        "Cerrar el ciclo con compromisos, seguimiento y rendicion de cuentas.",
+        "Detectar presión recurrente sobre actores poco formalizados: riesgo de conflicto.",
+        "Cerrar el ciclo con compromisos, seguimiento y rendición de cuentas.",
     ],
 }
 
 ETICA = {
-    "titulo": "Limites y compromisos eticos del modelo",
+    "titulo": "Límites y compromisos éticos del modelo",
     "principios": [
         {
             "clave": "percepcion",
-            "titulo": "El modelo mide percepcion, no verdad objetiva",
+            "titulo": "El modelo mide percepción, no verdad objetiva",
             "detalle": (
                 "Poder, legitimidad y urgencia se registran como los percibe el "
-                "lider. Por eso cada valoracion guarda quien la hizo y cuando. "
-                "Un actor sin valoracion del lider se muestra como tal y no se "
-                "auto-valora: inventar esa percepcion falsearia el resultado."
+                "líder. Por eso cada valoración guarda quién la hizo y cuándo. "
+                "Un actor sin valoración del líder se muestra como tal y no se "
+                "auto-valora: inventar esa percepción falsearía el resultado."
             ),
         },
         {
             "clave": "finalidad",
-            "titulo": "Finalidad legitima y minimizacion",
+            "titulo": "Finalidad legítima y minimización",
             "detalle": (
                 "Los datos se usan para gestionar el relacionamiento con fines "
-                "de interes publico. Solo se registran los datos necesarios para "
-                "esa finalidad; no se recogen categorias sensibles."
+                "de interés público. Solo se registran los datos necesarios para "
+                "esa finalidad; no se recogen categorías sensibles."
             ),
         },
         {
             "clave": "transparencia",
-            "titulo": "Transparencia del calculo",
+            "titulo": "Transparencia del cálculo",
             "detalle": (
-                "La formula, los pesos, la escala y los rangos son publicos y "
-                "estan en la aplicacion. Cualquier persona puede reproducir el "
+                "La fórmula, los pesos, la escala y los rangos son públicos y "
+                "están en la aplicación. Cualquier persona puede reproducir el "
                 "resultado de un actor con los mismos datos."
             ),
         },
         {
             "clave": "supervision",
-            "titulo": "Supervision humana",
+            "titulo": "Supervisión humana",
             "detalle": (
-                "La expresion de liderazgo es una recomendacion fundamentada, no "
-                "una orden. El lider puede sobrescribirla y la valoracion queda "
+                "La expresión de liderazgo es una recomendación fundamentada, no "
+                "una orden. El líder puede sobrescribirla y la valoración queda "
                 "registrada con el origen del cambio."
             ),
         },
         {
             "clave": "anonimizacion",
-            "titulo": "Anonimizacion en reportes",
+            "titulo": "Anonimización en reportes",
             "detalle": (
                 "Los reportes agregados no identifican personas naturales. Los "
-                "datos de contacto solo se muestran a quien tiene rol de gestion "
+                "datos de contacto solo se muestran a quien tiene rol de gestión "
                 "sobre el actor."
             ),
         },
     ],
     "advertencia": (
         "El modelo de referencia fue construido y validado en un contexto "
-        "organizacional especifico. Aplicarlo a otra entidad exige revalorar los "
-        "actores con la percepcion de sus propios lideres; no se trasladan "
+        "organizacional específico. Aplicarlo a otra entidad exige revalorar los "
+        "actores con la percepción de sus propios líderes; no se trasladan "
         "valoraciones de una entidad a otra."
     ),
 }
 
 FUENTES = {
     "principal": (
-        "Pantoja Ospina, M. A. (2015). Liderazgo y grupos de interes: influencia "
-        "de los atributos de los grupos de interes en las expresiones del "
-        "liderazgo participativo en la organizacion. Universidad "
-        "Nacional de Colombia."
+        "Mitchell, R. K., Agle, B. R. y Wood, D. J. (1997). Toward a theory of "
+        "stakeholder identification and salience."
     ),
     "complementarias": [
-        "Mitchell, R. K., Agle, B. R. y Wood, D. J. (1997). Toward a theory of stakeholder identification and salience.",
         "Katz, D. y Kahn, R. L. (1978). The Social Psychology of Organizations.",
-        "Grech, P. (2001). Metodologia para la identificacion y jerarquizacion de stakeholders.",
+        "Grech, P. (2001). Metodología para la identificación y jerarquización de stakeholders.",
         "Yukl, G. (2010). Leadership in Organizations.",
     ],
     "nota_pesos": (
         "Los pesos usados por GOVStake son 13/30 poder, 10/30 legitimidad y "
-        "7/30 urgencia, que son los unicos que reproducen los 64 valores de las "
+        "7/30 urgencia, que son los únicos que reproducen los 64 valores de las "
         "tablas de casos del modelo de referencia."
     ),
 }

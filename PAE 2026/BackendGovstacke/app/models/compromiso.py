@@ -12,7 +12,7 @@ class Compromiso(Base):
     actor_id = Column(Integer, ForeignKey("actores.id"), nullable=False)
     titulo = Column(String(255), nullable=False)
     descripcion = Column(Text)
-    estado = Column(String(30), default="pendiente")  # pendiente, en_progreso, cumplido, vencido
+    estado = Column(String(30), default="pendiente")  # pendiente, en_progreso, cumplido, cancelado
     prioridad = Column(String(20), default="media")   # baja, media, alta
     fecha_compromiso = Column(DateTime(timezone=True))
     fecha_vencimiento = Column(DateTime(timezone=True))

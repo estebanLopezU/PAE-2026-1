@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Plus, Search, RefreshCw, AlertTriangle, Trash2, Save, X } from 'lucide-react'
+import { Plus, Search, RefreshCw, AlertTriangle, Trash2, Save, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
 import { actorsApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
-import { TIPOS_ACTOR as TIPOS } from '../constants/actores'
+import { TIPOS_ACTOR as TIPOS, colorPrioridad, etiquetaPrioridad, etiquetaTipo } from '../constants/actores'
 
-// Las cuatro variables del modelo del doctorado se valoran en escala ordinal de
+const POR_PAGINA = 20
+
+// Las cuatro variables del modelo de relevancia se valoran en escala ordinal de
 // cuatro niveles. En la base se conserva el equivalente 0-100 para no perder la
 // granularidad historica ni romper los indices de priorizacion.
 const ORDINALES = [
@@ -72,12 +74,14 @@ function VariableInput({ item, value, onChange }) {
   )
 }
 
-const PRIORIDAD_COLOR = { alta: '#ef4444', media: '#f97316', baja: '#a1a1aa' }
 export default function Actores() {
   const { isAdmin } = useAuth()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [items, setItems] = useState([])
+  const [total, setTotal] = useState(0)
+  const [pagina, setPagina] = useState(1)
+  const [errorAccion, setErrorAccion] = useState('')
   const [buscar, setBuscar] = useState('')
   const [tipoFiltro, setTipoFiltro] = useState('')
   const [showModal, setShowModal] = useState(false)
@@ -93,15 +97,16 @@ export default function Actores() {
   }
   const [form, setForm] = useState(emptyForm)
 
-  const load = async () => {
+  const load = async (pag = pagina) => {
     setLoading(true)
     setError('')
     try {
-      const params = {}
+      const params = { page: pag, page_size: POR_PAGINA }
       if (buscar) params.buscar = buscar
       if (tipoFiltro) params.tipo = tipoFiltro
       const res = await actorsApi.getAll(params)
       setItems(res.data?.items || [])
+      setTotal(res.data?.total ?? 0)
     } catch {
       setError('No se pudieron cargar los actores.')
     } finally {
@@ -109,11 +114,21 @@ export default function Actores() {
     }
   }
 
+  // Al cambiar el filtro se vuelve a la primera página.
   useEffect(() => {
-    const t = setTimeout(load, 350)
+    const t = setTimeout(() => {
+      setPagina(1)
+      load(1)
+    }, 350)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buscar, tipoFiltro])
+
+  const irA = (pag) => {
+    setPagina(pag)
+    load(pag)
+  }
+  const paginas = Math.max(1, Math.ceil(total / POR_PAGINA))
   const handleCreate = async (e) => {
     e.preventDefault()
     setSaving(true)
@@ -132,7 +147,7 @@ export default function Actores() {
       setForm(emptyForm)
       load()
     } catch {
-      alert('No se pudo crear el actor. ¿Tienes rol de administrador?')
+      setErrorAccion('No se pudo crear el actor. Revisa los datos e inténtalo de nuevo.')
     } finally {
       setSaving(false)
     }
@@ -144,7 +159,7 @@ export default function Actores() {
       await actorsApi.delete(id)
       load()
     } catch {
-      alert('No se pudo eliminar el actor (requiere rol admin).')
+      setError('No se pudo eliminar el actor.')
     }
   }
 
@@ -187,7 +202,7 @@ export default function Actores() {
       setEditingVars(null)
       load()
     } catch {
-      alert('No se pudieron guardar las variables.')
+      setErrorAccion('No se pudieron guardar las variables.')
     } finally {
       setSaving(false)
     }
@@ -201,14 +216,14 @@ export default function Actores() {
         </div>
         <div className="flex gap-2">
           <button
-            onClick={load}
+            onClick={() => load()}
             className="flex items-center gap-2 rounded-lg border border-[#3f3f46] px-4 py-2 text-xs font-bold text-[#a1a1aa] hover:border-[#ef4444]/50 hover:text-white"
           >
             <RefreshCw className="h-4 w-4" /> ACTUALIZAR
           </button>
           {isAdmin() && (
             <button
-              onClick={() => setShowModal(true)}
+              onClick={() => { setErrorAccion(''); setShowModal(true) }}
               className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#ef4444] to-[#f97316] px-4 py-2 text-xs font-black tracking-wider text-[#1a0505]"
             >
               <Plus className="h-4 w-4" /> NUEVO ACTOR
@@ -279,19 +294,20 @@ export default function Actores() {
                         {a.fuente === 'entidad_publica' ? 'Entidad pública' : 'Manual'}
                       </span>
                     </td>
-                    <td className="px-5 py-4 font-mono text-xs uppercase tracking-wider text-[#d4d4d8]">
-                      {a.tipo.replace('_', ' ')}
+                    <td className="px-5 py-4 text-xs text-[#d4d4d8]">
+                      {etiquetaTipo(a.tipo)}
                     </td>
                     <td className="px-5 py-4">
-                      <span
-                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-black uppercase"
-                        style={{
-                          color: PRIORIDAD_COLOR[a.nivel_prioridad] || '#a1a1aa',
-                          background: `${PRIORIDAD_COLOR[a.nivel_prioridad] || '#a1a1aa'}1a`,
-                        }}
-                      >
-                        {a.nivel_prioridad}
-                      </span>
+                      {a.mitchell?.sin_percepcion ? (
+                        <span className="text-[11px] text-[#71717a]">—</span>
+                      ) : (
+                        <span
+                          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-black uppercase"
+                          style={{ color: colorPrioridad(a.nivel_prioridad), background: `${colorPrioridad(a.nivel_prioridad)}1a` }}
+                        >
+                          {etiquetaPrioridad(a.nivel_prioridad)}
+                        </span>
+                      )}
                     </td>
                     <td className="px-5 py-4">
                       {a.mitchell?.sin_percepcion ? (
@@ -310,14 +326,14 @@ export default function Actores() {
                         </div>
                       )}
                     </td>
-                    <td className="px-5 py-4 font-mono text-sm text-[#f97316]">{a.indice_priorizacion}</td>
+                    <td className="px-5 py-4 font-mono text-sm text-[#f97316]">{a.mitchell?.sin_percepcion ? '—' : a.indice_priorizacion}</td>
                     <td className="px-5 py-4 text-right">
                       <div className="inline-flex gap-2">
                         <button
-                          onClick={() => startEditVars(a)}
+                          onClick={() => { setErrorAccion(''); startEditVars(a) }}
                           className="rounded-lg border border-[#f97316]/40 px-3 py-1.5 text-[11px] font-bold text-[#f97316] hover:bg-[#f97316]/10"
                         >
-                          Variables
+                          {isAdmin() ? 'Valorar' : 'Ver variables'}
                         </button>
                         {isAdmin() && (
                           <button
@@ -334,6 +350,24 @@ export default function Actores() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+        {!loading && total > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#3f3f46] px-5 py-3 text-xs text-[#a1a1aa]">
+            <p>
+              {(pagina - 1) * POR_PAGINA + 1}–{Math.min(pagina * POR_PAGINA, total)} de {total} actores
+            </p>
+            {paginas > 1 && (
+              <div className="flex items-center gap-2">
+                <button onClick={() => irA(pagina - 1)} disabled={pagina <= 1} aria-label="Página anterior" className="rounded-lg border border-[#3f3f46] p-1.5 hover:text-white disabled:opacity-30">
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <span>Página {pagina} de {paginas}</span>
+                <button onClick={() => irA(pagina + 1)} disabled={pagina >= paginas} aria-label="Página siguiente" className="rounded-lg border border-[#3f3f46] p-1.5 hover:text-white disabled:opacity-30">
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
           </div>
         )}
       </GlassCard>
@@ -376,6 +410,7 @@ export default function Actores() {
                   ))}
                 </div>
               </div>
+              {errorAccion && <p role="alert" className="text-xs text-[#fca5a5]">{errorAccion}</p>}
               <button type="submit" disabled={saving} className="w-full rounded-lg bg-gradient-to-r from-[#ef4444] to-[#f97316] py-3 font-mono text-sm font-black tracking-widest text-[#1a0505] disabled:opacity-50">
                 {saving ? 'GUARDANDO…' : 'CREAR ACTOR'}
               </button>
@@ -394,6 +429,7 @@ export default function Actores() {
                 <X className="h-5 w-5" />
               </button>
             </div>
+            <fieldset disabled={!isAdmin()} className="min-w-0 disabled:opacity-80">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {VARIABLES.map((item) => (
                 <label key={item.key} className="text-xs text-[#d4d4d8]">
@@ -464,13 +500,19 @@ export default function Actores() {
                 </div>
               )}
             </div>
+            </fieldset>
+            {errorAccion && <p role="alert" className="mt-4 text-xs text-[#fca5a5]">{errorAccion}</p>}
+            {isAdmin() ? (
             <button
               onClick={saveVars}
               disabled={saving}
               className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#ef4444] to-[#f97316] py-3 font-mono text-sm font-black tracking-widest text-[#1a0505] disabled:opacity-50"
             >
-              <Save className="h-4 w-4" /> {saving ? 'GUARDANDO…' : 'GUARDAR VARIABLES'}
+              <Save className="h-4 w-4" /> {saving ? 'GUARDANDO…' : 'GUARDAR VALORACIÓN'}
             </button>
+            ) : (
+              <p className="mt-5 text-center text-[11px] text-[#a1a1aa]">Solo lectura: la valoración la registra el administrador.</p>
+            )}
           </GlassCard>
         </div>
       )}

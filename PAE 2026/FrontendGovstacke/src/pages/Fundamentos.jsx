@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
 import { modeloApi } from '../services/api'
-import { EXPR_COLORS, NIVELES_ORDINALES as NIVELES, RANGO_COLORS } from '../constants/modelo'
+import { EXPR_COLORS, EXPR_LABELS, FACTOR_LABELS, NIVELES_ORDINALES as NIVELES, RANGO_COLORS } from '../constants/modelo'
 
 function Chip({ children, color = '#a1a1aa', solid = false }) {
   return (
@@ -626,8 +626,8 @@ export default function Fundamentos({ publico = false }) {
                       className="flex items-start justify-between gap-3 rounded-lg border border-[#3f3f46] bg-white/5 p-3"
                     >
                       <div>
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-[#71717a]">
-                          {c.factor.replace(/_/g, ' ')} → {c.expresion.replace(/_/g, ' ')}
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#71717a]">
+                          {FACTOR_LABELS[c.factor] || c.factor.replace(/_/g, ' ')} → {EXPR_LABELS[c.expresion] || c.expresion.replace(/_/g, ' ')}
                         </p>
                         <p className="mt-1 text-[11px] text-[#d4d4d8]">{c.lectura}</p>
                       </div>

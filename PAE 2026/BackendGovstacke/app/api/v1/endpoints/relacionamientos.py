@@ -11,6 +11,14 @@ from ....security import get_current_user, require_admin
 
 router = APIRouter()
 
+TIPOS = ("reunion", "consulta", "mesa_tecnica", "audiencia", "oficio", "correo", "llamada", "evento", "acuerdo")
+
+
+def _validar(data: dict) -> dict:
+    if data.get("tipo") is not None and data["tipo"] not in TIPOS:
+        raise HTTPException(status_code=422, detail="Tipo no válido. Usa: " + ", ".join(TIPOS))
+    return data
+
 
 def _serialize(r: Relacionamiento):
     return {
@@ -43,11 +51,15 @@ def list_relacionamientos(
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-def create_relacionamiento(payload: RelacionamientoCreate, db: Session = Depends(get_db), _=Depends(require_admin)):
+def create_relacionamiento(payload: RelacionamientoCreate, db: Session = Depends(get_db), usuario=Depends(require_admin)):
     actor = db.query(Actor).filter(Actor.id == payload.actor_id).first()
     if not actor:
         raise HTTPException(status_code=404, detail="Actor no encontrado")
-    r = Relacionamiento(**payload.model_dump())
+    data = _validar(payload.model_dump())
+    if data.get("fecha") is None:
+        data.pop("fecha", None)
+    data["registrado_por"] = data.get("registrado_por") or usuario.get("email")
+    r = Relacionamiento(**data)
     db.add(r)
     db.commit()
     db.refresh(r)
@@ -59,7 +71,7 @@ def update_relacionamiento(relacionamiento_id: int, payload: RelacionamientoUpda
     r = db.query(Relacionamiento).filter(Relacionamiento.id == relacionamiento_id).first()
     if not r:
         raise HTTPException(status_code=404, detail="Relacionamiento no encontrado")
-    data = payload.model_dump(exclude_unset=True)
+    data = _validar(payload.model_dump(exclude_unset=True))
     for k, v in data.items():
         setattr(r, k, v)
     db.commit()
