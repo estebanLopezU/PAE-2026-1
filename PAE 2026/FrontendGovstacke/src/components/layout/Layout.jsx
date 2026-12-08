@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Users,
@@ -34,6 +34,7 @@ const NAV_ITEMS = [
 export default function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const handleLogout = () => {
@@ -107,9 +108,10 @@ export default function Layout() {
   )
 
   return (
-    <div className="flex min-h-screen bg-[#09090b]">
+    <div className="relative flex min-h-screen bg-[#09090b]">
+      <div className="gs-fondo" aria-hidden="true" />
       {/* Sidebar desktop */}
-      <aside className="hidden w-64 shrink-0 border-r border-[#3f3f46] bg-[#18181b]/80 backdrop-blur-xl lg:block">
+      <aside className="relative z-10 hidden w-64 shrink-0 border-r border-[#3f3f46] bg-[#18181b]/80 backdrop-blur-xl lg:block">
         {sidebar}
       </aside>
 
@@ -130,7 +132,7 @@ export default function Layout() {
       )}
 
       {/* Contenido */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-4 border-b border-[#3f3f46] bg-[#18181b]/60 px-5 py-4 backdrop-blur-xl lg:hidden">
           <button onClick={() => setMobileOpen(true)} className="text-[#a1a1aa] hover:text-white">
             <Menu className="h-6 w-6" />
@@ -140,7 +142,10 @@ export default function Layout() {
           </p>
         </header>
         <main className="flex-1 overflow-x-hidden p-5 lg:p-8">
-          <Outlet />
+          {/* La clave hace que cada página entre con una transición suave. */}
+          <div key={pathname} className="gs-pagina">
+            <Outlet />
+          </div>
         </main>
       </div>
       <AgentGDChat platform="govstake" />
