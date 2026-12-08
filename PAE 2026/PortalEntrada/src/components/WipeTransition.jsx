@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export default function WipeTransition({ tag, words, height = '40vh' }) {
+export default function WipeTransition({ tag, words, height = '120vh' }) {
   const zoneRef = useRef(null)
   const panelRef = useRef(null)
   const tagRef = useRef(null)
@@ -45,18 +45,20 @@ export default function WipeTransition({ tag, words, height = '40vh' }) {
 
         tl.to(
           panel,
-          { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', duration: 0.45 },
-          0.05,
+          { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', duration: 0.24 },
+          0.04,
         )
-          .to(wordEls, { yPercent: 0, rotationX: 0, duration: 0.14, stagger: 0.05 }, 0.3)
-          .to(tagEl, { opacity: 1, duration: 0.1 }, 0.32)
-          .to(fillEl, { scaleX: 1, duration: 0.26 }, 0.32)
-          .to(wordEls, { yPercent: -130, rotationX: -60, duration: 0.13, stagger: 0.045 }, 0.62)
-          .to(fillEl, { scaleX: 0, duration: 0.24 }, 0.67)
+          // Las palabras entran pronto y se quedan casi la mitad del recorrido.
+          .to(wordEls, { yPercent: 0, rotationX: 0, duration: 0.1, stagger: 0.03 }, 0.22)
+          .to(tagEl, { opacity: 1, duration: 0.08 }, 0.24)
+          .to(fillEl, { scaleX: 1, duration: 0.4 }, 0.26)
+          .to(wordEls, { yPercent: -130, rotationX: -60, duration: 0.09, stagger: 0.025 }, 0.7)
+          .to(tagEl, { opacity: 0, duration: 0.06 }, 0.72)
+          .to(fillEl, { scaleX: 0, duration: 0.14 }, 0.72)
           .to(
             panel,
-            { clipPath: 'polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)', duration: 0.45 },
-            0.72,
+            { clipPath: 'polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)', duration: 0.19 },
+            0.8,
           )
       })
     }, zoneRef)

@@ -169,8 +169,8 @@ export default function HeroScene() {
             </span>
           </h1>
           <p className="hero-sub" data-hero="sub">
-            Un ecosistema para diagnosticar la interoperabilidad y gestionar a
-            los actores del <em>Estado colombiano.</em>
+            Cómo se conectan los ministerios, las gobernaciones y las alcaldías
+            de Colombia, y quiénes hacen posible el <em>Gobierno Digital.</em>
           </p>
           <div className="hero-pills" data-hero="pills">
             <span className="pill pill-interop">INTEROP · X-ROAD</span>
@@ -188,13 +188,13 @@ export default function HeroScene() {
         <div className="ui-chip hero-chip-b hide-sm" data-parallax="26" aria-hidden="true">
           <div className="ui-chip-float" style={{ animationDelay: '-3s' }}>
             <span className="chip">
-              <span className="chip-status gs" /> MADUREZ · <b className="gs">2.3/5</b>
+              <span className="chip-status gs" /> MINTIC · <b className="gs">4 DOMINIOS</b>
             </span>
           </div>
         </div>
 
         <div className="scroll-hint" data-hero="scroll-hint">
-          <span className="scroll-hint-label">Scroll para descubrir</span>
+          <span className="scroll-hint-label">Desliza para recorrer</span>
           <span className="scroll-hint-line" />
         </div>
       </div>

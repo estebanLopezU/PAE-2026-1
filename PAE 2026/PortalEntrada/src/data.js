@@ -9,7 +9,7 @@ export const MODULES = {
     title: 'X-ROAD COLOMBIA',
     name: 'Interoperabilidad',
     description:
-      'Visor de interoperabilidad del Estado: mapa geográfico, madurez MinTIC, análisis con IA y reportes.',
+      'Visor de la interoperabilidad entre entidades públicas de Colombia: mapa por departamentos, conexión a X-Road, madurez según MinTIC y reportes.',
     url: import.meta.env.VITE_INTEROP_URL || 'http://localhost:5173',
     accent: '#a78bfa',
   },
@@ -19,7 +19,7 @@ export const MODULES = {
     title: 'GOVSTAKE 360',
     name: 'Gestión de actores',
     description:
-      'Caracterización y seguimiento de grupos de interés públicos: matriz, alertas tempranas y compromisos.',
+      'Caracterización y seguimiento de los actores de la gobernanza digital: ministerios, gobernaciones, alcaldías y aliados, con matriz, alertas y compromisos.',
     url: import.meta.env.VITE_GOVSTAKE_URL || 'http://localhost:3002',
     accent: '#f472b6',
   },
@@ -30,8 +30,8 @@ export const FEATURES = [
     n: '01',
     tone: 'interop',
     tag: 'INTEROP',
-    title: 'Mapa vivo del territorio',
-    text: '127 entidades públicas georreferenciadas con su estado de conexión a X-Road, sus sectores y sus servicios.',
+    title: 'Colombia, entidad por entidad',
+    text: 'Más de 120 entidades públicas ubicadas en el mapa por departamento, con su sector, su estado de conexión a X-Road y los servicios que intercambian.',
     icon: Map,
   },
   {
@@ -39,15 +39,15 @@ export const FEATURES = [
     tone: 'interop',
     tag: 'INTEROP',
     title: 'Madurez según MinTIC',
-    text: 'Cuatro dominios —legal, organizacional, semántico y técnico— sintetizados en un índice nacional de 0 a 5.',
+    text: 'Los cuatro dominios del Marco de Interoperabilidad —político-legal, organizacional, semántico y técnico— estimados para cada entidad.',
     icon: Gauge,
   },
   {
     n: '03',
     tone: 'govstake',
     tag: 'GOVSTAKE',
-    title: 'Actores públicos 360°',
-    text: 'Caracterización de 10 tipos de actores con 10 variables de análisis y un mapa de poder, legitimidad e influencia.',
+    title: 'Quién mueve la gobernanza',
+    text: 'Ministerios, entidades territoriales, academia y ciudadanía: 10 tipos de actores caracterizados por poder, legitimidad e influencia.',
     icon: Users,
   },
   {
@@ -55,7 +55,7 @@ export const FEATURES = [
     tone: 'govstake',
     tag: 'GOVSTAKE',
     title: 'Alertas tempranas',
-    text: 'Detecta riesgo de conflicto, cambios de posición y baja participación antes de que se conviertan en crisis.',
+    text: 'Detecta riesgo de conflicto, cambios de posición y baja participación entre entidades antes de que frenen un proyecto.',
     icon: BellRing,
   },
 ]

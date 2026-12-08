@@ -22,9 +22,9 @@ const BG_STOPS = [
 ]
 
 const WIPES = [
-  { tag: '01 · EL PROYECTO', words: ['Descubrir', 'el', 'Estado'] },
-  { tag: '02 · CAPACIDADES', words: ['Construir', 'capacidades'] },
-  { tag: '03 · EL DIAGNÓSTICO', words: ['Medir', 'el', 'pulso'] },
+  { tag: '01 · COLOMBIA', words: ['Un', 'Estado', 'conectado'] },
+  { tag: '02 · LAS ENTIDADES', words: ['Entidades', 'que', 'se', 'hablan'] },
+  { tag: '03 · EL DIAGNÓSTICO', words: ['Medir', 'la', 'madurez'] },
   { tag: '04 · EL ACCESO', words: ['Entrar', 'al', 'ecosistema'] },
 ]
 
@@ -39,9 +39,10 @@ export default function Experience() {
       mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const lenis = new Lenis({
-          lerp: 0.09,
+          lerp: 0.075,
           smoothWheel: true,
-          wheelMultiplier: 1,
+          // Menos avance por cada giro de la rueda: las escenas no pasan de largo.
+          wheelMultiplier: 0.7,
           touchMultiplier: 1.6,
         })
         lenis.on('scroll', ScrollTrigger.update)

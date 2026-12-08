@@ -12,7 +12,7 @@ const ROW_TIMES = [
   { enter: 2.92, exit: 3.72 },
 ]
 
-const MARQUEE_TXT = 'INTEROPERABILIDAD · GOVERNABILIDAD · DATOS · ACTORES · X-ROAD · '
+const MARQUEE_TXT = 'INTEROPERABILIDAD · GOBIERNO DIGITAL · X-ROAD · ENTIDADES PÚBLICAS · SERVICIOS CIUDADANOS DIGITALES · TERRITORIO · ACTORES · '
 
 export default function FeaturesScene() {
   const rootRef = useRef(null)
@@ -194,7 +194,7 @@ export default function FeaturesScene() {
         <div className="ui-chip feat-chip hide-sm" data-parallax="16" aria-hidden="true">
           <div className="ui-chip-float">
             <span className="chip">
-              <span className="chip-status" /> OPERATIVO · <b>60%</b>
+              <span className="chip-status" /> X-ROAD · <b>COLOMBIA</b>
             </span>
           </div>
         </div>

@@ -6,7 +6,7 @@ import NetworkOrb from '../NetworkOrb'
 gsap.registerPlugin(ScrollTrigger)
 
 const DOMINIOS = [
-  { label: 'Legal', desc: 'marco normativo' },
+  { label: 'Político-legal', desc: 'normas y acuerdos' },
   { label: 'Organizacional', desc: 'estructura y procesos' },
   { label: 'Semántico', desc: 'vocabularios compartidos' },
   { label: 'Técnico', desc: 'servicios e infraestructura' },
@@ -91,10 +91,10 @@ export default function ShowcaseScene() {
             .to(
               counter,
               {
-                v: 2.3,
+                v: 41,
                 duration: 0.26,
                 onUpdate: () => {
-                  numValEl.textContent = counter.v.toFixed(1)
+                  numValEl.textContent = counter.v.toFixed(0)
                 },
               },
               0.58,
@@ -179,10 +179,10 @@ export default function ShowcaseScene() {
             .to(
               counterMobile,
               {
-                v: 2.3,
+                v: 41,
                 duration: 0.26,
                 onUpdate: () => {
-                  numValElMobile.textContent = counterMobile.v.toFixed(1)
+                  numValElMobile.textContent = counterMobile.v.toFixed(0)
                 },
               },
               0.58,
@@ -223,40 +223,41 @@ export default function ShowcaseScene() {
 
         <div className="showcase-copy">
           <p className="kicker" data-sh="kicker">
-            EL ESTADO DE LA INTEROPERABILIDAD
+            LA INTEROPERABILIDAD EN COLOMBIA
           </p>
           <p className="showcase-num" data-sh="num">
             <span className="showcase-num-inner" data-sh="numInner">
               <span className="num-val" data-sh="numVal">
-                2.3
+                41
               </span>
-              <span className="num-unit">/5</span>
+              <span className="num-unit">%</span>
             </span>
           </p>
           <p className="showcase-line" data-sh="line">
-            es la madurez promedio de la interoperabilidad en Colombia:
-            <em> un nivel básico</em>, aún lejos de lo óptimo.
+            de las 46 entidades nacionales que MinTIC diagnosticó está en
+            <em> nivel intermedio</em>: interopera, pero todavía no en todos
+            sus servicios.
           </p>
 
           <ul className="showcase-stats" role="list">
             <li data-sh="stat">
-              <strong>127</strong>
-              <span>entidades mapeadas</span>
+              <strong>46</strong>
+              <span>entidades nacionales diagnosticadas · MinTIC 2022</span>
             </li>
             <li data-sh="stat">
-              <strong>60%</strong>
-              <span>operativas con servicios</span>
+              <strong>1</strong>
+              <span>sola entidad en el nivel más alto</span>
             </li>
             <li data-sh="stat">
-              <strong>1.9</strong>
-              <span>madurez semántica · el eslabón débil</span>
+              <strong>+120</strong>
+              <span>entidades mapeadas en esta plataforma</span>
             </li>
           </ul>
         </div>
       <div className="ui-chip sh-chip" data-parallax="14" aria-hidden="true">
           <div className="ui-chip-float" style={{ animationDelay: '-4s' }}>
             <span className="chip">
-              <span className="chip-status gs" /> SEMÁNTICA · <b className="gs">1.9</b>
+              <span className="chip-status gs" /> MINTIC · <b className="gs">2022</b>
             </span>
           </div>
         </div>

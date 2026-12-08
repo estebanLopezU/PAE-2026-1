@@ -191,9 +191,10 @@ export default function StatementScene() {
           </h2>
 
           <p className="statement-body" data-st="body">
-            Una suite que convierte datos del Estado en decisiones: mide cuán
-            interconectadas están las entidades públicas y cuán preparadas
-            están sus organizaciones para relacionarse con quienes las rodean.
+            En Colombia las entidades públicas intercambian información a
+            través de X-Road, la plataforma de interoperabilidad del Estado.
+            Esta suite muestra cuáles ya están conectadas, qué servicios
+            comparten y qué tan preparadas están para trabajar juntas.
           </p>
 
           <div className="statement-modules">
@@ -204,8 +205,9 @@ export default function StatementScene() {
               <span className="tile-tag">X-ROAD COLOMBIA</span>
               <h3>Interoperabilidad</h3>
               <p>
-                Mapeo diagnóstico de las entidades públicas y su madurez
-                tecnológica según el Marco de Interoperabilidad del MinTIC.
+                Entidades nacionales y territoriales en el mapa, con su
+                conexión a X-Road y su madurez según el Marco de
+                Interoperabilidad de MinTIC.
               </p>
             </article>
             <article
@@ -215,8 +217,8 @@ export default function StatementScene() {
               <span className="tile-tag">GOVSTAKE 360</span>
               <h3>Gestión de actores</h3>
               <p>
-                Caracterización, priorización y seguimiento de los grupos de
-                interés que hacen posible el cambio institucional.
+                Los actores de la gobernanza digital —Estado, territorio,
+                academia y ciudadanía— priorizados y con seguimiento.
               </p>
             </article>
           </div>
@@ -225,7 +227,7 @@ export default function StatementScene() {
         <div className="ui-chip stmt-chip-a" data-parallax="14" aria-hidden="true">
           <div className="ui-chip-float">
             <span className="chip">
-              <span className="chip-status" /> <b>127</b> ENTIDADES
+              <span className="chip-status" /> <b>+120</b> ENTIDADES
             </span>
           </div>
         </div>

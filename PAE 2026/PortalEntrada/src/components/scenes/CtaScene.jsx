@@ -161,7 +161,7 @@ export default function CtaScene() {
             Explorar el <em>ecosistema.</em>
           </h2>
           <p className="cta-sub" data-cta="sub">
-            Dos módulos. Un solo propósito: un Estado que se entiende.
+            Dos módulos. Un solo propósito: entidades colombianas que se entienden entre sí.
           </p>
 
           <nav className="cta-links" aria-label="Acceso a los módulos">

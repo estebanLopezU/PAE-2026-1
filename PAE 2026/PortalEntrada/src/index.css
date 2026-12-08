@@ -195,11 +195,12 @@ html.lenis, html.lenis body { height: auto; }
   overflow: hidden;
 }
 
-.scene-hero { --scene-h: 320vh; }
-.scene-statement { --scene-h: 260vh; }
-.scene-features { --scene-h: 420vh; }
-.scene-showcase { --scene-h: 320vh; }
-.scene-cta { --scene-h: 220vh; }
+/* Cuanto mas alta la escena, mas scroll dura su animacion. */
+.scene-hero { --scene-h: 430vh; }
+.scene-statement { --scene-h: 380vh; }
+.scene-features { --scene-h: 580vh; }
+.scene-showcase { --scene-h: 450vh; }
+.scene-cta { --scene-h: 300vh; }
 
 .kicker {
   font-family: var(--font-display);
@@ -1145,7 +1146,7 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 /* ================= WIPE / TRANSICIÓN ================= */
-.wt-zone { position: relative; height: 40vh; }
+.wt-zone { position: relative; height: 120vh; }
 .wt-overlay {
   position: fixed;
   inset: 0;
@@ -1239,10 +1240,11 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 @media (max-width: 560px) {
-  .scene-hero { --scene-h: 260vh; }
-  .scene-features { --scene-h: 380vh; }
-  .scene-showcase { --scene-h: 300vh; }
-  .scene-cta { --scene-h: 200vh; }
+  .scene-hero { --scene-h: 340vh; }
+  .scene-statement { --scene-h: 320vh; }
+  .scene-features { --scene-h: 500vh; }
+  .scene-showcase { --scene-h: 400vh; }
+  .scene-cta { --scene-h: 260vh; }
 
   .topbar { padding-top: 1rem; }
   .topbar-cta { display: none; }
