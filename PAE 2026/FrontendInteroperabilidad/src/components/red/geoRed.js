@@ -12,15 +12,21 @@ const CAPITALES = {
   sucre: [9.3, -75.4], tolima: [4.44, -75.23], valle: [3.45, -76.53], vaupes: [1.25, -70.23], vichada: [6.19, -67.49],
 }
 
+// Clave unica de un departamento, sin importar como venga escrito
+// ("N. Santander", "Norte de Santander", "Bogota Capital District", "Bogotá D.C."...).
+export function claveDepartamento(nombre) {
+  if (!nombre) return ''
+  const d = String(nombre).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z]/g, '')
+  if (d.includes('bogota')) return 'bogota'
+  if (d.includes('sanandres')) return 'sanandres'
+  if (d.includes('guajira')) return 'guajira'
+  if (d.includes('valle')) return 'valle'
+  if (d.includes('santander') && d !== 'santander') return 'nortedesantander'
+  return d
+}
+
 export function capitalDe(departamento) {
-  if (!departamento) return null
-  const d = String(departamento).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z]/g, '')
-  if (d.includes('bogota')) return CAPITALES.bogota
-  if (d.includes('sanandres')) return CAPITALES.sanandres
-  if (d.includes('guajira')) return CAPITALES.guajira
-  if (d.includes('valle')) return CAPITALES.valle
-  if (d.includes('santander') && d !== 'santander') return CAPITALES.nortedesantander
-  return CAPITALES[d] || null
+  return CAPITALES[claveDepartamento(departamento)] || null
 }
 
 // [lat, lng] de una entidad: sus coordenadas o, si no tiene, la capital de su departamento.
@@ -33,28 +39,55 @@ export function coordenadasDe(nodo) {
   return capitalDe(nodo.department)
 }
 
+// A partir de cuantas entidades cercanas se abren en espiral, y que tan cerca es "cercanas".
+const MINIMO_ABANICO = 6
+const RADIO_CUMULO = 0.35
+const PASO_ESPIRAL = 0.115
+const ANGULO_AUREO = 2.39996323
+
 // Devuelve [{ nodo, posicion: [lat, lng] }] para los nodos que se pueden ubicar.
-// Las entidades que comparten el mismo punto se separan en un circulo pequeño.
+// - Un cumulo grande de entidades (Bogota) se abre en espiral para que no se amontonen.
+// - Las pocas que comparten el mismo punto se separan en un circulo pequeño.
 export function ubicarNodos(nodos) {
-  const grupos = new Map()
+  const cumulos = []
   nodos.forEach((nodo) => {
     const c = coordenadasDe(nodo)
     if (!c) return
-    const clave = `${c[0].toFixed(3)},${c[1].toFixed(3)}`
-    if (!grupos.has(clave)) grupos.set(clave, { centro: c, miembros: [] })
-    grupos.get(clave).miembros.push(nodo)
+    const cumulo = cumulos.find((k) => Math.hypot(k.centro[0] - c[0], k.centro[1] - c[1]) < RADIO_CUMULO)
+    if (cumulo) cumulo.miembros.push({ nodo, c })
+    else cumulos.push({ centro: c, miembros: [{ nodo, c }] })
   })
 
   const resultado = []
-  grupos.forEach(({ centro, miembros }) => {
-    miembros.forEach((nodo, i) => {
-      if (miembros.length === 1) {
-        resultado.push({ nodo, posicion: centro })
-        return
-      }
-      const angulo = (i / miembros.length) * 2 * Math.PI
-      const radio = Math.min(0.3, 0.03 + miembros.length * 0.006)
-      resultado.push({ nodo, posicion: [centro[0] + Math.sin(angulo) * radio, centro[1] + Math.cos(angulo) * radio] })
+  cumulos.forEach(({ miembros }) => {
+    if (miembros.length >= MINIMO_ABANICO) {
+      const lat = miembros.reduce((a, m) => a + m.c[0], 0) / miembros.length
+      const lng = miembros.reduce((a, m) => a + m.c[1], 0) / miembros.length
+      // Ordenadas por sector, para que los colores queden agrupados en la espiral.
+      const orden = [...miembros].sort((a, b) => String(a.nodo.sector || '').localeCompare(String(b.nodo.sector || ''), 'es'))
+      orden.forEach(({ nodo }, i) => {
+        const r = PASO_ESPIRAL * Math.sqrt(i + 1.2)
+        const angulo = i * ANGULO_AUREO
+        resultado.push({ nodo, posicion: [lat + Math.sin(angulo) * r, lng + Math.cos(angulo) * r], enAbanico: true })
+      })
+      return
+    }
+    const porPunto = new Map()
+    miembros.forEach((m) => {
+      const clave = `${m.c[0].toFixed(3)},${m.c[1].toFixed(3)}`
+      if (!porPunto.has(clave)) porPunto.set(clave, [])
+      porPunto.get(clave).push(m)
+    })
+    porPunto.forEach((grupo) => {
+      grupo.forEach(({ nodo, c }, i) => {
+        if (grupo.length === 1) {
+          resultado.push({ nodo, posicion: c })
+          return
+        }
+        const angulo = (i / grupo.length) * 2 * Math.PI
+        const radio = 0.03 + grupo.length * 0.006
+        resultado.push({ nodo, posicion: [c[0] + Math.sin(angulo) * radio, c[1] + Math.cos(angulo) * radio] })
+      })
     })
   })
   return resultado
@@ -156,4 +189,36 @@ export function departamentosDe(nodos) {
   return [...cuenta.entries()]
     .map(([nombre, total]) => ({ nombre, total }))
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+}
+
+// Posiciones fijas para la vista 3D: nucleo al centro, sectores en una esfera
+// y las entidades de cada sector en una esfera pequeña a su alrededor.
+function enEsfera(i, total, radio) {
+  const y = total === 1 ? 0 : 1 - (i / (total - 1)) * 2
+  const r = Math.sqrt(Math.max(0, 1 - y * y))
+  const angulo = i * ANGULO_AUREO
+  return [Math.cos(angulo) * r * radio, y * radio, Math.sin(angulo) * r * radio]
+}
+
+export function posicionesEn3D(nodos) {
+  const mapa = new Map()
+  const sectores = nodos.filter((n) => n.level === 'hub')
+  sectores.forEach((hub, i) => mapa.set(hub.id, enEsfera(i, sectores.length, 260)))
+  nodos.filter((n) => n.level === 'root').forEach((n) => mapa.set(n.id, [0, 0, 0]))
+  const porSector = new Map()
+  nodos.filter((n) => n.level === 'entity').forEach((n) => {
+    const clave = n.hubId || 'sin-sector'
+    if (!porSector.has(clave)) porSector.set(clave, [])
+    porSector.get(clave).push(n)
+  })
+  porSector.forEach((entidades, hubId) => {
+    const centro = mapa.get(hubId) || [0, 0, 0]
+    const radio = 45 + Math.sqrt(entidades.length) * 12
+    entidades.forEach((n, i) => {
+      const p = enEsfera(i, entidades.length, radio)
+      // Se empujan hacia fuera para que no queden entre el sector y el nucleo.
+      mapa.set(n.id, [centro[0] * 1.28 + p[0], centro[1] * 1.28 + p[1], centro[2] * 1.28 + p[2]])
+    })
+  })
+  return mapa
 }

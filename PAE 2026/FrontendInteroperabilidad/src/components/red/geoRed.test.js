@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arco, capitalDe, conexionesDe, departamentosDe, posicionesEnMapa, ubicarNodos } from './geoRed'
+import { arco, capitalDe, claveDepartamento, conexionesDe, departamentosDe, posicionesEn3D, posicionesEnMapa, ubicarNodos } from './geoRed'
 
 const nodos = [
   { id: '1', name: 'A', level: 'entity', department: 'Antioquia', latitude: 6.2, longitude: -75.5 },
@@ -66,5 +66,35 @@ describe('conexionesDe', () => {
 describe('departamentosDe', () => {
   it('cuenta entidades por departamento en orden alfabético', () => {
     expect(departamentosDe(nodos)).toEqual([{ nombre: 'Antioquia', total: 2 }, { nombre: 'Cauca', total: 2 }])
+  })
+})
+
+describe('claveDepartamento', () => {
+  it('reconoce el mismo departamento escrito de formas distintas', () => {
+    expect(claveDepartamento('Bogota Capital District')).toBe(claveDepartamento('Bogotá D.C.'))
+    expect(claveDepartamento('Norte de Santander')).toBe(claveDepartamento('N. Santander'))
+    expect(claveDepartamento('Archipiélago de San Andrés, Providencia y Santa Catalina')).toBe(claveDepartamento('San Andrés'))
+    expect(claveDepartamento('Santander')).not.toBe(claveDepartamento('Norte de Santander'))
+  })
+})
+
+describe('abanico de un cúmulo', () => {
+  it('abre en espiral las entidades amontonadas en una misma ciudad, sin repetir posición', () => {
+    const bogota = Array.from({ length: 30 }, (_, i) => ({ id: `b${i}`, sector: i % 2 ? 'Salud' : 'Interior', latitude: 4.6 + i * 0.001, longitude: -74.08 }))
+    const u = ubicarNodos(bogota)
+    expect(u).toHaveLength(30)
+    expect(new Set(u.map((x) => x.posicion.join(','))).size).toBe(30)
+    const lejos = Math.max(...u.map((x) => Math.hypot(x.posicion[0] - 4.615, x.posicion[1] + 74.08)))
+    expect(lejos).toBeGreaterThan(0.4)
+    expect(lejos).toBeLessThan(1)
+  })
+})
+
+describe('posicionesEn3D', () => {
+  it('pone el núcleo al centro y da posición a sectores y entidades', () => {
+    const p = posicionesEn3D([{ id: 'root', level: 'root' }, { id: 'h', level: 'hub' }, { id: 'e', level: 'entity', hubId: 'h' }])
+    expect(p.get('root')).toEqual([0, 0, 0])
+    expect(p.get('h')).toHaveLength(3)
+    expect(p.get('e').every(Number.isFinite)).toBe(true)
   })
 })

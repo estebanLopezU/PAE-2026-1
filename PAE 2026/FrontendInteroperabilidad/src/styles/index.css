@@ -197,3 +197,123 @@
   font-size: 9px;
 }
 .mapa-red .leaflet-control-attribution a { color: #94a3b8; }
+
+/* ── Red de interconexion: fondo de radar, entradas y pulsos ───────────────── */
+.fondo-radar {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(37, 99, 235, 0.18), transparent 62%),
+    linear-gradient(rgba(96, 165, 250, 0.055) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(96, 165, 250, 0.055) 1px, transparent 1px) 0 0 / 44px 44px;
+}
+.fondo-radar::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(from 0deg, rgba(56, 189, 248, 0.2), transparent 16%, transparent);
+  animation: barrido-radar 9s linear infinite;
+}
+.fondo-radar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(circle at 50% 50%, transparent 0 96px, rgba(96, 165, 250, 0.075) 96px 97px);
+}
+@keyframes barrido-radar {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.escena-mapa {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: 50% 62%;
+}
+.escena-mapa.escena-inclinada {
+  transform: perspective(1200px) rotateX(48deg) scale(1.3) translateY(-2%);
+}
+/* Fondo transparente para que se vea el radar detras del mapa. */
+.leaflet-container.mapa-red {
+  background: transparent !important;
+}
+.mapa-red .departamento {
+  cursor: pointer;
+  transition: fill-opacity 0.25s, stroke 0.25s;
+}
+.mapa-red .aparece {
+  animation: aparecer-red 0.7s ease-out both;
+}
+.mapa-red .ap-0 { animation-delay: 0.00s; }
+.mapa-red .ap-1 { animation-delay: 0.18s; }
+.mapa-red .ap-2 { animation-delay: 0.36s; }
+.mapa-red .ap-3 { animation-delay: 0.54s; }
+.mapa-red .ap-4 { animation-delay: 0.72s; }
+.mapa-red .ap-5 { animation-delay: 0.90s; }
+.mapa-red .ap-6 { animation-delay: 1.08s; }
+.mapa-red .ap-7 { animation-delay: 1.26s; }
+.mapa-red .ap-8 { animation-delay: 1.44s; }
+.mapa-red .ap-9 { animation-delay: 1.62s; }
+.mapa-red .ap-10 { animation-delay: 1.80s; }
+.mapa-red .ap-11 { animation-delay: 1.98s; }
+.mapa-red .ap-12 { animation-delay: 2.16s; }
+.mapa-red .ap-13 { animation-delay: 2.34s; }
+.mapa-red .ap-14 { animation-delay: 2.52s; }
+@keyframes aparecer-red {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.mapa-red .pulso-datos {
+  stroke-dasharray: 1 150;
+  animation: pulso-datos 3.4s linear infinite;
+  filter: drop-shadow(0 0 3px #38bdf8);
+}
+.mapa-red .pulso-rapido { animation-duration: 2.2s; }
+.mapa-red .pulso-lento { animation-duration: 5s; }
+.mapa-red .pulso-activo { stroke-dasharray: 2 70; filter: drop-shadow(0 0 5px #bae6fd); }
+.mapa-red .pd-0 { animation-delay: -0.00s; }
+.mapa-red .pd-1 { animation-delay: -0.55s; }
+.mapa-red .pd-2 { animation-delay: -1.10s; }
+.mapa-red .pd-3 { animation-delay: -1.65s; }
+.mapa-red .pd-4 { animation-delay: -2.20s; }
+.mapa-red .pd-5 { animation-delay: -2.75s; }
+.mapa-red .pd-6 { animation-delay: -3.30s; }
+@keyframes pulso-datos {
+  from { stroke-dashoffset: 151; }
+  to { stroke-dashoffset: 0; }
+}
+.mapa-red .onda-nucleo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: onda-nucleo 3.2s ease-out infinite;
+}
+.mapa-red .onda-1 { animation-delay: 1.6s; }
+@keyframes onda-nucleo {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(3.4); opacity: 0; }
+}
+.panel-control {
+  animation: entra-panel 0.35s ease-out both;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.12);
+}
+.panel-control .barra-panel { transition: width 0.6s ease-out; }
+@keyframes entra-panel {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fondo-radar::before,
+  .mapa-red .aparece,
+  .mapa-red .pulso-datos,
+  .mapa-red .onda-nucleo,
+  .panel-control { animation: none; }
+  .escena-mapa { transition: none; }
+}

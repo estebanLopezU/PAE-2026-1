@@ -1,9 +1,13 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
 import ForceGraph2D from 'react-force-graph-2d';
-import { Search, ZoomIn, ZoomOut, Maximize2, Zap, X, Network, ArrowUpRight, Share2, MapPin } from 'lucide-react';
+import { Search, ZoomIn, ZoomOut, Maximize2, Zap, X, Network, ArrowUpRight, Share2, MapPin, Box, Play, Pause, Layers } from 'lucide-react';
+import PanelControl from './red/PanelControl';
 import { relationshipsApi, sectorsApi } from '../services/api';
 import MapaConexiones from './red/MapaConexiones';
 import { anilloPara, conexionesDe, departamentosDe, posicionesEnMapa } from './red/geoRed';
+
+// La vista 3D trae una libreria pesada: solo se descarga cuando se abre.
+const Red3D = lazy(() => import('./red/Red3D'));
 
 const HUB_RADIUS = 320;
 const ENTITY_RADIUS = 150;
@@ -63,7 +67,11 @@ export default function RelationshipGraph() {
   }, []);
   const estrecho = tam.w > 0 && tam.w < 560;
   const limites = useMemo(() => anilloPara(estrecho).limites, [estrecho]);
-  const [vista, setVista] = useState('red'); // 'red' (arbol) | 'mapa'
+  const [vista, setVista] = useState('red'); // 'red' (arbol) | 'mapa' | '3d'
+  const [inclinado, setInclinado] = useState(false); // mapa en perspectiva
+  const [recorrido, setRecorrido] = useState(false); // recorrido automatico por sectores
+  const [redLista, setRedLista] = useState(false); // la animacion de entrada del arbol ya mostro los enlaces
+  const inicioRedRef = useRef(0);
   const [enfoque, setEnfoque] = useState(null);
 
   useEffect(() => {
@@ -253,8 +261,16 @@ export default function RelationshipGraph() {
         }
       });
       if (node.level === 'hub') {
+        const miembros = new Set();
         graphData.nodes.forEach(n => {
-          if (n.hubId === node.id) newHN.add(n);
+          if (n.hubId === node.id) { newHN.add(n); miembros.add(n.id); }
+        });
+        // Tambien las conexiones de datos de las entidades del sector.
+        graphData.links.forEach(link => {
+          if (link.type !== 'data') return;
+          const sId = typeof link.source === 'object' ? link.source.id : link.source;
+          const tId = typeof link.target === 'object' ? link.target.id : link.target;
+          if (miembros.has(sId) || miembros.has(tId)) newHL.add(link);
         });
       }
       if (node.level === 'root') {
@@ -293,6 +309,8 @@ export default function RelationshipGraph() {
   }, [clickedNode, graphData]);
 
   const handleNodeClick = useCallback(node => {
+    if (!node) return;
+    setRecorrido(false); // un clic de la persona detiene el recorrido automatico
     if (clickedNode && clickedNode.id === node.id) {
       setClickedNode(null);
       setHighlightNodes(new Set());
@@ -311,7 +329,55 @@ export default function RelationshipGraph() {
     setHighlightLinks(new Set());
     setHoverNode(null);
     setEnfoque(null);
+    setRecorrido(false);
   };
+
+  // Recorrido automatico: va resaltando el nucleo y cada sector, uno tras otro.
+  const pasosRecorrido = useMemo(() => graphData.nodes.filter(n => n.level === 'root' || n.level === 'hub'), [graphData]);
+  useEffect(() => {
+    if (!recorrido || !pasosRecorrido.length) return undefined;
+    let i = 0;
+    const paso = () => {
+      const nodo = pasosRecorrido[i % pasosRecorrido.length];
+      setClickedNode(nodo);
+      applyHighlight(nodo);
+      i += 1;
+    };
+    paso();
+    const t = setInterval(paso, 3200);
+    return () => clearInterval(t);
+  }, [recorrido, pasosRecorrido, applyHighlight]);
+
+  // Animacion de entrada del arbol: primero el nucleo, luego sectores, entidades y enlaces.
+  useEffect(() => {
+    if (vista !== 'red') return undefined;
+    inicioRedRef.current = performance.now();
+    setRedLista(false);
+    const t = setTimeout(() => setRedLista(true), 1500);
+    return () => clearTimeout(t);
+  }, [vista]);
+
+  const idsResaltados = useMemo(() => new Set([...highlightNodes].map(n => n.id)), [highlightNodes]);
+
+  // Cifras del panel de control para lo seleccionado.
+  const resumen = useMemo(() => {
+    if (!clickedNode) return null;
+    const datos = [...highlightLinks].filter(l => l.type === 'data');
+    const porProtocolo = new Map();
+    datos.forEach(l => porProtocolo.set(l.protocol || 'Otro', (porProtocolo.get(l.protocol || 'Otro') || 0) + 1));
+    const nivel = clickedNode.level;
+    const lista = nivel === 'root' ? nodosEntidad : connectedEntities.map(c => c.node);
+    return {
+      nivel,
+      nombre: clickedNode.name,
+      detalle: nivel === 'entity' ? [clickedNode.sector, clickedNode.department].filter(Boolean).join(' · ') : null,
+      conexiones: datos.length,
+      entidades: lista.length,
+      etiquetaEntidades: nivel === 'entity' || nivel === 'departamento' ? 'Conectadas' : 'Entidades',
+      departamentos: new Set(lista.map(n => n.department).filter(Boolean)).size,
+      protocolos: [...porProtocolo.entries()].map(([nombre, total]) => ({ nombre, total })).sort((a, b) => b.total - a.total),
+    };
+  }, [clickedNode, highlightLinks, connectedEntities, nodosEntidad]);
 
   // Lleva la vista activa hasta un nodo y lo selecciona.
   const irA = (target) => {
@@ -319,10 +385,11 @@ export default function RelationshipGraph() {
     if (vista === 'mapa') {
       const posicion = posiciones.get(target.id);
       if (posicion && target.level === 'entity') setEnfoque({ posicion, zoom: 8, sello: Date.now() });
-    } else if (fgRef.current) {
+    } else if (vista === 'red' && fgRef.current) {
       fgRef.current.centerAt(target.x, target.y, 800);
       fgRef.current.zoom(2.5, 800);
     }
+    setRecorrido(false);
     setClickedNode(target);
     applyHighlight(target);
   };
@@ -337,6 +404,7 @@ export default function RelationshipGraph() {
     }
     setHoverNode(null);
     setEnfoque(null);
+    setInclinado(false);
     setVista(nueva);
   };
 
@@ -420,8 +488,9 @@ export default function RelationshipGraph() {
       <div className="flex flex-wrap items-center justify-between gap-3 px-2 sm:px-4 pt-4">
         <div role="tablist" aria-label="Vista de la red" className="inline-flex rounded-xl border border-slate-700 bg-slate-900/70 p-1">
           {[
-            { id: 'red', texto: 'Ver en red', Icono: Share2 },
-            { id: 'mapa', texto: 'Ver en mapa', Icono: MapPin },
+            { id: 'red', texto: 'red', Icono: Share2 },
+            { id: 'mapa', texto: 'mapa', Icono: MapPin },
+            { id: '3d', texto: '3D', Icono: Box },
           ].map(({ id, texto, Icono }) => (
             <button
               key={id}
@@ -432,9 +501,33 @@ export default function RelationshipGraph() {
                 vista === id ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Icono className="h-4 w-4" /> {texto}
+              <Icono className="h-4 w-4" />
+              <span><span className="hidden sm:inline">Ver en </span><span className="capitalize sm:normal-case">{texto}</span></span>
             </button>
           ))}
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => (recorrido ? setRecorrido(false) : setRecorrido(true))}
+            aria-pressed={recorrido}
+            className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition-all ${
+              recorrido ? 'border-amber-400/50 bg-amber-400/15 text-amber-200' : 'border-slate-700 bg-slate-900/70 text-slate-300 hover:text-white'
+            }`}
+          >
+            {recorrido ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+            {recorrido ? 'Detener' : 'Recorrido'}
+          </button>
+          {vista === 'mapa' && (
+            <button
+              onClick={() => setInclinado(v => !v)}
+              aria-pressed={inclinado}
+              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition-all ${
+                inclinado ? 'border-sky-400/50 bg-sky-400/15 text-sky-200' : 'border-slate-700 bg-slate-900/70 text-slate-300 hover:text-white'
+              }`}
+            >
+              <Layers className="h-4 w-4" /> {inclinado ? 'Vista plana' : 'Inclinar 3D'}
+            </button>
+          )}
         </div>
         {vista === 'mapa' && (
           <label className="flex items-center gap-2 text-xs text-slate-400">
@@ -453,12 +546,15 @@ export default function RelationshipGraph() {
         )}
         <p className="text-xs text-slate-500">
           {vista === 'mapa'
-            ? 'Haz clic en una entidad, un sector, el núcleo o elige un departamento para ver sus conexiones.'
+            ? 'Haz clic en una entidad, un sector, el núcleo o un departamento para ver sus conexiones.'
+            : vista === '3d'
+            ? 'Gira la red con el dedo o el ratón. Haz clic en un punto para ver sus conexiones.'
             : 'Haz clic en una entidad, un sector o el núcleo para ver sus conexiones.'}
         </p>
       </div>
 
       <div ref={contRef} className="relative bg-[#050a18] rounded-2xl border border-gray-700 overflow-hidden group h-[520px] sm:h-[700px]">
+        <div className="fondo-radar" aria-hidden="true" />
         {/* Search Bar */}
         <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10 w-[calc(100%-1.5rem)] max-w-xs">
           <div className="relative">
@@ -523,8 +619,11 @@ export default function RelationshipGraph() {
           )}
         </div>
 
+        {/* Panel de control de lo seleccionado (en celular va debajo del recuadro) */}
+        <PanelControl resumen={resumen} onCerrar={clearSelection} className="hidden md:block absolute top-4 right-4 z-10 w-72" />
+
         {/* Info Panel */}
-        {hoverNode && (
+        {hoverNode && !clickedNode && (
           <div className="hidden md:block absolute top-4 right-4 z-10 p-5 bg-blue-900/20 backdrop-blur-xl border border-blue-400/30 rounded-2xl w-72 animate-fade-in shadow-[0_0_20px_rgba(59,130,246,0.1)]">
             <div className="flex items-center justify-between mb-2">
               <h4 className="text-blue-400 font-bold text-[10px] uppercase tracking-[0.2em]">
@@ -580,6 +679,9 @@ export default function RelationshipGraph() {
             posiciones={posiciones}
             limites={limites}
             estrecho={estrecho}
+            inclinado={inclinado}
+            departamentos={departamentos}
+            onDepartamento={elegirDepartamento}
             nodosResaltados={highlightNodes}
             enlacesResaltados={highlightLinks}
             seleccion={clickedNode}
@@ -590,13 +692,31 @@ export default function RelationshipGraph() {
           />
         )}
 
+        {vista === '3d' && tam.w > 0 && (
+          <Suspense fallback={<p className="absolute inset-0 flex items-center justify-center text-sm text-slate-400">Cargando vista 3D...</p>}>
+            <Red3D
+              nodos={graphData.nodes}
+              enlaces={graphData.links}
+              ancho={tam.w}
+              alto={tam.h}
+              estrecho={estrecho}
+              idsResaltados={idsResaltados}
+              seleccionId={clickedNode?.id}
+              onSeleccionar={(id) => handleNodeClick(graphData.nodes.find(n => n.id === id))}
+              onPasar={(id) => handleNodeHover(id ? graphData.nodes.find(n => n.id === id) : null)}
+            />
+          </Suspense>
+        )}
+
         {/* Neural Graph */}
         {vista === 'red' && tam.w > 0 && <ForceGraph2D
           ref={fgRef}
           width={tam.w}
           height={tam.h}
           graphData={graphData}
-          backgroundColor="#050a18"
+          backgroundColor="rgba(0,0,0,0)"
+          autoPauseRedraw={false}
+          linkVisibility={() => redLista}
           nodeRelSize={6}
           warmupTicks={0}
           cooldownTicks={0}
@@ -628,8 +748,27 @@ export default function RelationshipGraph() {
             const isDimmed = highlightNodes.size && !isHighlighted;
             const isClicked = clickedNode && clickedNode.id === node.id;
 
+            // Entrada en cascada: nucleo, luego sectores, luego entidades.
+            const seg = (performance.now() - inicioRedRef.current) / 1000;
+            const orden = node.index || 0;
+            const retraso = node.level === 'root' ? 0 : node.level === 'hub' ? 0.35 + (orden % 15) * 0.03 : 0.85 + (orden % 25) * 0.022;
+            const alfa = Math.max(0, Math.min(1, (seg - retraso) / 0.45));
+            if (alfa <= 0) return;
+            ctx.globalAlpha = alfa;
+
             if (node.level === 'root') {
               const r = 16 / globalScale;
+              // ondas que salen del nucleo
+              if (!isDimmed) {
+                [0, 0.5].forEach(desfase => {
+                  const fase = (performance.now() / 2600 + desfase) % 1;
+                  ctx.beginPath();
+                  ctx.arc(node.x, node.y, r * (1.5 + fase * 3), 0, 2 * Math.PI);
+                  ctx.strokeStyle = hexWithAlpha(ROOT_COLOR, (1 - fase) * 150);
+                  ctx.lineWidth = 1.5 / globalScale;
+                  ctx.stroke();
+                });
+              }
               // outer glow ring
               ctx.beginPath();
               ctx.arc(node.x, node.y, r + 8, 0, 2 * Math.PI);
@@ -716,11 +855,12 @@ export default function RelationshipGraph() {
                 ctx.fillText(node.acronym, node.x, node.y + r + 5);
               }
             }
+            ctx.globalAlpha = 1;
           }}
         />}
 
         {/* Navigation Controls */}
-        <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-auto sm:right-4 z-10 flex flex-row sm:flex-col gap-2">
+        <div className={`absolute bottom-3 left-3 sm:bottom-4 sm:left-auto sm:right-4 z-10 flex-row sm:flex-col gap-2 ${vista === '3d' || inclinado ? 'hidden' : 'flex'}`}>
           <button onClick={() => acercar(1.5)} aria-label="Acercar" className="p-2 bg-gray-800/80 border border-gray-700 rounded-xl text-gray-400 hover:text-white hover:bg-gray-700 transition-all">
             <ZoomIn className="h-5 w-5" />
           </button>
@@ -732,6 +872,8 @@ export default function RelationshipGraph() {
           </button>
         </div>
       </div>
+
+      <PanelControl resumen={resumen} onCerrar={clearSelection} className="md:hidden mx-2" />
 
       {/* Connected Entities Table */}
       {clickedNode && (
