@@ -1,4 +1,5 @@
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,15 +12,37 @@ from .api.v1.router import api_router
 from . import models  # noqa: F401  ensure models registered
 from .database import SessionLocal
 from .seeds.seed_data import seed_if_empty, seed_usuarios
+from .services.sincronizacion import sincronizar_si_corresponde
 
 settings = get_settings()
+
+
+async def _vigilar_sincronizacion():
+    """Sincroniza las entidades públicas cuando la última copia ya venció.
+
+    Revisa poco después de arrancar (el servicio puede venir de estar dormido
+    varios días) y luego cada 15 minutos. La revisión solo consulta una fecha;
+    la sincronización real ocurre una vez por intervalo.
+    """
+    espera = 20
+    while True:
+        await asyncio.sleep(espera)
+        espera = 15 * 60
+        try:
+            await asyncio.to_thread(sincronizar_si_corresponde, SessionLocal)
+        except Exception as exc:  # nunca debe tumbar el servicio
+            print(f"[GOVStake360] Revisión de sincronización fallida: {exc}")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Arranque de la aplicacion: prepara la base de datos antes de atender peticiones."""
     _preparar_base_de_datos()
+    vigilante = asyncio.create_task(_vigilar_sincronizacion())
     yield
+    vigilante.cancel()
+    with suppress(asyncio.CancelledError):
+        await vigilante
 
 
 # Create FastAPI app

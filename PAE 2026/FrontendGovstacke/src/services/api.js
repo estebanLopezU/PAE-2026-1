@@ -94,6 +94,7 @@ export const matrizApi = {
 // Sincronización de entidades públicas
 export const sincronizacionesApi = {
   entidadesPublicas: () => api.post('/sincronizaciones/entidades-publicas'),
+  estado: () => api.get('/sincronizaciones/estado'),
 }
 
 // Compromisos API

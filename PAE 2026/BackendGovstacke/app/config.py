@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     INTEROP_SYNC_EMAIL: str = ""
     INTEROP_SYNC_PASSWORD: str = ""
     INTEROP_TIMEOUT_SECONDS: int = 30
+    # Cada cuántas horas se sincroniza sola. 0 la desactiva (solo manual).
+    INTEROP_SYNC_HORAS: int = 24
 
     # CORS
     CORS_ORIGINS: list = ["http://localhost:3002", "http://localhost:3000", "http://localhost:5173"]

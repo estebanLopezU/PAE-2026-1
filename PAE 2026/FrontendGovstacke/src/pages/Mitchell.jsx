@@ -70,6 +70,9 @@ function NivelBadge({ letra, nivel }) {
   )
 }
 
+const fechaHora = (iso) =>
+  new Date(iso).toLocaleString('es-CO', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+
 export default function Mitchell() {
   const { isAdmin } = useAuth()
   const [loading, setLoading] = useState(true)
@@ -78,6 +81,7 @@ export default function Mitchell() {
   const [resumen, setResumen] = useState(null)
   const [syncMessage, setSyncMessage] = useState('')
   const [syncing, setSyncing] = useState(false)
+  const [sync, setSync] = useState(null)
 
   const load = async () => {
     setLoading(true)
@@ -86,6 +90,8 @@ export default function Mitchell() {
       const [m, r] = await Promise.all([matrizApi.mitchell(), matrizApi.mitchellResumen()])
       setItems(m.data?.items || [])
       setResumen(r.data)
+      // El estado de la sincronización es informativo: si falla, la página sigue.
+      sincronizacionesApi.estado().then((e) => setSync(e.data)).catch(() => setSync(null))
     } catch {
       setError('No se pudo cargar la clasificación Mitchell.')
     } finally {
@@ -153,7 +159,7 @@ export default function Mitchell() {
               disabled={syncing}
               className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#ef4444] to-[#f97316] px-4 py-2 text-xs font-black tracking-wider text-[#18181b] disabled:opacity-60"
             >
-              <UploadCloud className="h-4 w-4" /> {syncing ? 'SINCRONIZANDO…' : 'SINCRONIZAR ENTIDADES'}
+              <UploadCloud className="h-4 w-4" /> {syncing ? 'SINCRONIZANDO…' : 'SINCRONIZAR AHORA'}
             </button>
           )}
         </div>
@@ -165,6 +171,23 @@ export default function Mitchell() {
             <AlertTriangle className="h-4 w-4" /> {error}
           </p>
         </GlassCard>
+      )}
+
+      {sync && (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#a1a1aa]" role="status">
+          <UploadCloud className="h-3.5 w-3.5 text-[#f97316]" aria-hidden="true" />
+          <span>
+            Entidades públicas: {sync.ultima ? `última sincronización el ${fechaHora(sync.ultima)}` : 'aún no se han sincronizado'}.
+          </span>
+          <span>
+            {sync.automatica
+              ? `Se actualizan solas cada ${sync.cada_horas} horas${isAdmin() ? '; el botón la fuerza ahora.' : '.'}`
+              : 'La sincronización automática está desactivada.'}
+          </span>
+          {sync.ultimo_error && isAdmin() && (
+            <span className="text-[#fca5a5]">El último intento automático falló: {sync.ultimo_error}</span>
+          )}
+        </p>
       )}
 
       {syncMessage && (
