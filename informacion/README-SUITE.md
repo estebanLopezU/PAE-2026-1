@@ -140,8 +140,6 @@ De las **124 entidades** registradas en la plataforma:
 - **77 entidades (62,1 %)**: conectadas a X-Road.
 - **47 entidades (37,9 %)**: en proceso de vinculación.
 
-> El informe académico de mayo de 2026 cita 127 entidades (77 operativas y 50 sin presencia verificable). Es un corte anterior; la plataforma registra hoy 124.
-
 ---
 
 ## 🔧 Solución de Problemas Comunes

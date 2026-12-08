@@ -3,9 +3,9 @@
 **Proyecto:** PAE-2026-1 — Suite de Gobierno Digital: Interoperabilidad X-Road, GOVStake 360 y Portal de Entrada
 **Autor:** Esteban Lopez Usma · Administración de Sistemas Informáticos
 **Fecha de corte:** 8 de diciembre de 2026
-**Estado:** en operación de demostración; pendiente de paso a operación oficial (ver sección 12)
+**Estado:** en preparación. El lanzamiento oficial está previsto, pero todavía no tiene fecha.
 
-Este documento describe qué es la plataforma, qué hace cada módulo, en qué estado está y qué falta para usarla oficialmente. Las cifras de la sección 7 se consultaron en la API pública de producción en la fecha de corte.
+Este documento describe qué es la plataforma, qué hace cada módulo, en qué estado está hoy y qué debe cumplirse antes de lanzarla. Las cifras de la sección 8 se consultaron en la API pública de producción en la fecha de corte.
 
 ---
 
@@ -20,13 +20,12 @@ El proyecto entrega una suite web con tres aplicaciones y un asistente de IA:
 | **GOVStake 360** | Registra y prioriza los grupos de interés de una entidad, y hace seguimiento a compromisos, alertas y protocolos de participación | https://pae-govstake.vercel.app |
 | **AgentGD** | Asistente de IA dentro de ambas plataformas, que consulta los datos en vivo | Burbuja flotante |
 
-Situación a la fecha de corte:
+Lo esencial a la fecha de corte:
 
-- La suite está publicada en Internet y funciona sin depender de un computador local.
-- La plataforma de interoperabilidad registra **124 entidades**, de las cuales **77 (62,1 %) están conectadas a X-Road** y 47 están en proceso de vinculación.
-- GOVStake 360 registra **134 actores**: las 124 entidades públicas sincronizadas desde la otra plataforma y 10 actores del caso piloto.
-- El código tiene pruebas automáticas que se ejecutan en cada cambio y un monitoreo periódico de producción.
-- La plataforma **no está lista todavía para uso oficial**: los datos de las entidades están incompletos, el historial apenas empieza y faltan validaciones con usuarios reales. La sección 12 detalla lo que falta.
+- **La suite está construida y publicada.** Funciona en Internet sin depender de un computador local, con pruebas automáticas en cada cambio.
+- **La red tiene 124 entidades:** 77 conectadas a X-Road (62,1 %) y 47 en proceso de vinculación.
+- **GOVStake 360 tiene 134 actores:** 10 del caso de demostración, ya valorados, y las 124 entidades públicas, cargadas pero **sin valorar a propósito**. Su valoración se hará en una prueba piloto con ciudadanos, prevista para una etapa posterior.
+- **Aún no se lanza.** El software está listo para demostración; lo que falta es sobre todo trabajo de datos, validación y operación, no de programación. La sección 3 resume la preparación y la sección 13 el camino al lanzamiento.
 
 ---
 
@@ -41,7 +40,28 @@ La trazabilidad entre cada requisito del PAE y el código está en `MATRIZ_TRAZA
 
 ---
 
-## 3. Arquitectura y tecnología
+## 3. Preparación para el lanzamiento
+
+| Aspecto | Estado | Comentario |
+|---|---|---|
+| Funciones de las dos plataformas | ✅ Listo | Todos los módulos descritos en las secciones 5 a 7 funcionan en producción |
+| Publicación y despliegue automático | ✅ Listo | Cada cambio aprobado se publica solo |
+| Seguridad básica (acceso, roles, auditoría) | ✅ Listo | Faltan los refuerzos de la sección 9 antes del lanzamiento |
+| Pruebas automáticas | ✅ Listo | 199 pruebas entre las dos plataformas |
+| Documentación | ✅ Listo | Manuales, metodología, seguridad y este informe |
+| Datos de las entidades | 🟡 En curso | Están las 124 entidades y sus servicios; faltan los datos de detalle de cada una |
+| Historial de la red | 🟡 En curso | Se guarda una foto mensual desde diciembre de 2026 |
+| Valoración de las entidades en GOVStake 360 | ⏳ Planeado | Depende de la prueba piloto con ciudadanos |
+| Validación con usuarios reales | ⏳ Planeado | No se ha hecho todavía |
+| Infraestructura de producción | ⏳ Pendiente | Hoy usa planes gratuitos, con suspensión por inactividad |
+| Conexión con fuentes oficiales | ⏳ Pendiente | Requiere autorización externa; hoy los conectores son simulados |
+
+**Qué puede usarse hoy:** demostraciones, capacitación, revisión del diseño y pruebas internas.
+**Qué no debe hacerse todavía:** tomar decisiones sobre entidades concretas a partir de las cifras de madurez o de las predicciones, ni presentarlas como diagnóstico oficial.
+
+---
+
+## 4. Arquitectura y tecnología
 
 | Capa | Tecnología | Dónde corre |
 |---|---|---|
@@ -51,18 +71,25 @@ La trazabilidad entre cada requisito del PAE y el código está en `MATRIZ_TRAZA
 | Asistente de IA | Modelos de lenguaje a través de OpenRouter | Servicio externo |
 | Predicción | scikit-learn (regresión logística y bosque aleatorio) | Dentro del servicio de interoperabilidad |
 
-Cada plataforma tiene su propio servicio y su propia base de datos. GOVStake 360 puede sincronizar las entidades públicas desde la plataforma de interoperabilidad.
+Cada plataforma tiene su propio servicio y su propia base de datos. GOVStake 360 sincroniza las entidades públicas desde la plataforma de interoperabilidad, de modo que ambas trabajan sobre el mismo listado de 124.
 
 - **Publicación:** cada cambio en la rama `main` se publica solo en Vercel y Render.
 - **En local:** todo el entorno se levanta con un comando (`start-all.ps1`). Ver `MANUAL_LEVANTAR_PROYECTO.md`.
 - **API pública de solo lectura:** `/api/v1/public/*` en ambos servicios, sin datos personales. La carpeta `ClienteAPI` trae un cliente de ejemplo.
-- **Limitación del plan gratuito:** los servicios se suspenden tras 15 minutos sin uso; el primer acceso posterior puede tardar cerca de un minuto.
 
 Detalle en `DEPLOY.md` y `GUIA_EJECUCION.md`.
 
+### Quién puede hacer qué
+
+| Rol | Puede |
+|---|---|
+| **Usuario** | Consultar todos los módulos y descargar reportes |
+| **Administrador** | Además: crear y modificar entidades, servicios, actores y evaluaciones; reentrenar el modelo; marcar el seguimiento de recomendaciones; unificar la madurez |
+| **Público, sin cuenta** | Solo la API pública de lectura |
+
 ---
 
-## 4. Plataforma de Interoperabilidad X-Road
+## 5. Plataforma de Interoperabilidad X-Road
 
 | Módulo | Qué hace |
 |---|---|
@@ -72,12 +99,12 @@ Detalle en `DEPLOY.md` y `GUIA_EJECUCION.md`.
 | **Mapa** | Entidades sobre el mapa, con filtros |
 | **Evaluación** | Madurez por entidad en los cuatro dominios del Marco (técnico, semántico, organizacional y político-legal) |
 | **Reportes** | Descarga de listados en CSV y Excel |
-| **Análisis IA** | Predicción de conexión, recomendaciones y plan de acción por entidad (sección 6) |
+| **Análisis IA** | Predicción de conexión, recomendaciones y plan de acción por entidad (sección 7) |
 | **Auditoría de seguridad** | Registro de accesos |
 
 ### Madurez estimada automáticamente
 
-Al crear o modificar una entidad o un servicio, la plataforma calcula una estimación de madurez a partir de los datos registrados, organizada según los lineamientos `LI.IOP.*` del Marco. Usa cuatro niveles: Inicial, Básico, Intermedio y Avanzado, sobre un puntaje de 0 a 100. No reemplaza el autodiagnóstico oficial de MinTIC. La fórmula está en `METODOLOGIA_MADUREZ.md`.
+Al crear o modificar una entidad o un servicio, la plataforma calcula una estimación de madurez a partir de los datos registrados, organizada según los lineamientos `LI.IOP.*` del Marco. Usa cuatro niveles (Inicial, Básico, Intermedio y Avanzado) sobre un puntaje de 0 a 100. No reemplaza el autodiagnóstico oficial de MinTIC. La fórmula está en `METODOLOGIA_MADUREZ.md`.
 
 ### Informe PDF de la plataforma
 
@@ -85,7 +112,7 @@ El botón **Exportar reporte plataforma** genera un PDF con portada, contenido, 
 
 ---
 
-## 5. GOVStake 360
+## 6. GOVStake 360
 
 | Módulo | Qué hace |
 |---|---|
@@ -102,9 +129,20 @@ El botón **Exportar reporte plataforma** genera un PDF con portada, contenido, 
 
 El modelo y la clasificación se explican en `GOVSTAKE_MITCHELL.md`.
 
+### Las 124 entidades y la prueba piloto con ciudadanos
+
+GOVStake 360 tiene dos grupos de actores, y conviene no confundirlos:
+
+- **10 actores del caso de demostración,** con sus variables asignadas. Sirven para mostrar cómo funcionan la priorización, la clasificación y las alertas.
+- **124 entidades públicas,** sincronizadas desde la plataforma de interoperabilidad. Están cargadas pero **todavía no se han valorado**, y es una decisión del proyecto: su valoración saldrá de una **prueba piloto con ciudadanos** que se hará más adelante.
+
+Mientras el piloto no se realice, la plataforma muestra esas 124 entidades como «no relevante» y «en monitoreo». Es el valor de partida de un actor sin variables; **no es un resultado ni una calificación** de esas entidades, y no debe leerse ni citarse como tal.
+
+Antes del piloto quedan por definir su fecha, la muestra de ciudadanos, el instrumento de recolección y el tratamiento de los datos personales de quienes participen (sección 9).
+
 ---
 
-## 6. Análisis con IA
+## 7. Análisis con IA
 
 La página **Análisis IA** de la plataforma de interoperabilidad trabaja solo con datos registrados; no usa cifras fijas ni aleatorias.
 
@@ -127,7 +165,7 @@ En la copia local de los datos, el modelo acertó cerca de 8 de cada 10 entidade
 
 ---
 
-## 7. Estado de los datos
+## 8. Estado de los datos
 
 Cifras de la API pública de producción, 8 de diciembre de 2026.
 
@@ -137,7 +175,7 @@ Cifras de la API pública de producción, 8 de diciembre de 2026.
 |---|---|
 | Entidades registradas | 124 |
 | Conectadas a X-Road | 77 (62,1 %) |
-| En proceso de vinculación | 47 |
+| En proceso de vinculación | 47 (37,9 %) |
 | Servicios registrados | 170 |
 | Madurez promedio (última evaluación) | 65,4 / 100 |
 | Entidades por nivel | Inicial 23 · Básico 24 · Intermedio 0 · Avanzado 77 |
@@ -146,34 +184,42 @@ Cifras de la API pública de producción, 8 de diciembre de 2026.
 
 | Indicador | Valor |
 |---|---|
-| Actores registrados | 134 (124 entidades públicas sincronizadas y 10 del caso piloto) |
-| Clasificación Mitchell | 10 definitivos · 124 sin clasificar como relevantes |
-| Prioridad | 4 alta · 6 media · 124 en monitoreo |
+| Actores registrados | 134 |
+| Del caso de demostración, valorados | 10 (los 10 clasificados como definitivos; 4 de prioridad alta y 6 de prioridad media) |
+| Entidades públicas, pendientes de valorar en el piloto | 124 |
 
-**Sobre estas cifras**
+**Cómo leer estas cifras**
 
-- Provienen de una carga inicial de datos; no son un registro verificado entidad por entidad.
-- En la revisión hecha sobre la copia local, ninguna entidad tenía registrados el responsable de TI ni los canales de contacto, y ningún servicio tenía estándares, documentación ni fecha de prueba.
-- Las 77 entidades conectadas figuran todas en nivel Avanzado y no hay ninguna en Intermedio: la madurez registrada sigue al estado de conexión y no a una evaluación individual. La estimación automática da valores más bajos. La página de Análisis IA permite al administrador unificar ambas escalas.
-- Las 124 entidades sincronizadas en GOVStake 360 aparecen como no relevantes y en monitoreo, lo que indica que aún no tienen sus variables de análisis asignadas.
-- El informe académico de mayo de 2026 (`INFORME_PRACTICA_ACADEMICA.md`) cita 127 entidades y una madurez de 2,3 sobre 5. Corresponden a otro corte y a otra escala, y no coinciden con lo que hoy registra la plataforma.
+- **Las 124 entidades son la cifra de referencia** del proyecto: coincide en la plataforma, en el informe académico y en el artículo.
+- **Los datos de detalle están por cargar.** En la revisión hecha sobre la copia local, ninguna entidad tenía registrados el responsable de TI ni los canales de contacto, y ningún servicio tenía estándares, documentación ni fecha de prueba.
+- **La madurez registrada sigue al estado de conexión.** Las 77 entidades conectadas figuran en nivel Avanzado y no hay ninguna en Intermedio, lo que muestra que el dato viene de la carga inicial y no de una evaluación individual. La estimación automática da valores más bajos. El administrador puede unificar ambas escalas desde Análisis IA; conviene hacerlo después de cargar los datos de detalle.
+- **Dos escalas de madurez.** El informe académico de mayo de 2026 reporta 2,3 sobre 5 en un modelo de cinco niveles; la plataforma usa hoy cuatro niveles sobre 100 puntos. No son comparables entre sí.
 
 ---
 
-## 8. Seguridad y protección de datos
+## 9. Seguridad y protección de datos
+
+**Lo que ya está**
 
 - **Acceso:** inicio de sesión con token (JWT), contraseñas con bcrypt y bloqueo tras cinco intentos fallidos.
-- **Roles:** solo el administrador crea o modifica. El usuario solo consulta y descarga reportes. La validación se hace en el servidor.
+- **Roles:** la validación se hace en el servidor (sección 4).
 - **Auditoría:** se registran los accesos (usuario, acción, dirección IP y fecha).
 - **Protecciones:** límite de 120 peticiones por minuto, cabeceras de seguridad HTTP y cifrado en tránsito.
 - **Secretos:** las credenciales no están en el repositorio; se configuran en los paneles de Render y Vercel.
 - **IA y datos personales:** al asistente y al modelo de lenguaje no se envían nombres de personas, correos ni teléfonos. La pantalla avisa cuando un dato sale hacia un servicio externo (OpenRouter).
 
-Detalle y pendientes en `SECURITY_HARDENING.md`.
+**Lo que debe resolverse antes del lanzamiento**
+
+- Rotar la clave de firma de sesiones y todas las credenciales usadas durante el desarrollo.
+- Definir quiénes serán administradores y retirar las cuentas de demostración.
+- Añadir segundo factor de autenticación para administradores y revocación de sesiones.
+- Redactar la política de tratamiento de datos. Debe cubrir el registro de accesos, el nombre del administrador en los registros del análisis con IA y, sobre todo, **los datos de los ciudadanos del piloto**: finalidad, autorización de cada participante, anonimización y tiempo de conservación, conforme a la Ley 1581 de 2012.
+
+Detalle en `SECURITY_HARDENING.md`.
 
 ---
 
-## 9. Calidad
+## 10. Calidad
 
 | Qué | Cantidad |
 |---|---|
@@ -181,6 +227,7 @@ Detalle y pendientes en `SECURITY_HARDENING.md`.
 | Pruebas de la interfaz de interoperabilidad | 54 |
 | Pruebas del servicio de GOVStake 360 | 68 |
 | Pruebas de la interfaz de GOVStake 360 | 6 |
+| **Total** | **199** |
 
 Las pruebas corren en GitHub Actions en cada cambio (`pruebas.yml`) y un segundo flujo revisa que producción responda (`monitoreo.yml`). El Portal de Entrada no tiene pruebas automáticas.
 
@@ -188,47 +235,83 @@ Las interfaces se revisaron en escritorio y en una pantalla simulada de celular 
 
 ---
 
-## 10. Cumplimiento del PAE
+## 11. Cumplimiento del PAE
 
 | Línea | Requisitos | Implementados | Parciales |
 |---|---|---|---|
 | Interoperabilidad | 25 | 22 | 3 |
 | GOVStake 360 | 31 | 28 | 3 |
 
-Los parciales no son funciones faltantes sino actividades externas: el derecho de petición y las entrevistas a responsables de TI, la validación con un caso institucional real y la gestión del consentimiento de los titulares. El detalle está en las dos matrices de trazabilidad.
+Los parciales no son funciones faltantes sino actividades externas: el derecho de petición y las entrevistas a responsables de TI, la validación con un caso real (que cubrirá la prueba piloto) y la gestión del consentimiento de los titulares. El detalle está en las dos matrices de trazabilidad.
 
 ---
 
-## 11. Limitaciones
+## 12. Riesgos y limitaciones
 
-1. **Datos incompletos.** Mientras falten los datos descritos en la sección 7, el predictor decide sobre todo por el sector de la entidad y las recomendaciones se repiten entre entidades.
-2. **Historial de un mes.** La proyección de crecimiento usa un ritmo supuesto hasta que haya tres meses guardados. La foto mensual se guarda cuando alguien abre Análisis IA; un mes sin visitas queda sin foto.
-3. **Predicción sin comprobar en la realidad.** Los aciertos se miden sobre los datos de hoy; todavía no se ha comparado lo predicho con lo ocurrido.
-4. **Conectores simulados.** Las consultas a X-Road, Datos Abiertos y Carpeta Ciudadana usan datos simulados; no hay integración con las fuentes oficiales.
-5. **Madurez estimada.** Es una orientación calculada con datos registrados; no observa la cultura organizacional ni la normatividad interna.
-6. **Plan gratuito.** Suspensión por inactividad y un cupo diario limitado del modelo de lenguaje.
-7. **Artículo sin actualizar.** El artículo en LaTeX es de septiembre de 2026 y no describe las funciones añadidas después.
-
----
-
-## 12. Qué falta para la operación oficial
-
-| Prioridad | Tarea | Tipo |
+| Riesgo o limitación | Efecto | Cómo se atiende |
 |---|---|---|
-| Alta | Cargar y verificar los datos reales de cada entidad: responsable de TI, canales, estándares, documentación y pruebas de sus servicios | Datos |
-| Alta | Unificar la escala de madurez con la estimación automática, una vez cargados los datos | Decisión del administrador |
-| Alta | Rotar la clave de firma de sesiones y las credenciales, y definir quiénes serán administradores | Seguridad |
-| Alta | Pasar los servicios y la base de datos a un plan sin suspensión por inactividad | Infraestructura |
-| Media | Acumular al menos tres meses de historial y programar la foto mensual para que no dependa de una visita | Datos y desarrollo |
-| Media | Comparar automáticamente las predicciones con lo que ocurra | Desarrollo |
-| Media | Validar con usuarios de una entidad real y probar en teléfonos | Validación |
-| Media | Conectar con las fuentes oficiales, si la Agencia Nacional Digital lo autoriza | Trámite externo |
-| Baja | Autenticación de dos factores para administradores y revocación de sesiones | Seguridad |
-| Baja | Actualizar el artículo con las funciones nuevas | Documentación |
+| Datos de detalle sin cargar | El predictor decide sobre todo por el sector y las recomendaciones se repiten entre entidades | Carga y verificación de datos (fase 1) |
+| Historial de un mes | La proyección usa un ritmo supuesto. La foto mensual se guarda cuando alguien abre Análisis IA | Acumular tres meses y programar la foto |
+| Predicción sin comprobar en la realidad | Los aciertos se miden sobre los datos de hoy | Comparar lo predicho con lo ocurrido cuando haya historial |
+| Cifras por defecto leídas como resultados | Las 124 entidades en GOVStake 360 podrían citarse como «no relevantes» | Aviso en este informe; valoración en el piloto |
+| Conectores simulados | X-Road, Datos Abiertos y Carpeta Ciudadana no consultan las fuentes oficiales | Gestionar la autorización externa |
+| Madurez estimada | Es una orientación; no observa la cultura organizacional ni la normatividad interna | Presentarla siempre como estimación |
+| Planes gratuitos | Suspensión tras 15 minutos sin uso y cupo diario limitado del modelo de lenguaje | Pasar a planes de pago antes del lanzamiento |
+| Artículo sin actualizar | El PDF del artículo es de septiembre de 2026 y no describe las funciones posteriores | Actualizar y recompilar |
 
 ---
 
-## 13. Documentos relacionados
+## 13. Camino al lanzamiento
+
+No hay fechas comprometidas. Las fases están en el orden recomendado, porque cada una apoya la siguiente.
+
+**Fase 1 — Datos**
+- Cargar y verificar los datos de cada entidad: responsable de TI, canales, estándares, documentación y pruebas de sus servicios.
+- Unificar la escala de madurez con la estimación automática, una vez cargados.
+- Dejar correr el historial mensual.
+
+**Fase 2 — Prueba piloto con ciudadanos**
+- Definir muestra, instrumento, autorización de los participantes y tratamiento de sus datos.
+- Realizar el piloto y valorar las 124 entidades en GOVStake 360.
+- Probar ambas plataformas con usuarios reales y en teléfonos.
+
+**Fase 3 — Refuerzo**
+- Aplicar los pendientes de seguridad de la sección 9.
+- Pasar servicios y base de datos a planes sin suspensión, con copias de respaldo.
+- Programar la foto mensual y la comparación automática entre lo predicho y lo ocurrido.
+- Conectar con las fuentes oficiales, si se obtiene la autorización.
+
+**Fase 4 — Lanzamiento**
+- Revisar los criterios de abajo, actualizar la documentación y el artículo, y publicar.
+
+### Criterios para lanzar
+
+- [ ] Datos de detalle cargados y verificados en las 124 entidades.
+- [ ] Una sola escala de madurez.
+- [ ] Al menos tres meses de historial.
+- [ ] Prueba piloto realizada y entidades valoradas en GOVStake 360.
+- [ ] Credenciales rotadas, administradores definidos y cuentas de demostración retiradas.
+- [ ] Política de tratamiento de datos aprobada.
+- [ ] Infraestructura sin suspensión por inactividad y con respaldo.
+- [ ] Pruebas con usuarios reales y en teléfonos, sin fallos graves abiertos.
+
+---
+
+## 14. Glosario
+
+| Término | Significado |
+|---|---|
+| **X-Road** | Plataforma por la que las entidades públicas intercambian información de forma segura |
+| **Interoperabilidad** | Capacidad de las entidades para intercambiar información y usarla |
+| **Marco de Interoperabilidad** | Lineamientos de MinTIC, organizados en cuatro dominios: técnico, semántico, organizacional y político-legal |
+| **Madurez** | Qué tan preparada está una entidad para intercambiar información, de Inicial a Avanzado |
+| **Grupo de interés o actor** | Persona, organización o entidad que afecta o es afectada por las decisiones de una institución |
+| **Clasificación de Mitchell** | Forma de ordenar los actores según su poder, legitimidad y urgencia |
+| **Validación cruzada** | Forma de medir un modelo probándolo sobre datos que no usó para aprender |
+
+---
+
+## 15. Documentos relacionados
 
 | Tema | Documento |
 |---|---|

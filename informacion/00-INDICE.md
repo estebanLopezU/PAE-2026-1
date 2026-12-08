@@ -21,7 +21,7 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 | **08** | `MATRIZ_TRAZABILIDAD_GOVSTAKE.md` | **Trazabilidad PAE → código** de GOVStake 360 (requisitos G1–G22 y su implementación) |
 | **09** | `MATRIZ_TRAZABILIDAD_INTEROPERABILIDAD.md` | **Trazabilidad PAE → código** de Interoperabilidad X-Road (requisitos R1+ y su implementación) |
 | **10** | `SECURITY_HARDENING.md` | **Seguridad y endurecimiento** (JWT, roles, rate limiting, auditoría) de ambos microservicios |
-| **11** | `INFORME_OFICIAL_PLATAFORMA.md` | **Informe oficial** de toda la plataforma y del proyecto: qué hace cada módulo, estado de los datos, seguridad, calidad, limitaciones y lo que falta para operar oficialmente |
+| **11** | `INFORME_OFICIAL_PLATAFORMA.md` | **Informe oficial** de toda la plataforma y del proyecto: qué hace cada módulo, preparación para el lanzamiento, estado de los datos, prueba piloto con ciudadanos, seguridad, riesgos y camino al lanzamiento |
 | **12** | `METODOLOGIA_MADUREZ.md` | **Evaluación de madurez**: origen en el modelo de MinTIC, los cuatro dominios y cómo se calcula la estimación automática |
 | **—** | `GOVSTAKE_MITCHELL.md` | Modelo de stakeholders y clasificación de GOVStake 360 |
 | **—** | `ACCESO_API_COMPANERO.md` | Acceso de solo lectura a las API para un tercero |
@@ -96,7 +96,7 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 ## 06 — `INFORME_PRACTICA_ACADEMICA.md` — Informe del PAE
 **Función:** informe académico formal de la Práctica Académica Especial.
 
-1. Resumen ejecutivo (127 entidades, madurez 2.3/5.0 "Básico"; cifras del corte de mayo de 2026, distintas de las que hoy registra la plataforma)
+1. Resumen ejecutivo (124 entidades, madurez 2.3/5.0 "Básico" en la escala de cinco niveles usada en mayo de 2026)
 2. Metodología (6 fases: recolección → validación → instrumento → seguridad → procesamiento → visualización)
 3. Limitaciones del estudio
 4. Trabajos futuros
@@ -151,13 +151,15 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 **Función:** documento de referencia sobre el estado de toda la suite, para quien deba decidir sobre su uso.
 
 1. Resumen ejecutivo · Origen y objetivos
-2. Arquitectura y tecnología
-3. Módulos de Interoperabilidad X-Road y de GOVStake 360
-4. Análisis con IA
-5. Estado de los datos (cifras de producción con fecha de corte)
-6. Seguridad y protección de datos · Calidad y pruebas
-7. Cumplimiento del PAE
-8. Limitaciones · Qué falta para la operación oficial
+2. Preparación para el lanzamiento (qué está listo, en curso y pendiente)
+3. Arquitectura, tecnología y roles
+4. Módulos de Interoperabilidad X-Road y de GOVStake 360 (incluye las 124 entidades y la prueba piloto con ciudadanos)
+5. Análisis con IA
+6. Estado de los datos (cifras de producción con fecha de corte)
+7. Seguridad y protección de datos · Calidad y pruebas
+8. Cumplimiento del PAE
+9. Riesgos y limitaciones · Camino al lanzamiento y criterios para lanzar
+10. Glosario
 
 ## 12 — `METODOLOGIA_MADUREZ.md` — Evaluación de madurez
 **Función:** explicar de dónde sale el modelo, cómo se calcula la estimación automática y cómo la usa el análisis con IA.

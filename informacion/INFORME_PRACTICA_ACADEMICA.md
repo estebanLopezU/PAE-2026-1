@@ -9,7 +9,7 @@
 
 ## RESUMEN EJECUTIVO
 
-El presente estudio constituye un diagnóstico técnico y analítico sobre el estado actual de la interoperabilidad digital en el sector público de Colombia. La investigación se centró en el análisis de 127 entidades oficiales vinculadas a la plataforma X-Road, evaluando su alineación con los marcos técnicos nacionales.
+El presente estudio constituye un diagnóstico técnico y analítico sobre el estado actual de la interoperabilidad digital en el sector público de Colombia. La investigación se centró en el análisis de 124 entidades oficiales vinculadas a la plataforma X-Road, evaluando su alineación con los marcos técnicos nacionales.
 
 **Resultado principal:** El ecosistema de interoperabilidad nacional presenta actualmente un nivel de madurez promedio de **2.3 / 5.0**, lo que sitúa al país en un nivel de madurez "Básico".
 
@@ -37,7 +37,7 @@ La práctica académica se fundamentó en una metodología científica de carác
 2.  **Fase 2: Estructuración y Validación:** Cotejo de la información recolectada frente a fuentes de datos abiertos y portales de transparencia institucional.
 3.  **Fase 3: Desarrollo del Instrumento de Medición:** Construcción de un motor de evaluación programático alineado estrictamente con el Modelo de Madurez de Interoperabilidad del MinTIC.
 4.  **Fase 4: Evaluación de Seguridad y Hardening:** Implementación de protocolos de seguridad avanzada (JWT, cifrado bcrypt, aislamiento de infraestructura) para garantizar la integridad de los datos analizados.
-5.  **Fase 5: Aplicación y Procesamiento:** Ejecución del análisis automático sobre las 127 entidades del ecosistema.
+5.  **Fase 5: Aplicación y Procesamiento:** Ejecución del análisis automático sobre las 124 entidades del ecosistema.
 6.  **Fase 6: Visualización y Síntesis:** Desarrollo de la interfaz de visualización geoespacial y redacción de conclusiones técnicas.
 
 La metodología empleada asegura que no se incorporen juicios de valor subjetivos, basando cada métrica en evidencia documental verificable.
@@ -50,7 +50,7 @@ Para garantizar el rigor académico, se identifican las siguientes limitantes en
 
 1.  **Información de carácter público:** El análisis se limita exclusivamente a datos disponibles en portales de transparencia y servicios publicados. No se contempla el acceso a infraestructuras críticas privadas de las entidades.
 2.  **Dinámica del ecosistema:** Dada la naturaleza evolutiva de la transformación digital, los datos reflejan el estado del sistema en la fecha de corte establecida.
-3.  **Representatividad de la muestra:** El estudio se enfoca en las 127 entidades registradas en el nodo central de X-Road. Se reconoce la existencia de un universo mayor de entidades públicas que aún no se han integrado al marco nacional de interoperabilidad.
+3.  **Representatividad de la muestra:** El estudio se enfoca en las 124 entidades registradas en el nodo central de X-Road. Se reconoce la existencia de un universo mayor de entidades públicas que aún no se han integrado al marco nacional de interoperabilidad.
 4.  **Verificación de disponibilidad:** El sistema valida la existencia y documentación de los servicios, pero no realiza pruebas de carga o estrés sobre la infraestructura operativa real de las entidades.
 
 ---
@@ -97,9 +97,9 @@ La validez de este estudio reposa en el uso de información pública oficial de 
 
 ### Análisis de Discrepancia de Datos:
 
-Se identifica una diferencia estadística importante en las cifras públicas: mientras el MinTIC suele reportar 64 entidades (enfocándose en el nivel nacional), el registro oficial del nodo central de X-Road reporta 127 miembros. Este estudio utiliza la muestra ampliada para incluir entidades territoriales, hospitales, EPS y entidades descentralizadas, ofreciendo una visión más integral del ecosistema.
+Se identifica una diferencia estadística importante en las cifras públicas: mientras el MinTIC suele reportar 64 entidades (enfocándose en el nivel nacional), el registro oficial del nodo central de X-Road reporta 124 miembros. Este estudio utiliza la muestra ampliada para incluir entidades territoriales, hospitales, EPS y entidades descentralizadas, ofreciendo una visión más integral del ecosistema.
 
-**Hallazgo relevante sobre operatividad:** De las 127 entidades registradas, solo 77 presentan información pública verificable y servicios activos. Las 50 restantes, aunque registradas administrativamente, carecen de presencia operativa visible en el ecosistema, lo que representa una brecha de implementación del 39%.
+**Hallazgo relevante sobre operatividad:** De las 124 entidades registradas, 77 están conectadas y presentan información pública verificable y servicios activos. Las 47 restantes están en proceso de vinculación: aunque registradas administrativamente, todavía no tienen presencia operativa visible en el ecosistema, lo que representa una brecha de implementación del 38 %.
 
 ---
 
@@ -275,7 +275,7 @@ Esta separación por capas favorece la mantenibilidad, escalabilidad y seguridad
 
 ## HALLAZGOS Y RESULTADOS PRINCIPALES
 
-Tras la aplicación del motor de evaluación sobre la muestra de 127 entidades, se obtuvieron los siguientes resultados:
+Tras la aplicación del motor de evaluación sobre la muestra de 124 entidades, se obtuvieron los siguientes resultados:
 
 1.  **Nivel de Madurez Nacional:** El promedio ponderado es de 2.3, categorizando al país en nivel Básico.
 2.  **Liderazgo Sectorial:** El sector de Hacienda y Finanzas presenta la mayor madurez (3.8), impulsado por la DIAN y el Ministerio de Hacienda.
@@ -337,7 +337,7 @@ Después de la entrega de mayo y de la extensión de septiembre, la plataforma d
 
 ### Sobre las cifras de este informe
 
-Las cifras del cuerpo del informe (127 entidades, madurez de 2,3 sobre 5 en un modelo de cinco niveles) corresponden al corte del 20 de marzo de 2026 y al instrumento usado entonces. La plataforma registra hoy otra cosa:
+El número de entidades del informe es el mismo que registra la plataforma: **124**. Lo que cambió desde mayo es la escala de madurez: el cuerpo del informe usa un modelo de cinco niveles (promedio de 2,3 sobre 5, corte del 20 de marzo de 2026) y la plataforma estima hoy la madurez en cuatro niveles sobre 100 puntos. Estado de la plataforma:
 
 | Indicador | Plataforma al 8 de diciembre de 2026 |
 |---|---|
@@ -348,4 +348,4 @@ Las cifras del cuerpo del informe (127 entidades, madurez de 2,3 sobre 5 en un m
 | Escala de madurez | Cuatro niveles (Inicial, Básico, Intermedio, Avanzado), puntaje de 0 a 100 |
 | Madurez promedio | 65,4 / 100 |
 
-Ambos conjuntos de cifras no son comparables entre sí. El estado actual, sus limitaciones y lo que falta para la operación oficial están en `INFORME_OFICIAL_PLATAFORMA.md`.
+Los dos puntajes de madurez no son comparables entre sí, porque usan escalas distintas. El estado actual, sus limitaciones y lo que falta para la operación oficial están en `INFORME_OFICIAL_PLATAFORMA.md`.

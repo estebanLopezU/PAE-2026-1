@@ -88,5 +88,7 @@ Universidad Nacional, 2015).
 doctorado. Los gaps son de trámite externo (G5), de gobernanza de datos (G20) o
 de naturaleza metodológica (G26), no de funcionalidad faltante.
 
-G5 depende de un convenio/caso institucional real con datos autorizados
-(trámite externo), por lo que hoy se valida con la semilla simulada.
+G5 depende de un caso real con datos autorizados, por lo que hoy se valida con
+la semilla simulada. Lo cubrirá la prueba piloto con ciudadanos prevista para
+una etapa posterior: hasta entonces, las 124 entidades públicas sincronizadas
+están cargadas pero sin valorar, y aparecen como «no relevante» por defecto.
