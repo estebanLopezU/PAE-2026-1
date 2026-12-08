@@ -159,7 +159,7 @@ La página **Análisis IA** de la plataforma de interoperabilidad trabaja solo c
 | **Registro del modelo** | Cada entrenamiento queda anotado, con alerta si los aciertos bajan |
 | **Voz de la entidad** | Un párrafo en primera persona con la situación de la entidad. Opcionalmente lo redacta un modelo de lenguaje; sus cifras se comprueban contra los datos y, si alguna no coincide, el texto se descarta |
 
-En la copia local de los datos, el modelo acertó cerca de 8 de cada 10 entidades, frente a 6 de cada 10 sin modelo. En producción la cifra puede variar y se consulta en la propia página.
+En la copia local de los datos (124 entidades, 8 de diciembre de 2026), el modelo acertó el 85,5 % de las entidades que no había visto, frente al 62,1 % de no usar modelo. En producción la cifra puede variar y se consulta en la propia página.
 
 **Cómo leerlo:** el porcentaje de cada entidad indica cuánto se parecen sus datos a los de las entidades conectadas. No es una fecha ni una garantía de conexión.
 
@@ -257,7 +257,6 @@ Los parciales no son funciones faltantes sino actividades externas: el derecho d
 | Conectores simulados | X-Road, Datos Abiertos y Carpeta Ciudadana no consultan las fuentes oficiales | Gestionar la autorización externa |
 | Madurez estimada | Es una orientación; no observa la cultura organizacional ni la normatividad interna | Presentarla siempre como estimación |
 | Planes gratuitos | Suspensión tras 15 minutos sin uso y cupo diario limitado del modelo de lenguaje | Pasar a planes de pago antes del lanzamiento |
-| Artículo sin actualizar | El PDF del artículo es de septiembre de 2026 y no describe las funciones posteriores | Actualizar y recompilar |
 
 ---
 
@@ -282,7 +281,7 @@ No hay fechas comprometidas. Las fases están en el orden recomendado, porque ca
 - Conectar con las fuentes oficiales, si se obtiene la autorización.
 
 **Fase 4 — Lanzamiento**
-- Revisar los criterios de abajo, actualizar la documentación y el artículo, y publicar.
+- Revisar los criterios de abajo, actualizar la documentación y publicar.
 
 ### Criterios para lanzar
 

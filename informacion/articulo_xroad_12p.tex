@@ -2,8 +2,8 @@
 %  X-Road Colombia: An Automated Maturity Assessment Platform for
 %  Public-Sector Interoperability
 %
-%  VERSION COMPACTA (objetivo: maximo 12 paginas) -- formato Springer LNCS.
-%  La version extensa (20 paginas) esta en articulo_xroad.tex
+%  Unica version del articulo (maximo 12 paginas) -- formato Springer LNCS.
+%  Actualizado en diciembre de 2026.
 %
 %  Compilar con:
 %      pdflatex articulo_xroad_12p.tex
@@ -54,8 +54,8 @@ verifiable operational capability. The platform operationalizes the MinTIC
 framework into measurable indicators computed over a registry of entities,
 their published services, and their declared X-Road state, combining a
 deterministic maturity engine, HTTP-based API introspection, semantic
-validation, gap analysis, clustering and prediction models, geospatial and
-network visualizations, and multi-format reporting behind a hardened REST
+validation, gap analysis, a cross-validated connection predictor, geospatial
+and network visualizations, and multi-format reporting behind a hardened REST
 API. The diagnostic over 124 registered entities yields a national maturity
 index of 2.3/5.0 (SD = 1.1), a \emph{Basic} level, with the technical domain
 leading (3.1) and the semantic domain weakest (1.9). The study exposes a
@@ -63,8 +63,11 @@ registration--operation gap: 32\% of the registered entities remain at the
 initial level, and the Hacienda y Finanzas sector concentrates the highest
 maturity (3.8). An automatic cross-check reproduces the same domain ordering
 (semantic 45.3, organizational 49.3, legal 55.7, technical 58.3 on a 0--100
-scale). Results indicate that evidence-based automated auditing is feasible
-and that connectivity alone does not produce interoperability.
+scale). In the current registry, 77 of the 124 entities are recorded as
+connected, and a classifier separates connected from pending entities with
+85.5\% cross-validated accuracy against a 62.1\% baseline. Results indicate
+that evidence-based automated auditing is feasible and that connectivity alone
+does not produce interoperability.
 
 \keywords{Interoperability \and X-Road \and Digital government \and
 Maturity model \and Automated assessment \and Colombia}
@@ -103,12 +106,7 @@ framework, contrasts registration with verifiable service availability,
 localizes the domains and sectors where deficits concentrate, and produces
 traceable evidence for prioritization. Manual reviews and self-declaration
 instruments are insufficient: they are costly, hard to repeat, and
-systematically overestimate readiness. The remainder of this paper reviews
-the conceptual framework (Section~\ref{sec:related}), the architecture
-(Section~\ref{sec:arch}), the implementation (Section~\ref{sec:impl}), the
-evaluation (Section~\ref{sec:eval}), the security and governance model
-(Section~\ref{sec:security}), and the conclusions
-(Section~\ref{sec:conclusions}).
+systematically overestimate readiness.
 
 \paragraph{Contributions.} (i)~An operational model translating the four
 MinTIC domains into measurable indicators; (ii)~a deterministic maturity
@@ -116,7 +114,8 @@ engine with an explicit rubric and ordinal levels that removes subjective
 valuation; (iii)~a software instrument that verifies evidence automatically
 through API introspection, semantic validation, and severity-ranked gap
 analysis; (iv)~a visual analytics layer---geospatial map, service matrix, and
-relationship graph---that exposes the state interconnection map; and (v)~a
+an interconnection network in tree, map, and 3D views---that exposes the state
+interconnection map; and (v)~a
 reproducible engineering blueprint, deployable with one Docker Compose
 command and hardened with authentication, authorization, and auditing.
 
@@ -162,10 +161,8 @@ Section~\ref{sec:eval} additionally uses a normalized 1--5 index.
 X-Road, maintained by the Nordic Institute for Interoperability Solutions
 \cite{niis2026}, is member-centric: each organization registers with a member
 class and code and deploys security servers that publish and consume
-services. Because data stays in the source systems and moves through
-authenticated, signed, and logged transactions, X-Road became the backbone of
-several national architectures, including Colombia's. For diagnostic
-purposes, however, the member registry is insufficient: being
+services. For diagnostic purposes, however, the member registry is
+insufficient: being
 \emph{registered} proves enrollment, not that the entity publishes a
 documented, reachable, and consumable service.
 
@@ -238,7 +235,7 @@ results.
 \node[layer] (l4) at (0,3.5)
   {\textbf{Analysis services}\\
    Maturity engine $\cdot$ API analyzer $\cdot$ semantic validator $\cdot$
-   gap analyzer $\cdot$ clustering and prediction};
+   gap analyzer $\cdot$ connection predictor};
 \node[layer] (l3) at (0,2.4)
   {\textbf{Interoperability connectors}\\
    X-Road members/services $\cdot$ Open Data portal $\cdot$ Digital Citizen
@@ -250,7 +247,7 @@ results.
 \node[layer] (l1) at (0,0.2)
   {\textbf{Persistence tier --- PostgreSQL 15 / SQLite (dev)}\\
    sectors $\cdot$ entities $\cdot$ services $\cdot$ relationships $\cdot$
-   assessments $\cdot$ users $\cdot$ audit log};
+   assessments $\cdot$ users $\cdot$ audit log $\cdot$ model registry};
 \draw[flow] (l5) -- (l4);
 \draw[flow] (l4) -- (l3);
 \draw[flow] (l3) -- (l2);
@@ -263,7 +260,7 @@ control and data flow between tiers.}
 \label{fig:architecture}
 \end{figure}
 
-\paragraph{Data model.} The schema has seven tables. \emph{Sector} groups
+\paragraph{Data model.} The schema has eleven tables. \emph{Sector} groups
 entities by domain of public action. \emph{Entity} stores identity (name,
 acronym, NIT, sector), territorial location (department, municipality,
 coordinates), contact channels, the X-Road state
@@ -276,8 +273,10 @@ URL. \emph{Relationship} models the directed exchange between a source and a
 target entity with its protocol and state, and is the substrate of the
 ecosystem graph. \emph{MaturityAssessment} stores, per entity and date, the
 global level and score, the four domain scores, six detailed criteria, the
-assessor, and the recommendations. Finally, \emph{Usuario} and
-\emph{Auditoria} support authentication and traceability. Because the X-Road
+assessor, and the recommendations. \emph{Usuario} and \emph{Auditoria}
+support authentication and traceability, and four tables support the
+predictor: a monthly snapshot of the network, a log of every training run,
+the follow-up state of each recommendation, and cached narrative texts. Because the X-Road
 state is a first-class attribute, the registration--operation gap is computed
 directly as a query, and because assessments are append-only, the evolution
 of an entity can be reconstructed.
@@ -285,108 +284,106 @@ of an entity can be reconstructed.
 \subsection{The Maturity Assessment Engine}
 \label{sec:arch:engine}
 
-The engine converts attributes and evidence into a composite score
-$S \in [0,100]$ and an ordinal level, using an explicit rubric:
+The engine converts registered evidence into a composite score
+$S \in [0,100]$ and an ordinal level. Each domain $d$ has a set of criteria
+$C_d$, each tied to guidelines of the national framework (\texttt{LI.IOP.*}),
+with an evidence value $e_c \in [0,100]$ and a weight $w_c$ that sums to one
+within the domain:
 
 \begin{equation}
-S = 25\,s_{\text{xroad}} + 25\,s_{\text{services}} + 20\,s_{\text{contact}}
-    + 15\,s_{\text{sector}} + 15\,s_{\text{geo}}
+D_d = \sum_{c \in C_d} w_c\, e_c, \qquad
+S = \frac{1}{4}\sum_{d=1}^{4} D_d
 \label{eq:score}
 \end{equation}
 
-where $s_{\text{xroad}} = 1$ if the entity is connected to X-Road and $0.4$
-if the connection is pending; $s_{\text{services}} = \min(n/4, 1)$ with $n$
-the number of published services; $s_{\text{contact}}$ is the weighted
-presence of website, email, and phone; $s_{\text{sector}} = 1$ if the entity
-is classified in a sector; and $s_{\text{geo}} = 1$ if valid coordinates are
-registered. The level follows thresholds: \emph{Inicial} for $S < 25$,
-\emph{B\'asico} for $25 \le S < 50$, \emph{Intermedio} for $50 \le S < 75$,
-and \emph{Avanzado} for $S \ge 75$. In parallel, the engine derives the four
-MinTIC domain scores from the same evidence, which allows the diagnostic to
-be reported by domain. Table~\ref{tab:domains} summarizes the
-operationalization, and the engine is exposed through
-\texttt{/maturity/assessments} with a bulk operation that generates
-assessments for the active entities that lack one.
+Most evidence values are proportions over the \emph{active} services of the
+entity, for example the share that declares a semantic standard; the others
+derive from the X-Road state (connected 100, pending 40, not connected 0) and
+from the entity record. The level follows thresholds: \emph{Inicial} for
+$S < 25$, \emph{B\'asico} for $25 \le S < 50$, \emph{Intermedio} for
+$50 \le S < 75$, and \emph{Avanzado} for $S \ge 75$.
+Table~\ref{tab:domains} lists the criteria and weights. Weights and
+thresholds are design decisions of this work, since MinTIC publishes a
+self-assessment questionnaire and not a scoring formula; the result is
+therefore an \emph{estimate} and does not replace the official instrument.
+The estimate is recomputed whenever an entity or one of its services is
+created or modified, and on demand through
+\texttt{/maturity/assessments/generate-all}. An assessment recorded by a
+person is never overwritten: the estimate is appended and history is kept.
+Because Eq.~(\ref{eq:score}) is linear, the gain of completing a criterion
+is exact, $(100 - e_c)\,w_c/4$, which the platform uses to rank
+recommendations by the points they add.
 
 \begin{table}[t]
-\caption{Operationalization of the MinTIC interoperability domains into
-computable indicators.}
+\caption{Operationalization of the MinTIC interoperability domains: criteria,
+framework guideline, weight within the domain, and registered evidence.}
 \label{tab:domains}
 \centering
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \scriptsize
-\begin{tabular}{p{2.1cm}p{5.3cm}p{3.6cm}}
+\begin{tabular}{p{1.8cm}p{3.1cm}p{1.4cm}rp{4.1cm}}
 \toprule
-Domain & Computable indicator and evidence source & Platform artifact \\
+Domain & Criterion & Guideline & $w_c$ & Evidence \\
 \midrule
-Technical & X-Road connection state, number and protocol of published
-services, document\-ed endpoints; evidence from the X-Road registry, the
-service catalog, and HTTP introspection &
-\texttt{technical\_domain\_score},
-\texttt{POST /interop/api-analysis} \\
+Technical & Digital citizen services & TE.01 & 0.30 & X-Road state \\
+ & Service design & TE.07 & 0.20 & Services on REST, SOAP, X-Road \\
+ & Service testing & TE.07 & 0.15 & Services with a recorded test date \\
+ & Service deployment & TE.07 & 0.20 & Services with an access URL \\
+ & Exchange infrastructure & TE.02 & 0.15 & X-Road member code \\
 \addlinespace
-Semantic & Standardized metadata, declared data and semantic standards,
-naming and structure conventions; evidence from service records, API
-responses, and validation rules &
-\texttt{semantic\_domain\_score},
-\texttt{POST /interop/validation} \\
+Semantic & Common language & SM.01--06 & 0.35 & Services with a semantic standard \\
+ & Data standardization & SM.01 & 0.25 & Services with a data standard \\
+ & Service documentation & SM.02, 05 & 0.40 & Documentation URL and description \\
 \addlinespace
-Organizational & Sector classification, governance artifacts, trained
-personnel criterion, CIO contactability; evidence from the entity registry and
-criteria fields &
-\texttt{organizational\_domain\_score},
-\texttt{has\_trained\_personnel} \\
+Organizational & Framework leadership & OG.04 & 0.40 & CIO identified and contactable \\
+ & Process alignment & OG.01--03 & 0.40 & Active services (25 points each) \\
+ & Organizational culture & OG.05 & 0.20 & Institutional channels (proxy) \\
 \addlinespace
-Legal & Compliance statements, declared security and data standards,
-availability of institutional channels; evidence from entity and service
-records &
-\texttt{legal\_domain\_score},
-\texttt{has\_interoperability\_policy} \\
+Legal & Exchange regulation & LG.01, 02 & 0.55 & X-Road state \\
+ & Confidential information & LG.03 & 0.45 & Services with a security standard \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Connectors and verification.} Evidence acquisition is encapsulated
-in replaceable services. The \emph{X-Road connector} models members (member
-code, class, status \texttt{REGISTERED}/\texttt{APPROVED}/\texttt{DELETION},
-service count, last activity), published services (code, provider, protocol,
-state, response time), ecosystem statistics, and the connectivity report. The
-\emph{Open Data connector} queries the national open data portal for datasets
-and sector statistics, and the \emph{Digital Citizen Folder client} consumes
-the digital citizen service catalog and aggregates usage statistics. The
-\emph{API analyzer} performs non-intrusive HTTP introspection: it detects the
-protocol family (SOAP/WSDL, GraphQL, gRPC, REST), finds documentation and
+in replaceable services. The \emph{X-Road connector} models members,
+published services, ecosystem statistics, and the connectivity report; the
+\emph{Open Data connector} queries the national open data portal; and the
+\emph{Digital Citizen Folder client} consumes the digital citizen service
+catalog. The \emph{API analyzer} performs non-intrusive HTTP introspection:
+it detects the protocol family (SOAP/WSDL, GraphQL, gRPC, REST), finds
 OpenAPI/Swagger specifications, counts endpoints, extracts authentication
-mechanisms, and produces a quality score with issues and recommendations. The
-\emph{semantic validator} adds rule-based conformance checks in six
-categories---naming, structure, parameters, response, documentation, and
-security---verifying conventional operational endpoints
-(\texttt{/health}, \texttt{/version}, \texttt{/docs}, \texttt{/api/v1}) and
-recommended security headers. The \emph{gap analyzer} converts evidence into
-prioritized gaps on a five-step severity scale and six categories, with
-expected standards such as at least three endpoints, mandatory REST
-availability, documentation completeness of 80\%, HTTPS with OAuth2 or API-key
-authentication, a success rate of 95\%, and an average response time below
-1.5~s. The external connectors implement the full contract of the integration
-but currently return simulated payloads, because live access to the national
-systems requires an institutional agreement; the analyzers, in contrast,
-operate on real network responses when an endpoint is provided. This
-asymmetry is treated as a threat to validity in Section~\ref{sec:eval:threats}.
+mechanisms, and produces a quality score. The \emph{semantic validator} adds
+rule-based conformance checks in six categories (naming, structure,
+parameters, response, documentation, and security), and the \emph{gap
+analyzer} converts evidence into gaps prioritized on a five-step severity
+scale against expected standards such as documentation completeness of 80\%,
+a success rate of 95\%, and an average response time below 1.5~s. The
+external connectors implement the full contract of the integration but
+currently return simulated payloads, because live access to the national
+systems requires an institutional agreement; the analyzers operate on real
+network responses when an endpoint is provided. This asymmetry is treated as
+a threat to validity in Section~\ref{sec:eval:threats}.
 
 \paragraph{Analytics, visualization, and reporting.} Two analytical layers
-sit on the evidence: a descriptive one (aggregations by sector, department,
-X-Road state, and protocol, plus the maturity distribution) and an inferential
-one (clustering with an optimal-$k$ search, a maturity predictor trained on
-historical assessments, a recommendation engine, and a risk and action-plan
-generator). The presentation tier materializes the results in a KPI dashboard,
-a geospatial map filtered by maturity and department, a service matrix by
-sector and protocol, a maturity view with the radar of the four domains, and
-an audit view; the relationship table is rendered as a force-directed graph,
-the visual counterpart of the question of which entities actually exchange
-data. Reporting exports entities, services, and maturity in CSV and XLSX and
-generates JSON, HTML, and PDF reports, complemented by a client-side PDF
-export. An embedded assistant answers natural language questions over the live
-database with a bounded context window.
+sit on the evidence. The descriptive one aggregates by sector, department,
+X-Road state, and protocol. The inferential one is a \emph{connection
+predictor}: a classifier that learns what distinguishes connected entities
+from pending ones, using eight variables per entity (active, in-development,
+and inactive services, distinct protocols and service categories, contact
+channels, an identified CIO, and the share of its sector already connected).
+Two candidates, a logistic regression and a random forest, are compared with
+stratified five-fold cross-validation; probabilities are out-of-fold and
+variable weights come from permutation importance. On top of it the platform
+offers a 12-month projection with three scenarios, per-entity recommendations
+with their exact gain, a what-if simulator, a data-completeness meter, and an
+action plan in PDF. A narrative paragraph per entity can be drafted by an
+external language model; it is discarded if any figure in it does not match
+the data sent. The presentation tier adds a KPI dashboard, a geospatial map,
+a service matrix, a radar of the four domains, and the interconnection
+network as a tree, a map of Colombia by department, and a 3D sphere. Reporting exports CSV and XLSX listings and a full PDF report built
+from live data. An embedded assistant answers natural language questions over
+the live database with a bounded context window.
 
 \section{Implementation}
 \label{sec:impl}
@@ -401,33 +398,32 @@ server-side reporting uses ReportLab and openpyxl; JWT signing uses
 endpoint verification uses \texttt{httpx}. The frontend is a React 18
 single-page application bundled with Vite 5 and styled with Tailwind, with
 Leaflet for the geospatial view, Recharts for KPI and radar charts, and
-\texttt{react-force-graph-2d} with \texttt{d3-force} for the ecosystem graph;
-it is bilingual (Spanish and English) through i18next.
+\texttt{react-force-graph} (2D and 3D, over \texttt{three.js}) for the
+network; interface texts are externalized with i18next and shown in Spanish.
 
 All functionality is exposed under the versioned prefix \texttt{/api/v1},
-grouped into eleven routers (\texttt{auth}, \texttt{sectors},
+grouped into twelve routers (\texttt{auth}, \texttt{sectors},
 \texttt{entities}, \texttt{services}, \texttt{maturity}, \texttt{dashboard},
 \texttt{reports}, \texttt{ai}, \texttt{interop}, \texttt{relationships},
-\texttt{agentgd}) covering CRUD operations, bulk assessment generation, KPIs,
-connector and analyzer operations, the ecosystem graph, and exports, with
-OpenAPI documentation at \texttt{/api/docs}. The lifecycle is deliberately
+\texttt{agentgd}, \texttt{public}) covering CRUD operations, bulk assessment
+generation, KPIs, connector and analyzer operations, the ecosystem graph, and
+exports, with OpenAPI documentation at \texttt{/api/docs}. The
+\texttt{public} router is read-only, needs no account, and exposes no
+personal data. The lifecycle is deliberately
 auditable: an administrator maintains entities and services, the engine
-evaluates a single entity or generates assessments for all active entities
-that lack one, recording ``Sistema Autom\'atico'' as the assessor for
-machine-generated results, while write operations require the administrator
-role and authenticated analysts retain read access.
+evaluates a single entity or all active entities, recording
+``Estimaci\'on autom\'atica'' as the assessor for machine-generated results,
+while write operations require the administrator role and authenticated
+analysts retain read access. A suite of 125 automated tests (71 for the API
+and 54 for the interface) runs on every change in continuous integration.
 
 The whole environment is reproducible with one Docker Compose command
 orchestrating PostgreSQL 15 (not published on the host), the API on port
 8000, and the Nginx-served frontend on port 5173; on startup the backend
-creates the schema and seeds the initial accounts with bcrypt hashes. Seed
-scripts load the official entity list, the service catalog, the relationship
-links, and the domain assessments, and a migration utility transfers a local
-SQLite database to the managed instance. Production runs on managed
+creates the schema and seeds the initial accounts. Production runs on managed
 free-tier infrastructure---CDN-hosted frontends, containerized backends, and
 a managed PostgreSQL instance requiring TLS in transit---with every
-configuration value (signing secret, token lifetimes, rate limit, CORS
-allowlist, initial credentials) injected through environment variables.
+configuration value injected through environment variables.
 
 \section{Experimental Evaluation}
 \label{sec:eval}
@@ -481,9 +477,9 @@ and legally mandatory, while sectors with less transactional services and
 territorial entities with weaker technology teams trail behind.
 
 \begin{sloppypar}
-As an implementation cross-check, the engine of Eq.~(\ref{eq:score}) was run
-over the seeded registry to generate automatic assessments for the entities
-that had none. The resulting domain ordering reproduces the national
+As an implementation cross-check, the rubric in force at the cut-off date, an
+earlier and simpler version of Eq.~(\ref{eq:score}), was run over the seeded
+registry to generate automatic assessments for the entities that had none. The resulting domain ordering reproduces the national
 diagnosis---semantic weakest, technical strongest---with composites of 45.3,
 49.3, 55.7, and 58.3 respectively and an overall composite of 52.1. The
 consistency between two independent computations indicates that the
@@ -523,14 +519,22 @@ consistent with the national diagnosis \\
 \end{tabular}
 \end{table}
 
-\paragraph{Runtime behaviour.} Two properties of the public deployment are
-reported as infrastructure observations, not as a controlled benchmark: the
-container platform suspends idle services after about fifteen minutes, so the
-first request can take up to roughly fifty seconds, and the API enforces a
-global limit of 120 requests per minute per client address. Outbound
-verification is time-bounded (twelve seconds for endpoint introspection and
-sixty seconds for the assistant), which prevents a slow external service from
-blocking the request path. No formal latency benchmark was executed.
+\paragraph{Registry state and predictor.} On 8 December 2026 the registry
+held 124 entities, of which 77 (62.1\%) were recorded as connected and 47 as
+pending, with 170 services. On these data the random forest reached 85.5\%
+out-of-fold accuracy (balanced accuracy 85.4\%, AUC 0.936), against 77.4\%
+(AUC 0.883) for the logistic regression and a 62.1\% majority-class baseline.
+The result must be read with caution: the share of the sector already
+connected carries 58\% of the permutation importance, and two variables
+(contact channels and identified CIO) show no variation because those fields
+are still empty in the registry. The model therefore ranks entities by
+similarity to the connected ones; it does not forecast a connection date.
+
+\paragraph{Runtime behaviour.} As infrastructure observations, not a
+controlled benchmark: the container platform suspends idle services after
+about fifteen minutes, so the first request can take up to fifty seconds; the
+API enforces 120 requests per minute per client address; and outbound
+verification is time-bounded (twelve seconds for endpoint introspection).
 
 \subsection{Threats to Validity}
 \label{sec:eval:threats}
@@ -552,8 +556,10 @@ remain valid, and no claim is made about other national architectures.
 \emph{Conclusion:} the study is descriptive without a control group, so the
 improvement in decision-making (RQ4) is supported by traceability and the
 elimination of manual valuation rather than by a randomized trial; the
-automatic cross-check was computed over the seeded registry of the
-124-entity population, and no evaluation with real users was conducted.
+automatic cross-check was computed with an earlier rubric over the registry
+seeded at that time; the predictor is validated only against the current
+snapshot, and its 12-month projection assumes a connection pace until three
+monthly snapshots exist; no evaluation with real users was conducted.
 
 \section{Security, Privacy, and Data Governance}
 \label{sec:security}
@@ -588,14 +594,14 @@ level, the database is not published outside the container network, production
 connections require TLS, and configuration including the signing secret is
 injected through environment variables rather than committed to the
 repository. The interface handles token expiry by attempting a refresh and, if
-it fails, redirecting to authentication.
+it fails, redirecting to authentication. When a narrative is requested from
+the external language model, only the entity name, sector, department, state,
+and figures are sent---never names of persons, emails, or phone numbers---and
+the interface states so beforehand.
 
-Two residual risks require explicit attention: the free-tier managed
-deployment inherits the availability profile of the provider and cannot offer
-the durability guarantees of an institutional hosting agreement, and the
-simulated connectors mean that no live data crosses the platform boundary
-today, so a real AND or MinTIC integration will require an explicit
-data-processing instrument before any transfer. Table~\ref{tab:pending}
+Two residual risks remain: the free-tier deployment inherits the
+availability profile of the provider, and a real AND or MinTIC integration
+will require an explicit data-processing instrument before any transfer. Table~\ref{tab:pending}
 consolidates the requirements pending before operational use.
 
 \begin{table}[t]
@@ -665,12 +671,11 @@ availability monitoring for critical services, so the diagnostic reflects
 operational continuity and not only declared availability; predictive analysis
 of citizen service demand to anticipate which services should be integrated
 first; and a longitudinal study of the ecosystem's evolution, which the
-append-only assessment model already supports. Finally, qualitative validation
+append-only assessments and the monthly snapshots already support and which
+will allow comparing predicted with observed connections. Finally, qualitative validation
 with the technology officers of the assessed entities and a usability
 evaluation with real analysts would close the gap between an instrument that
-measures correctly and one that is actually adopted, while comparative studies
-with other national X-Road implementations would position the Colombian
-results against international references.
+measures correctly and one that is actually adopted.
 
 \begin{thebibliography}{99}
 
