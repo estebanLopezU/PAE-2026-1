@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   Calculator,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
 import { modeloApi } from '../services/api'
+import { useAuth } from '../contexts/AuthContext'
 import { EXPR_COLORS, EXPR_LABELS, FACTOR_LABELS, NIVELES_ORDINALES as NIVELES, RANGO_COLORS } from '../constants/modelo'
 
 function Chip({ children, color = '#a1a1aa', solid = false }) {
@@ -55,6 +57,9 @@ function Seccion({ icono: Icono, eyebrow, titulo, children }) {
 }
 
 export default function Fundamentos({ publico = false }) {
+  // Quien ya inició sesión no necesita un botón para ingresar.
+  const { isAuthenticated } = useAuth()
+  const conSesion = isAuthenticated()
   const [teoria, setTeoria] = useState(null)
   const [casos, setCasos] = useState([])
   const [error, setError] = useState('')
@@ -151,12 +156,14 @@ export default function Fundamentos({ publico = false }) {
         </div>
         <div className="flex gap-2">
           {publico ? (
-            <Link
-              to="/login"
-              className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#ef4444] to-[#f97316] px-5 py-3 text-xs font-black tracking-wider text-[#1a0505]"
-            >
-              Ingresar a la aplicación <ArrowRight className="h-4 w-4" />
-            </Link>
+            !conSesion && (
+              <Link
+                to="/login"
+                className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#ef4444] to-[#f97316] px-5 py-3 text-xs font-black tracking-wider text-[#1a0505]"
+              >
+                Ingresar a la aplicación <ArrowRight className="h-4 w-4" />
+              </Link>
+            )
           ) : (
             <Link
               to="/que-es-govstake"
@@ -774,14 +781,16 @@ export default function Fundamentos({ publico = false }) {
             </p>
           </div>
         </div>
-        <Link
-          to="/login"
-          className="rounded-lg border border-[#3f3f46] px-4 py-2 text-xs font-bold text-[#a1a1aa] hover:border-[#ef4444]/50 hover:text-white"
-        >
-          Ingresar
-        </Link>
+        {conSesion && (
+          <Link
+            to="/modelo"
+            className="flex items-center gap-2 rounded-lg border border-[#3f3f46] px-4 py-2 text-xs font-bold text-[#a1a1aa] hover:border-[#ef4444]/50 hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" /> Volver a la aplicación
+          </Link>
+        )}
       </header>
-      <div className="mx-auto max-w-7xl px-5 py-8 lg:px-10">{contenido}</div>
+      <div className="gs-pagina mx-auto max-w-7xl px-5 py-8 lg:px-10">{contenido}</div>
     </div>
   )
 }

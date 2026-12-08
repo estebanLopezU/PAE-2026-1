@@ -25,7 +25,7 @@ from .slx import resumen_slx
 __all__ = ["QUE_ES", "PROPOSITO", "ETICA", "FUENTES", "resumen_teoria", "ficha_plu"]
 
 QUE_ES = {
-    "titulo": "Que es GOVStake 360",
+    "titulo": "Qué es GOVStake 360",
     "frase": (
         "GOVStake 360 convierte la percepción del líder sobre sus grupos de "
         "interés en una jerarquía de atención, una recomendación de estilo de "
