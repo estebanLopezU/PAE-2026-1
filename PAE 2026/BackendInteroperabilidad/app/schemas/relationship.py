@@ -29,6 +29,11 @@ class GraphNode(BaseModel):
     acronym: Optional[str]
     sector: str
     val: int = 1 # Size multiplier
+    # Para la vista en mapa
+    department: Optional[str] = None
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    xroad_status: Optional[str] = None
 
 class GraphLink(BaseModel):
     source: int

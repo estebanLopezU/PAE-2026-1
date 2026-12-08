@@ -26,7 +26,11 @@ def get_interaction_graph(
             name=e.name,
             acronym=e.acronym,
             sector=e.sector.name if e.sector else "Sin Sector",
-            val=2 # Base size
+            val=2, # Base size
+            department=e.department,
+            latitude=e.latitude,
+            longitude=e.longitude,
+            xroad_status=e.xroad_status,
         ) for e in entities
     ]
     

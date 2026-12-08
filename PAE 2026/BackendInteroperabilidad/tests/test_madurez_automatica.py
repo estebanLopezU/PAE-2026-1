@@ -285,3 +285,14 @@ def test_solo_el_administrador_puede_registrar_entidades(cliente):
     datos = {"name": "Entidad", "nit": "900000001", "sector_id": 1}
     assert cliente.post("/api/v1/entities/", json=datos, headers=usuario).status_code == 403
     assert cliente.post("/api/v1/entities/", json=datos).status_code == 401
+
+
+def test_la_red_entrega_ubicacion_de_cada_entidad_para_el_mapa(cliente):
+    r = cliente.post("/api/v1/entities/", headers=ADMIN, json={
+        "name": "Hospital del Mapa", "nit": "900123456", "sector_id": 1, "department": "Antioquia",
+        "latitude": 6.25, "longitude": -75.56, "xroad_status": "pending",
+    })
+    assert r.status_code in (200, 201), r.text
+    nodos = cliente.get("/api/v1/relationships/graph", headers=ADMIN).json()["nodes"]
+    nodo = next(n for n in nodos if n["name"] == "Hospital del Mapa")
+    assert (nodo["department"], nodo["latitude"], nodo["longitude"], nodo["xroad_status"]) == ("Antioquia", 6.25, -75.56, "pending")
