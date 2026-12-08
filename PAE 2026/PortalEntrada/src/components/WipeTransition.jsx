@@ -90,10 +90,10 @@ export default function WipeTransition({ tag, words, height = '120vh' }) {
               </span>
             ))}
           </div>
+          <span className="wt-track">
+            <span className="wt-track-fill" ref={fillRef} />
+          </span>
         </div>
-        <span className="wt-track">
-          <span className="wt-track-fill" ref={fillRef} />
-        </span>
       </div>
     </div>
   )

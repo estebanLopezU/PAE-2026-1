@@ -6,6 +6,7 @@ import { ArrowDown } from 'lucide-react'
 import HeroScene from './scenes/HeroScene'
 import StatementScene from './scenes/StatementScene'
 import FeaturesScene from './scenes/FeaturesScene'
+import MapScene from './scenes/MapScene'
 import ShowcaseScene from './scenes/ShowcaseScene'
 import CtaScene from './scenes/CtaScene'
 import WipeTransition from './WipeTransition'
@@ -23,9 +24,9 @@ const BG_STOPS = [
 
 const WIPES = [
   { tag: '01 · COLOMBIA', words: ['Un', 'Estado', 'conectado'] },
-  { tag: '02 · LAS ENTIDADES', words: ['Entidades', 'que', 'se', 'hablan'] },
-  { tag: '03 · EL DIAGNÓSTICO', words: ['Medir', 'la', 'madurez'] },
-  { tag: '04 · EL ACCESO', words: ['Entrar', 'al', 'ecosistema'] },
+  { tag: '03 · LAS ENTIDADES', words: ['Entidades', 'que', 'se', 'hablan'] },
+  { tag: '04 · EL DIAGNÓSTICO', words: ['Medir', 'la', 'madurez'] },
+  { tag: '05 · EL ACCESO', words: ['Entrar', 'al', 'ecosistema'] },
 ]
 
 export default function Experience() {
@@ -153,6 +154,8 @@ export default function Experience() {
         <HeroScene />
         <WipeTransition tag={WIPES[0].tag} words={WIPES[0].words} />
         <StatementScene />
+        <WipeTransition tag="02 · EL TERRITORIO" words={['De', 'La', 'Guajira', 'al', 'Amazonas']} />
+        <MapScene />
         <WipeTransition tag={WIPES[1].tag} words={WIPES[1].words} />
         <FeaturesScene />
         <WipeTransition tag={WIPES[2].tag} words={WIPES[2].words} />
