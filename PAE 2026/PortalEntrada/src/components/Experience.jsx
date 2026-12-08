@@ -33,6 +33,23 @@ export default function Experience() {
   const rootRef = useRef(null)
   const bgRef = useRef(null)
   const spotRef = useRef(null)
+  const lenisRef = useRef(null)
+
+  // "Entrar" lleva al final del recorrido, donde las tarjetas de acceso ya
+  // estan completas; el ancla #acceso apunta al inicio de esa escena, cuando
+  // todavia no han aparecido.
+  const irAlAcceso = (e) => {
+    e.preventDefault()
+    const fin = document.documentElement.scrollHeight - window.innerHeight
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(fin, {
+        duration: 2.6,
+        easing: (t) => 1 - Math.pow(1 - t, 3),
+      })
+    } else {
+      window.scrollTo(0, fin)
+    }
+  }
 
   useLayoutEffect(() => {
     let mm
@@ -47,6 +64,7 @@ export default function Experience() {
           touchMultiplier: 1.6,
         })
         lenis.on('scroll', ScrollTrigger.update)
+        lenisRef.current = lenis
         const ticker = (time) => lenis.raf(time * 1000)
         gsap.ticker.add(ticker)
         gsap.ticker.lagSmoothing(0)
@@ -78,6 +96,7 @@ export default function Experience() {
 
         return () => {
           gsap.ticker.remove(ticker)
+          lenisRef.current = null
           lenis.destroy()
         }
       })
@@ -144,7 +163,7 @@ export default function Experience() {
         <a className="brand" href="#hero">
           GOBIERNO DIGITAL <span className="brand-dot">·</span> PAE 2026
         </a>
-        <a className="topbar-cta" href="#acceso">
+        <a className="topbar-cta" href="#acceso" onClick={irAlAcceso}>
           Entrar
           <ArrowDown size={14} strokeWidth={2} />
         </a>
