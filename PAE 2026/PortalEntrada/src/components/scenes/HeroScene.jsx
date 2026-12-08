@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ChevronsDown } from 'lucide-react'
 import NetworkOrb from '../NetworkOrb'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -194,8 +195,8 @@ export default function HeroScene() {
         </div>
 
         <div className="scroll-hint" data-hero="scroll-hint">
-          <span className="scroll-hint-label">Desliza para recorrer</span>
-          <span className="scroll-hint-line" />
+          <span className="scroll-hint-label">Arrastra hacia abajo</span>
+          <ChevronsDown className="scroll-hint-arrow" strokeWidth={2} aria-hidden="true" />
         </div>
       </div>
     </section>

@@ -390,9 +390,10 @@ html.lenis, html.lenis body { height: auto; }
   box-shadow: inset 0 0 22px rgba(244, 114, 182, 0.08);
 }
 
+.scene-hero .hero-copy { margin-bottom: 9vh; }
 .scroll-hint {
   position: absolute;
-  bottom: 4.5vh;
+  bottom: 1.5vh;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -403,11 +404,12 @@ html.lenis, html.lenis body { height: auto; }
 }
 .scroll-hint-label {
   font-family: var(--font-display);
-  font-size: 0.62rem;
+  font-size: clamp(0.72rem, 1.6vh, 0.95rem);
+  font-weight: 700;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--muted);
-  animation: hintBlink 2.4s ease-in-out infinite;
+  color: var(--ink);
+  white-space: nowrap;
 }
 @keyframes hintBlink {
   0%, 100% { opacity: 0.55; }
@@ -432,6 +434,22 @@ html.lenis, html.lenis body { height: auto; }
   background: linear-gradient(180deg, transparent, var(--interop));
   box-shadow: 0 0 8px rgba(167, 139, 250, 0.8);
   animation: hintDrop 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+/* Flecha grande que invita a bajar */
+.scroll-hint-arrow {
+  width: clamp(64px, 14vh, 128px);
+  height: clamp(64px, 14vh, 128px);
+  margin-top: -0.6rem;
+  color: var(--interop);
+  filter: drop-shadow(0 0 14px rgba(167, 139, 250, 0.75));
+  animation: flechaBaja 1.5s ease-in-out infinite;
+}
+@keyframes flechaBaja {
+  0%, 100% { transform: translateY(-10px); opacity: 0.6; }
+  50% { transform: translateY(12px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint-arrow { animation: none; }
 }
 @keyframes hintDrop {
   0% { transform: translateY(-18px); opacity: 0; }
@@ -1391,7 +1409,11 @@ html.lenis, html.lenis body { height: auto; }
   .hero-chip-a { top: 12vh; left: 1rem; }
   .hero-chip-b { bottom: 15vh; right: 1rem; }
   /* Portada: sin etiquetas flotantes ni aviso que se encimen con el texto. */
-  .hero-chip-a, .sh-chip, .scroll-hint { display: none; }
+  .hero-chip-a, .sh-chip { display: none; }
+  .scroll-hint { bottom: 1.5svh; gap: 0.1rem; }
+  .scroll-hint-label { font-size: 0.62rem; }
+  .scroll-hint-arrow { width: 64px; height: 64px; margin-top: -0.5rem; }
+  .scene-hero .hero-copy { margin-bottom: 12svh; }
 
   /* Acceso: titulo, dos tarjetas y pie en una sola pantalla. */
   .scene-cta .scene-sticky { padding-top: 3.2rem; padding-bottom: 0.6rem; }
