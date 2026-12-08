@@ -21,8 +21,6 @@ import {
   ArrowLeft
 } from 'lucide-react'
 import clsx from 'clsx'
-import LanguageSelector from '../LanguageSelector'
-import ThemeToggle from '../ThemeToggle'
 import { useAuth } from '../../contexts/AuthContext'
 import AgentGDChat from '../chatbot/AgentGDChat'
 import backgroundVideo from '../../../video/New Project (online-video-cutter.com).mp4'
@@ -270,8 +268,6 @@ function SidebarUser({ user, isAdmin, handleLogout }) {
         </div>
       </div>
       <div className="flex items-center gap-2 mb-2">
-        <ThemeToggle />
-        <LanguageSelector />
         <a
           href={import.meta.env.VITE_PORTAL_URL || 'http://localhost:3000'}
           className="flex-1 flex items-center justify-center gap-2 p-2 text-slate-400 hover:text-purple-400 hover:bg-purple-500/10 rounded-lg transition-all border border-transparent hover:border-purple-500/20"
