@@ -111,7 +111,7 @@ export default function Layout() {
     <div className="relative flex min-h-screen bg-[#09090b]">
       <div className="gs-fondo" aria-hidden="true" />
       {/* Sidebar desktop */}
-      <aside className="relative z-10 hidden w-64 shrink-0 border-r border-[#3f3f46] bg-[#18181b]/80 backdrop-blur-xl lg:block">
+      <aside className="sticky top-0 z-20 hidden h-screen w-64 shrink-0 self-start border-r border-[#3f3f46] bg-[#18181b]/80 backdrop-blur-xl lg:block">
         {sidebar}
       </aside>
 
