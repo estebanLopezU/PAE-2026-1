@@ -10,7 +10,7 @@ const UTIL = ANCHO - MARGEN * 2
 const ARRIBA = 28
 const ABAJO = 20
 
-const C = {
+export const C = {
   marino: [15, 32, 72],
   azul: [37, 99, 235],
   celeste: [219, 234, 254],
@@ -146,7 +146,7 @@ export function resumirDatos(datos) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Piezas de maquetacion
 // ─────────────────────────────────────────────────────────────────────────────
-function crearLienzo(doc) {
+export function crearLienzo(doc) {
   const l = { doc, y: ARRIBA }
 
   l.color = (c) => doc.setTextColor(...c)
@@ -419,10 +419,10 @@ function portada(doc, datos, r) {
   )
 }
 
-function encabezadosYPies(doc, datos) {
+export function encabezadosYPies(doc, datos, { titulo = 'Informe de la plataforma de interoperabilidad', desde = 2 } = {}) {
   const total = doc.getNumberOfPages()
   const fecha = new Date(datos.generadoEn).toLocaleDateString('es-CO', { dateStyle: 'medium' })
-  for (let p = 2; p <= total; p += 1) {
+  for (let p = desde; p <= total; p += 1) {
     doc.setPage(p)
     // Encabezado
     doc.setFillColor(...C.marino)
@@ -436,7 +436,7 @@ function encabezadosYPies(doc, datos) {
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(8.5)
     doc.setTextColor(...C.blanco)
-    doc.text(limpiar('X-ROAD COLOMBIA  ·  Informe de la plataforma de interoperabilidad'), MARGEN, 8.3)
+    doc.text(limpiar(`X-ROAD COLOMBIA  ·  ${titulo}`), MARGEN, 8.3)
     doc.setFont('helvetica', 'normal')
     doc.setTextColor(191, 219, 254)
     doc.text(limpiar(fecha), ANCHO - MARGEN, 8.3, { align: 'right' })
@@ -452,6 +452,84 @@ function encabezadosYPies(doc, datos) {
     doc.setTextColor(...C.marino)
     doc.text(limpiar(`Página ${p} de ${total}`), ANCHO - MARGEN, ALTO - 8, { align: 'right' })
   }
+}
+
+// Capitulo de analisis con IA. `ia` es la respuesta de /ai/panorama.
+function capituloIA(l, ia, num) {
+  const { modelo, proyeccion, calidad } = ia
+  l.seccion(num, 'Análisis con IA', 'Qué entidades están más cerca de conectarse y qué mejoras se repiten, según un modelo entrenado con los datos de la plataforma.')
+  const ultimo = proyeccion?.disponible ? proyeccion.puntos[proyeccion.puntos.length - 1] : null
+  l.tarjetas([
+    { valor: modelo?.entrenado ? `${decimal(modelo.exactitud)} %` : 'Sin modelo', etiqueta: 'Aciertos del modelo', nota: modelo?.entrenado ? `Sin modelo: ${decimal(modelo.linea_base)} %` : 'Datos insuficientes' },
+    { valor: ultimo ? `${decimal(ultimo.probable)} %` : '-', etiqueta: 'Conexión en 12 meses', nota: ultimo ? `Entre ${decimal(ultimo.conservador)} % y ${decimal(ultimo.optimista)} %` : 'Sin proyección', color: C.verde },
+    { valor: calidad?.promedio === null || calidad?.promedio === undefined ? '-' : `${decimal(calidad.promedio)} %`, etiqueta: 'Datos completos', nota: 'Promedio por entidad', color: C.ambar },
+  ])
+  if (modelo?.entrenado) {
+    l.parrafo(`El modelo (${modelo.algoritmo}) aprendió de ${numero(modelo.muestras)} entidades, ${numero(modelo.conectadas)} de ellas conectadas, y se probó ${modelo.pliegues} veces sobre entidades que no había visto. ${modelo.lectura}`)
+    l.subtitulo('En qué se fija el modelo', modelo.factores.length * 8)
+    l.barras(modelo.factores.map((f) => ({ etiqueta: f.nombre, valor: f.peso, texto: `${decimal(f.peso)} %` })), { maximo: 100, anchoEtiqueta: 78 })
+  } else {
+    l.aviso('Modelo sin entrenar', modelo?.motivo || 'No hay datos suficientes para entrenar el modelo.', C.ambar)
+  }
+
+  if (proyeccion?.disponible) {
+    l.subtitulo('Proyección de entidades conectadas', 50)
+    l.tabla(
+      ['Momento', 'Conservador', 'Probable', 'Optimista'],
+      proyeccion.puntos.map((p) => [
+        p.etiqueta,
+        `${p.entidades.conservador} (${decimal(p.conservador)} %)`,
+        `${p.entidades.probable} (${decimal(p.probable)} %)`,
+        `${p.entidades.optimista} (${decimal(p.optimista)} %)`,
+      ]),
+    )
+    l.parrafo(proyeccion.supuesto, { color: C.suave, tam: 8.8 })
+  }
+
+  const candidatas = (ia.candidatas || []).slice(0, 12)
+  if (candidatas.length) {
+    l.subtitulo('Entidades más cerca de conectarse', 40)
+    l.tabla(
+      ['Entidad', 'Sector', 'Parecido con las conectadas', 'Primera acción'],
+      candidatas.map((c) => [c.nombre, c.sector || '-', c.probabilidad === null ? '-' : `${decimal(c.probabilidad)} %`, c.primera_accion || '-']),
+      { columnStyles: { 2: { halign: 'right', cellWidth: 30 } } },
+    )
+  }
+
+  const sectores = (ia.prioridad_sectores || []).slice(0, 10)
+  if (sectores.length) {
+    l.subtitulo('A qué sector acompañar primero', 40)
+    l.parrafo('Sectores ordenados por cuántas de sus entidades sin conectar podrían hacerlo, según el modelo.', { color: C.suave, tam: 8.8 })
+    l.tabla(
+      ['Sector', 'Sin conectar', 'Podrían conectarse', 'Parecido medio'],
+      sectores.map((s) => [s.nombre, numero(s.pendientes), decimal(s.esperadas), `${decimal(s.parecido_medio)} %`]),
+      { columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } } },
+    )
+  }
+
+  if ((ia.acciones_frecuentes || []).length) {
+    l.subtitulo('Recomendaciones que más se repiten', 40)
+    l.tabla(
+      ['Recomendación', 'Lineamiento', 'Entidades', 'Puntos que aporta'],
+      ia.acciones_frecuentes.map((a) => [a.accion, a.lineamientos.join(', '), numero(a.entidades), `+${decimal(a.ganancia_media)}`]),
+      { columnStyles: { 2: { halign: 'right', cellWidth: 20 }, 3: { halign: 'right', cellWidth: 26 } } },
+    )
+  }
+
+  const faltantes = (calidad?.campos_faltantes || []).slice(0, 10)
+  if (faltantes.length) {
+    l.subtitulo('Datos que faltan por registrar', 40)
+    l.tabla(
+      ['Dato', 'Entidades a las que les falta'],
+      faltantes.map((c) => [c.campo, numero(c.entidades)]),
+      { columnStyles: { 1: { halign: 'right', cellWidth: 50 } } },
+    )
+  }
+
+  l.aviso(
+    'Cómo leer este capítulo',
+    'El porcentaje de cada entidad indica cuánto se parecen sus datos a los de las entidades ya conectadas; no es una fecha ni una garantía de conexión. Las cifras se recalculan con los datos del momento en que se genera el informe.',
+  )
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -472,6 +550,8 @@ export function construirInforme(datos) {
   portada(doc, datos, r)
 
   // ── Contenido ──────────────────────────────────────────────────────────────
+  const nMetodologia = datos.ia ? '8' : '7'
+  const nPolitica = datos.ia ? '9' : '8'
   const secciones = [
     ['1', 'Resumen ejecutivo', 'Las cifras principales y lo que significan.'],
     ['2', 'Conexión a X-Road', 'Qué entidades ya intercambian información y cuáles faltan.'],
@@ -479,8 +559,9 @@ export function construirInforme(datos) {
     ['4', 'Servicios de intercambio', 'Qué servicios existen y qué tan documentados están.'],
     ['5', 'Directorio de entidades', 'Listado completo con estado, madurez y servicios.'],
     ['6', 'Entidades por conectar', 'Las que aún no intercambian información por X-Road.'],
-    ['7', 'Metodología y límites', 'De dónde salen los datos y cómo leerlos.'],
-    ['8', 'Política de seguridad y uso', 'Cómo manejar este documento y la plataforma.'],
+    ...(datos.ia ? [['7', 'Análisis con IA', 'Predicción de conexión, prioridades y datos que faltan.']] : []),
+    [nMetodologia, 'Metodología y límites', 'De dónde salen los datos y cómo leerlos.'],
+    [nPolitica, 'Política de seguridad y uso', 'Cómo manejar este documento y la plataforma.'],
   ]
   l.pagina()
   l.fuente(8.5, 'bold')
@@ -505,7 +586,7 @@ export function construirInforme(datos) {
     doc.setDrawColor(...C.linea)
     doc.setLineWidth(0.2)
     doc.line(MARGEN, l.y + 8, ANCHO - MARGEN, l.y + 8)
-    l.y += 15
+    l.y += datos.ia ? 14 : 15
   })
 
   // ── 1. Resumen ejecutivo ───────────────────────────────────────────────────
@@ -710,7 +791,9 @@ export function construirInforme(datos) {
   }
 
   // ── 7. Metodologia ─────────────────────────────────────────────────────────
-  l.seccion('7', 'Metodología y límites', 'Para interpretar correctamente las cifras de este informe.')
+  if (datos.ia) capituloIA(l, datos.ia, '7')
+
+  l.seccion(nMetodologia, 'Metodología y límites', 'Para interpretar correctamente las cifras de este informe.')
   l.subtitulo('Origen de los datos')
   l.vinetas([
     'Las entidades, los servicios y su estado de conexión son los registrados en la base de datos de la plataforma por sus administradores.',
@@ -743,7 +826,7 @@ export function construirInforme(datos) {
   ])
 
   // ── 8. Seguridad ───────────────────────────────────────────────────────────
-  l.seccion('8', 'Política de seguridad y uso', 'Reglas para manejar este documento y la información de la plataforma.')
+  l.seccion(nPolitica, 'Política de seguridad y uso', 'Reglas para manejar este documento y la información de la plataforma.')
   l.aviso(
     'Clasificación: uso interno',
     'Este informe contiene información institucional de entidades públicas. Compártalo solo con personas que lo necesiten para su trabajo y no lo publique sin autorización del responsable de la plataforma.',

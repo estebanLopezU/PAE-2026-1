@@ -5,5 +5,7 @@ from .maturity import MaturityAssessment
 from .relationship import Relationship
 from .usuario import Usuario
 from .auditoria import Auditoria
+from .ia import HistorialRed, EntrenamientoModelo, SeguimientoAccion, VozEntidad
 
-__all__ = ["Sector", "Entity", "Service", "MaturityAssessment", "Relationship", "Usuario", "Auditoria"]
+__all__ = ["Sector", "Entity", "Service", "MaturityAssessment", "Relationship", "Usuario", "Auditoria",
+           "HistorialRed", "EntrenamientoModelo", "SeguimientoAccion", "VozEntidad"]

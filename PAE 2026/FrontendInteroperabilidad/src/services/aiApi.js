@@ -6,6 +6,8 @@ export const aiApi = {
   getClusterInsights: (sectorId) => api.get("/ai/clusters" + (sectorId ? "?sector_id=" + sectorId : "")),
   getPanorama: () => api.get("/ai/panorama"),
   getPerfil: (entityId) => api.get("/ai/entidad/" + entityId),
-  getVoz: (entityId) => api.post("/ai/entidad/" + entityId + "/voz"),
+  getVoz: (entityId, regenerar = false) => api.post("/ai/entidad/" + entityId + "/voz", null, { params: regenerar ? { regenerar: true } : {} }),
+  setSeguimiento: (entityId, clave, estado, nota) => api.put("/ai/entidad/" + entityId + "/acciones/" + clave, { estado, nota }),
+  reevaluarTodas: () => api.post("/maturity/assessments/generate-all", null, { params: { overwrite: true } }),
   trainModels: (forceRetrain) => api.post("/ai/train", { force_retrain: forceRetrain })
 };

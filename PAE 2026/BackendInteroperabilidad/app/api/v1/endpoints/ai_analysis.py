@@ -11,7 +11,8 @@ from ....services.consultas import ultima_evaluacion_por_entidad
 from ....services.ai_analyzer import ai_analyzer, convert_numpy_types
 from pydantic import BaseModel
 from ....security import get_current_user, require_admin
-from ....services import predictor
+from ....services import ia_registro, predictor
+from ....config import get_settings
 from ....services.agentgd import chat_completion
 
 
@@ -40,13 +41,28 @@ def _entidades_activas(db: Session):
     )
 
 
+def _panorama(db: Session, forzar: bool = False, usuario: Optional[str] = None):
+    datos = predictor.panorama(
+        _entidades_activas(db), ultima_evaluacion_por_entidad(db),
+        forzar=forzar, historial_previo=ia_registro.leer_historial(db),
+    )
+    ia_registro.guardar_foto(db, datos["historial"][-1])
+    ia_registro.registrar_entrenamiento(db, datos["modelo"], usuario)
+    anotados = ia_registro.entrenamientos(db)
+    datos["entrenamientos"] = anotados["registro"]
+    datos["modelo"]["alerta"] = anotados["alerta"]
+    datos["seguimiento"] = ia_registro.resumen_seguimiento(db)
+    datos["lenguaje_disponible"] = bool(get_settings().OPENROUTER_API_KEY)
+    return datos
+
+
 @router.get("/panorama")
 def panorama_ia(
     db: Session = Depends(get_db),
     current_user: Dict = Depends(get_current_user),
 ):
     """Cifras reales, modelo entrenado, proyeccion, hallazgos y entidades candidatas."""
-    return predictor.panorama(_entidades_activas(db), ultima_evaluacion_por_entidad(db))
+    return _panorama(db)
 
 
 def _perfil(db: Session, entity_id: int):
@@ -54,7 +70,11 @@ def _perfil(db: Session, entity_id: int):
     entidad = next((e for e in entidades if e.id == entity_id), None)
     if entidad is None:
         raise HTTPException(status_code=404, detail="Entidad no encontrada")
-    return predictor.perfil(entidad, entidades, ultima_evaluacion_por_entidad(db))
+    datos = predictor.perfil(entidad, entidades, ultima_evaluacion_por_entidad(db))
+    seguimiento = ia_registro.seguimiento_de(db, entity_id)
+    for accion in datos["acciones"]:
+        accion["seguimiento"] = seguimiento.get(accion["clave"]) or {"estado": "pendiente"}
+    return datos
 
 
 @router.get("/entidad/{entity_id}")
@@ -63,35 +83,77 @@ def perfil_ia(
     db: Session = Depends(get_db),
     current_user: Dict = Depends(get_current_user),
 ):
-    """Prediccion, acciones con su ganancia y la voz de la entidad."""
+    """Prediccion, explicacion, acciones con su ganancia y la voz de la entidad."""
     return _perfil(db, entity_id)
+
+
+class SeguimientoRequest(BaseModel):
+    estado: str
+    nota: Optional[str] = None
+
+
+@router.put("/entidad/{entity_id}/acciones/{clave}")
+def seguimiento_ia(
+    entity_id: int,
+    clave: str,
+    request: SeguimientoRequest,
+    db: Session = Depends(get_db),
+    current_user: Dict = Depends(require_admin),
+):
+    """El administrador marca una recomendacion como pendiente, en curso o cumplida."""
+    if request.estado not in ia_registro.ESTADOS_SEGUIMIENTO:
+        raise HTTPException(status_code=422, detail="Estado no válido")
+    if clave not in predictor.RECOMENDACIONES:
+        raise HTTPException(status_code=404, detail="Recomendación no encontrada")
+    if not db.query(Entity.id).filter(Entity.id == entity_id).first():
+        raise HTTPException(status_code=404, detail="Entidad no encontrada")
+    return ia_registro.guardar_seguimiento(
+        db, entity_id, clave, request.estado, request.nota, current_user.get("name") or "Administrador"
+    )
 
 
 @router.post("/entidad/{entity_id}/voz")
 def voz_ia(
     entity_id: int,
+    regenerar: bool = False,
     db: Session = Depends(get_db),
     current_user: Dict = Depends(get_current_user),
 ):
     """Pide al modelo de lenguaje que redacte la voz de la entidad con sus datos.
 
-    Si el modelo no esta configurado o falla, devuelve el texto armado con los datos.
+    El texto se guarda y se reutiliza mientras los datos no cambien. Si alguna
+    cifra del texto no aparece en los datos, se descarta y se muestra el texto
+    armado con los datos. Lo mismo si el modelo no esta configurado o falla.
     """
     datos = _perfil(db, entity_id)
+    hechos = predictor.hechos_para_voz(datos)
+    firma = predictor.firma_de_hechos(hechos)
+
+    guardada = None if regenerar else ia_registro.voz_guardada(db, entity_id, firma)
+    if guardada is not None:
+        return {"texto": guardada.texto, "fuente": "modelo de lenguaje", "modelo": guardada.modelo,
+                "verificado": True, "guardado": True}
+
+    def respaldo(aviso: str):
+        return {"texto": datos["voz"], "fuente": "datos", "aviso": aviso}
+
     try:
-        respuesta = chat_completion(
-            "Interoperabilidad", predictor.instrucciones_para_voz(datos), max_tokens=600
-        )
+        respuesta = chat_completion("Interoperabilidad", predictor.instrucciones_para_voz(hechos), max_tokens=600)
         texto = (respuesta["message"].get("content") or "").strip()
         if not texto:
             raise RuntimeError("respuesta vacia")
-        return {"texto": texto, "fuente": "modelo de lenguaje", "modelo": respuesta.get("model")}
     except Exception:
-        return {
-            "texto": datos["voz"],
-            "fuente": "datos",
-            "aviso": "El modelo de lenguaje no está disponible en este momento; se muestra el texto armado con los datos.",
-        }
+        return respaldo("El modelo de lenguaje no está disponible en este momento; se muestra el texto armado con los datos.")
+
+    sobran = predictor.cifras_sin_respaldo(texto, hechos)
+    if sobran:
+        return respaldo(
+            "El modelo de lenguaje escribió cifras que no están en los datos (" + ", ".join(sobran[:5])
+            + "), así que su texto se descartó. Se muestra el texto armado con los datos."
+        )
+    ia_registro.guardar_voz(db, entity_id, firma, texto, respuesta.get("model"))
+    return {"texto": texto, "fuente": "modelo de lenguaje", "modelo": respuesta.get("model"),
+            "verificado": True, "guardado": False}
 
 
 @router.post("/analyze/entity")
@@ -252,9 +314,7 @@ async def train_models(
     # Train models
     try:
         ai_analyzer.train_models(entities_data, assessments_data)
-        modelo = predictor.panorama(
-            _entidades_activas(db), ultima_evaluacion_por_entidad(db), forzar=True
-        )["modelo"]
+        modelo = _panorama(db, forzar=True, usuario=current_user.get("name") or "Administrador")["modelo"]
         return {
             "success": True,
             "message": "AI models trained successfully",

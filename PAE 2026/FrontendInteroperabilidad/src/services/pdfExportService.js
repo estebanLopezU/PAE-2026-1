@@ -22,14 +22,16 @@ export async function traerTodo(ruta, parametros = {}) {
 }
 
 export async function recopilarDatos({ sector = '' } = {}) {
-  const [entidades, servicios, evaluaciones, usuario] = await Promise.all([
+  const [entidades, servicios, evaluaciones, usuario, ia] = await Promise.all([
     traerTodo('/entities/'),
     traerTodo('/services/'),
     traerTodo('/maturity/assessments'),
     authApi.me().then((r) => r.data?.user || r.data).catch(() => null),
+    // El capitulo de IA es de toda la plataforma: no se incluye al filtrar por sector.
+    sector ? null : api.get('/ai/panorama').then((r) => r.data).catch(() => null),
   ])
 
-  if (!sector) return { entidades, servicios, evaluaciones, usuario, sector: '', generadoEn: new Date().toISOString() }
+  if (!sector) return { entidades, servicios, evaluaciones, usuario, ia, sector: '', generadoEn: new Date().toISOString() }
 
   const delSector = entidades.filter((e) => e.sector_name === sector)
   const ids = new Set(delSector.map((e) => e.id))
