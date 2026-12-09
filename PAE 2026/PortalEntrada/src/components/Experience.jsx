@@ -6,6 +6,7 @@ import { ArrowDown } from 'lucide-react'
 import HeroScene from './scenes/HeroScene'
 import StatementScene from './scenes/StatementScene'
 import FeaturesScene from './scenes/FeaturesScene'
+import EntidadCiudadanoScene from './scenes/EntidadCiudadanoScene'
 import MapScene from './scenes/MapScene'
 import ShowcaseScene from './scenes/ShowcaseScene'
 import CtaScene from './scenes/CtaScene'
@@ -176,6 +177,7 @@ export default function Experience() {
         <WipeTransition tag="02 · EL TERRITORIO" words={['De', 'La', 'Guajira', 'al', 'Amazonas']} />
         <MapScene />
         <WipeTransition tag={WIPES[1].tag} words={WIPES[1].words} />
+        <EntidadCiudadanoScene />
         <FeaturesScene />
         <WipeTransition tag={WIPES[2].tag} words={WIPES[2].words} />
         <ShowcaseScene />

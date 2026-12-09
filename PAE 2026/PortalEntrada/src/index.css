@@ -1315,7 +1315,8 @@ html.lenis, html.lenis body { height: auto; }
   flex-wrap: wrap;
   justify-content: center;
   align-items: baseline;
-  gap: 0.18em 0.16em;
+  font-size: clamp(2.8rem, 11vw, 9rem);
+  gap: 0 0.26em;
   max-width: 90vw;
 }
 .wt-track {
@@ -1343,7 +1344,7 @@ html.lenis, html.lenis body { height: auto; }
   display: inline-block;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(2.8rem, 11vw, 9rem);
+  font-size: 1em;
   line-height: 1.02;
   letter-spacing: -0.03em;
   text-transform: uppercase;
@@ -1524,4 +1525,522 @@ html.lenis, html.lenis body { height: auto; }
   .title-statement .is-accent,
   .title-cta em,
   .showcase-stats strong { animation: none !important; }
+}
+/* ================= LA OTRA MIRADA: ENTIDAD Y CIUDADANO ================= */
+.scene-entidad { --scene-h: 560vh; }
+.ec-sticky {
+  --caja-y: 58%;
+  --tarj-y: 40%;
+  --puente: 200px;
+  --s: min(34vmin, 260px);
+  --h: calc(var(--s) * 0.72);
+  --d: var(--s);
+  --cw: clamp(132px, 21vw, 260px);
+}
+
+.ec-intro {
+  position: absolute;
+  top: 12vh;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 0 1.2rem;
+  text-align: center;
+}
+.ec-pregunta {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 4.4vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.ec-pregunta em {
+  background: linear-gradient(92deg, var(--interop), var(--govstake));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Luz que sale de la caja al abrirse */
+.ec-luz {
+  position: absolute;
+  left: 50%;
+  top: var(--caja-y);
+  width: calc(var(--s) * 2.6);
+  height: calc(var(--s) * 2.6);
+  margin: calc(var(--s) * -1.75) 0 0 calc(var(--s) * -1.3);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgba(232, 207, 154, 0.55), rgba(244, 114, 182, 0.22) 45%, transparent 72%);
+  filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ---------- La caja (CSS 3D) ---------- */
+.ec-caja {
+  position: absolute;
+  left: 50%;
+  top: var(--caja-y);
+  width: 0;
+  height: 0;
+  z-index: 2;
+  perspective: 1100px;
+  will-change: transform, opacity;
+}
+.ec-cubo {
+  --ang: 0;
+  --ry: -18deg;
+  position: absolute;
+  width: var(--s);
+  height: var(--h);
+  left: calc(var(--s) / -2);
+  top: calc(var(--h) / -2);
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) rotateY(var(--ry));
+}
+.ec-cara,
+.ec-solapa {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 1px solid rgba(167, 139, 250, 0.6);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.07), transparent 40%),
+    linear-gradient(170deg, #2b2050, #170f2e);
+  box-shadow: inset 0 0 24px rgba(167, 139, 250, 0.18);
+}
+.ec-frente,
+.ec-atras {
+  width: var(--s);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--s) / -2);
+}
+.ec-frente { transform: translateZ(calc(var(--d) / 2)); }
+.ec-atras { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); filter: brightness(0.7); }
+.ec-der,
+.ec-izq {
+  width: var(--d);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--d) / -2);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.3em;
+  filter: brightness(0.82);
+}
+.ec-der { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+.ec-izq { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+.ec-fondo {
+  width: var(--s);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--s) / -2);
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2));
+  background: #0c0818;
+  box-shadow: 0 0 60px 10px rgba(0, 0, 0, 0.6);
+}
+
+.ec-frente {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  justify-items: center;
+  padding: calc(var(--s) * 0.06) calc(var(--s) * 0.07);
+  overflow: hidden;
+  font-family: var(--font-display);
+}
+.ec-cinta-frente {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--s) * 0.14);
+  height: 30%;
+  transform: translateX(-50%);
+  background: linear-gradient(rgba(232, 207, 154, 0.85), rgba(232, 207, 154, 0.55));
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+.ec-sello {
+  margin-top: 30%;
+  font-size: calc(var(--s) * 0.04);
+  letter-spacing: 0.3em;
+  color: var(--muted);
+  display: none;
+}
+.ec-rotulo {
+  align-self: end;
+  font-weight: 700;
+  font-size: calc(var(--s) * 0.15);
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: var(--ink);
+  text-shadow: 0 0 18px rgba(167, 139, 250, 0.7);
+  padding: 0.18em 0.4em 0.14em 0.54em;
+  border: 2px solid rgba(243, 238, 255, 0.85);
+  border-radius: 4px;
+}
+.ec-sub {
+  margin-top: calc(var(--s) * 0.035);
+  font-size: calc(var(--s) * 0.036);
+  letter-spacing: 0.22em;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.ec-codigo {
+  margin-top: calc(var(--s) * 0.035);
+  width: 42%;
+  height: calc(var(--s) * 0.05);
+  background: repeating-linear-gradient(90deg, rgba(243, 238, 255, 0.7) 0 2px, transparent 2px 4px, rgba(243, 238, 255, 0.7) 4px 5px, transparent 5px 8px);
+  opacity: 0.7;
+}
+.ec-lado {
+  font-family: var(--font-display);
+  font-size: calc(var(--s) * 0.04);
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-align: center;
+  max-width: 80%;
+}
+.ec-flechas {
+  font-size: calc(var(--s) * 0.12);
+  line-height: 1;
+  color: var(--gold);
+}
+
+/* Solapas: cada una gira sobre el borde superior de su lado */
+.ec-bisagra {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.ec-bisagra-i {
+  transform: translate3d(calc(var(--s) / -2), calc(var(--h) / -2), 0) rotateZ(calc(var(--ang) * -1deg));
+}
+.ec-bisagra-d {
+  transform: translate3d(calc(var(--s) / 2), calc(var(--h) / -2), 0) rotateZ(calc(var(--ang) * 1deg));
+}
+.ec-solapa {
+  top: calc(var(--d) / -2);
+  width: calc(var(--s) / 2);
+  height: var(--d);
+  transform: rotateX(90deg);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06), transparent 60%),
+    linear-gradient(170deg, #33265e, #1c1338);
+}
+.ec-solapa-i { left: 0; }
+.ec-solapa-d { left: calc(var(--s) / -2); }
+.ec-solapa::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  background: rgba(232, 207, 154, 0.75);
+}
+.ec-solapa-i::after { right: 0; }
+.ec-solapa-d::after { left: 0; }
+
+/* ---------- Manos de luz ---------- */
+.ec-mano {
+  --mw: calc(var(--s) * 1.15);
+  position: absolute;
+  top: var(--caja-y);
+  left: 50%;
+  z-index: 5;
+  width: var(--mw);
+  height: calc(var(--mw) * 0.5454);
+  margin-top: calc(var(--mw) * -0.2727);
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.45));
+  will-change: transform, opacity;
+}
+.ec-mano svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ec-mano-i { margin-left: calc(var(--mw) * -1); transform-origin: 100% 50%; }
+.ec-mano-d { margin-left: 0; transform-origin: 0% 50%; }
+.ec-mano-d svg { transform: scaleX(-1); }
+.ec-mano-piel rect {
+  fill: rgba(243, 238, 255, 0.1);
+  stroke: url(#ecManoTrazo);
+  stroke-width: 2.2;
+}
+.ec-mano-puno {
+  fill: rgba(167, 139, 250, 0.35);
+  stroke: #c4b5fd;
+  stroke-width: 2;
+}
+
+/* ---------- Entidad y ciudadano ---------- */
+.ec-tarjeta {
+  position: absolute;
+  left: 50%;
+  top: var(--tarj-y);
+  z-index: 4;
+  width: var(--cw);
+  padding: calc(var(--cw) * 0.07) calc(var(--cw) * 0.08) calc(var(--cw) * 0.08);
+  border-radius: 20px;
+  text-align: center;
+  background: linear-gradient(160deg, rgba(36, 27, 66, 0.92), rgba(15, 10, 30, 0.94));
+  backdrop-filter: blur(10px);
+  will-change: transform, opacity;
+}
+.ec-ent {
+  --nota: 0;
+  border: 1px solid rgba(167, 139, 250, 0.55);
+  box-shadow: 0 18px 50px -18px rgba(167, 139, 250, 0.7);
+}
+.ec-ciu {
+  border: 1px solid rgba(244, 114, 182, 0.55);
+  box-shadow: 0 18px 50px -18px rgba(244, 114, 182, 0.7);
+}
+.ec-tarjeta svg { width: 100%; height: auto; display: block; }
+.ec-tag {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.8rem, 1.6vw, 1.15rem);
+  letter-spacing: 0.26em;
+}
+.ec-ent .ec-tag { color: var(--interop); }
+.ec-ciu .ec-tag { color: var(--govstake); }
+.ec-desc {
+  margin-top: 0.3rem;
+  font-size: clamp(0.7rem, 1.1vw, 0.88rem);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.ec-nota {
+  position: relative;
+  display: inline-block;
+  margin-top: 0.55rem;
+  font-size: clamp(0.85rem, 1.5vw, 1.15rem);
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+.ec-nota-base { color: rgba(243, 238, 255, 0.16); }
+.ec-nota-llena {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--nota) / 5 * 100%);
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--gold);
+  text-shadow: 0 0 10px rgba(232, 207, 154, 0.7);
+}
+.ec-nota-txt {
+  margin-top: 0.3rem;
+  font-size: clamp(0.6rem, 0.9vw, 0.72rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.ec-bandera { transform-origin: 81px 9px; animation: ecBandera 2.4s ease-in-out infinite; }
+@keyframes ecBandera { 50% { transform: scaleX(0.82) skewY(4deg); } }
+.ec-estrella-movil { transform-origin: 119px 55px; animation: ecLatido 1.8s ease-in-out infinite; }
+@keyframes ecLatido { 50% { transform: scale(1.25); } }
+
+.ec-ciu-txt { color: var(--govstake); }
+/* Burbuja de "escribiendo": el ciudadano está opinando */
+.ec-escribe {
+  display: inline-flex;
+  gap: 5px;
+  margin-top: 0.55rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px 999px 999px 4px;
+  background: rgba(244, 114, 182, 0.14);
+  border: 1px solid rgba(244, 114, 182, 0.35);
+}
+.ec-escribe span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--govstake);
+  animation: ecEscribe 1.2s ease-in-out infinite;
+}
+.ec-escribe span:nth-child(2) { animation-delay: 0.15s; }
+.ec-escribe span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes ecEscribe {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* ---------- Puente: evaluaciones de ida, respuestas de vuelta ---------- */
+.ec-puente {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--tarj-y) - 62px);
+  z-index: 3;
+  width: var(--puente);
+  height: 60px;
+  margin-left: calc(var(--puente) / -2);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.ec-puente svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ec-puente path {
+  fill: none;
+  stroke: rgba(244, 114, 182, 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 6;
+  animation: ecFluye 1.4s linear infinite;
+}
+.ec-puente .ec-puente-bajo { stroke: rgba(167, 139, 250, 0.45); animation-direction: reverse; }
+@keyframes ecFluye { to { stroke-dashoffset: -22; } }
+
+.ec-viaje {
+  position: absolute;
+  left: 100%;
+  top: 57px;
+  width: 0;
+  height: 0;
+  animation: ecIda 2.7s linear infinite;
+}
+.ec-arco {
+  position: absolute;
+  left: -0.5em;
+  top: -0.6em;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 0 10px rgba(232, 207, 154, 0.9);
+  animation: ecSube 2.7s infinite;
+}
+@keyframes ecIda {
+  0% { left: 100%; opacity: 0; }
+  10%, 88% { opacity: 1; }
+  100% { left: 0%; opacity: 0; }
+}
+@keyframes ecSube {
+  0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1); }
+  50% { transform: translateY(-51px); animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.34); }
+  100% { transform: translateY(0); }
+}
+.ec-vuelve { top: 60px; animation-name: ecVuelta; animation-duration: 3.4s; animation-delay: -1.2s; }
+.ec-punto {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--interop);
+  box-shadow: 0 0 12px var(--interop);
+  animation: ecBaja 3.4s infinite;
+  animation-delay: -1.2s;
+}
+@keyframes ecVuelta {
+  0% { left: 0%; opacity: 0; }
+  10%, 88% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+@keyframes ecBaja {
+  0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1); }
+  50% { transform: translateY(18px); animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.34); }
+  100% { transform: translateY(0); }
+}
+.ec-etiqueta {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ec-etiqueta-evalua { top: -18px; color: var(--govstake); }
+.ec-etiqueta-responde { top: 82px; color: var(--interop); }
+
+/* ---------- Mensaje final ---------- */
+.ec-mensaje {
+  position: absolute;
+  left: 50%;
+  bottom: 8vh;
+  z-index: 4;
+  width: min(760px, 90vw);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+.ec-titulo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 3.4vw, 2.7rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.ec-titulo em {
+  background: linear-gradient(92deg, var(--interop), var(--govstake));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ec-cuerpo {
+  max-width: 600px;
+  font-size: clamp(0.85rem, 1.3vw, 1.02rem);
+  line-height: 1.55;
+  color: var(--muted);
+}
+.ec-piloto {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid rgba(244, 114, 182, 0.35);
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: rgba(244, 114, 182, 0.08);
+}
+
+@media (max-width: 767px) {
+  .ec-sticky {
+    --s: min(36vw, 170px);
+    --cw: min(42vw, 190px);
+  }
+  .ec-intro { top: 13svh; }
+  .ec-mensaje { bottom: 5svh; gap: 0.6rem; }
+  .ec-titulo { font-size: clamp(1.25rem, min(6.4vw, 3.6svh), 1.8rem); }
+  .ec-cuerpo { font-size: clamp(0.8rem, 1.9svh, 0.92rem); line-height: 1.45; }
+  .ec-piloto { font-size: 0.54rem; letter-spacing: 0.14em; }
+  .ec-desc { display: none; }
+  /* El puente es corto en celular: sin rótulos, solo lo que viaja. */
+  .ec-etiqueta { display: none; }
+  .ec-sub { font-size: calc(var(--s) * 0.032); letter-spacing: 0.14em; }
+}
+@media (max-width: 560px) {
+  .scene-entidad { --scene-h: 480vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-caja,
+  .ec-mano,
+  .ec-luz,
+  .ec-intro,
+  .ec-puente { display: none; }
+  .ec-sticky {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, var(--cw)));
+    justify-content: center;
+    gap: 1.2rem;
+  }
+  .ec-tarjeta,
+  .ec-mensaje { position: static; transform: none; margin: 0; }
+  .ec-mensaje { grid-column: 1 / -1; width: auto; }
+  .ec-ent { --nota: 4; }
+  .ec-bandera,
+  .ec-estrella-movil,
+  .ec-escribe span { animation: none !important; }
 }
