@@ -63,6 +63,9 @@ export default function EntidadCiudadanoScene() {
         const ent = q('ent')
         const ciu = q('ciu')
         const msg = q('msg')
+        // Las medidas calculadas van en el mismo elemento que declara los valores
+        // por defecto; si se ponen en la sección, esos valores las tapan.
+        const lienzo = root.querySelector('.ec-sticky')
 
         // Medidas que dependen del tamaño de pantalla; se recalculan al refrescar.
         let medidas = null
@@ -83,10 +86,10 @@ export default function EntidadCiudadanoScene() {
           const inicio = Math.max(arriba, (vh - (altoTarj + sep + msg.offsetHeight)) / 2 + 16)
           const tarjY = (inicio + altoTarj / 2) / vh
           const gap = movil ? Math.max(vw - 2 * cw - 30, 44) : Math.min(Math.max(vw * 0.12, 110), 230)
-          root.style.setProperty('--caja-y', `${cajaY * 100}%`)
-          root.style.setProperty('--tarj-y', `${tarjY * 100}%`)
-          root.style.setProperty('--msg-top', `${inicio + altoTarj + sep}px`)
-          root.style.setProperty('--puente', `${gap + 40}px`)
+          lienzo.style.setProperty('--caja-y', `${cajaY * 100}%`)
+          lienzo.style.setProperty('--tarj-y', `${tarjY * 100}%`)
+          lienzo.style.setProperty('--msg-top', `${inicio + altoTarj + sep}px`)
+          lienzo.style.setProperty('--puente', `${gap + 40}px`)
           medidas = { vw, vh, s, h, cw, gap, cajaY, tarjY }
           return medidas
         }
