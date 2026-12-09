@@ -302,11 +302,15 @@ button.submit:focus-visible{ outline:2px solid var(--cyan); outline-offset:3px; 
   transform:translate(-50%, -50%);
   opacity:0.28;
   filter:drop-shadow(0 0 36px rgba(239,68,68,0.35));
-  -webkit-mask-image:linear-gradient(to bottom, #000 60%, transparent 100%);
-  mask-image:linear-gradient(to bottom, #000 60%, transparent 100%);
   animation:mazoEntra 1.6s ease-out both;
 }
 .mazo-juez img{ position:absolute; inset:0; width:100%; height:100%; user-select:none; }
+/* Solo la base se desvanece hacia abajo. Una máscara en el contenedor
+   recortaría la cabeza del mazo cuando se levanta por encima de su caja. */
+.mazo-base{
+  -webkit-mask-image:linear-gradient(to bottom, #000 62%, transparent 100%);
+  mask-image:linear-gradient(to bottom, #000 62%, transparent 100%);
+}
 /* El pivote es el puño del mango; los porcentajes salen del render 3D. */
 .mazo-cabeza{ transform-origin:89.13% 40.88%; animation:mazoGolpe 5.2s cubic-bezier(.45,0,.55,1) infinite; }
 @keyframes mazoGolpe{
@@ -337,7 +341,7 @@ button.submit:focus-visible{ outline:2px solid var(--cyan); outline-offset:3px; 
 }
 @keyframes mazoEntra{ from{ opacity:0; transform:translate(-50%, -46%) scale(.97); } }
 @media (max-width:640px){
-  .mazo-juez{ top:19%; width:100vw; opacity:0.2; }
+  .mazo-juez{ top:25%; width:88vw; opacity:0.2; }
 }
 @media (prefers-reduced-motion: reduce){
   .mazo-juez, .mazo-cabeza{ animation:none; }
