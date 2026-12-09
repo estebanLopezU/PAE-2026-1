@@ -62,6 +62,7 @@ export default function EntidadCiudadanoScene() {
         const agarres = root.querySelectorAll('.ec-mano-agarre')
         const ent = q('ent')
         const ciu = q('ciu')
+        const msg = q('msg')
 
         // Medidas que dependen del tamaño de pantalla; se recalculan al refrescar.
         let medidas = null
@@ -74,16 +75,29 @@ export default function EntidadCiudadanoScene() {
           const h = cubo.offsetHeight
           const cw = ent.offsetWidth
           const cajaY = movil ? 0.6 : 0.58
-          const tarjY = movil ? 0.38 : 0.4
+          // Tarjetas y mensaje forman un bloque: el mensaje va siempre debajo de
+          // las tarjetas y el conjunto se centra en la altura disponible.
+          const altoTarj = Math.max(ent.offsetHeight, ciu.offsetHeight)
+          const sep = movil ? 22 : 34
+          const arriba = movil ? 70 : 76
+          const inicio = Math.max(arriba, (vh - (altoTarj + sep + msg.offsetHeight)) / 2 + 16)
+          const tarjY = (inicio + altoTarj / 2) / vh
           const gap = movil ? Math.max(vw - 2 * cw - 30, 44) : Math.min(Math.max(vw * 0.12, 110), 230)
           root.style.setProperty('--caja-y', `${cajaY * 100}%`)
           root.style.setProperty('--tarj-y', `${tarjY * 100}%`)
+          root.style.setProperty('--msg-top', `${inicio + altoTarj + sep}px`)
           root.style.setProperty('--puente', `${gap + 40}px`)
           medidas = { vw, vh, s, h, cw, gap, cajaY, tarjY }
           return medidas
         }
         const olvidar = () => { medidas = null }
         ScrollTrigger.addEventListener('refreshInit', olvidar)
+        // Las fuentes y las imágenes cambian la altura de los textos y las
+        // tarjetas: al terminar de cargar se vuelve a medir.
+        let vivo = true
+        const remedir = () => { if (vivo) ScrollTrigger.refresh() }
+        document.fonts?.ready.then(remedir)
+        root.querySelectorAll('img').forEach((img) => { if (!img.complete) img.addEventListener('load', remedir, { once: true }) })
 
         // Punta de los dedos de la mano izquierda: sigue el borde libre de la
         // solapa izquierda mientras gira (proyección aproximada de la caja).
@@ -163,6 +177,7 @@ export default function EntidadCiudadanoScene() {
           .to([ent, ciu, '[data-ec="puente"]', '[data-ec="msg"]'], { opacity: 0, y: '-=40', duration: 0.07, stagger: 0.01 }, 0.93)
 
         return () => {
+          vivo = false
           ScrollTrigger.removeEventListener('refreshInit', olvidar)
         }
       })

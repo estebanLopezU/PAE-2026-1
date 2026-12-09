@@ -1535,7 +1535,7 @@ html.lenis, html.lenis body { height: auto; }
   --s: min(34vmin, 260px);
   --h: calc(var(--s) * 0.72);
   --d: var(--s);
-  --cw: clamp(132px, 21vw, 260px);
+  --cw: clamp(124px, min(21vw, 26vh), 260px);
 }
 
 .ec-intro {
@@ -1965,7 +1965,7 @@ html.lenis, html.lenis body { height: auto; }
 .ec-mensaje {
   position: absolute;
   left: 50%;
-  bottom: 8vh;
+  top: var(--msg-top, 60%);
   z-index: 4;
   width: min(760px, 90vw);
   transform: translateX(-50%);
@@ -2011,11 +2011,11 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 767px) {
   .ec-sticky {
     --s: min(36vw, 170px);
-    --cw: min(42vw, 190px);
+    --cw: min(42vw, 190px, 27svh);
   }
   .ec-mano { --mw: calc(var(--s) * 1.55); }
   .ec-intro { top: 13svh; }
-  .ec-mensaje { bottom: 5svh; gap: 0.6rem; }
+  .ec-mensaje { gap: 0.6rem; }
   .ec-titulo { font-size: clamp(1.25rem, min(6.4vw, 3.6svh), 1.8rem); }
   .ec-cuerpo { font-size: clamp(0.8rem, 1.9svh, 0.92rem); line-height: 1.45; }
   .ec-piloto { font-size: 0.54rem; letter-spacing: 0.14em; }
@@ -2026,6 +2026,14 @@ html.lenis, html.lenis body { height: auto; }
 }
 @media (max-width: 560px) {
   .scene-entidad { --scene-h: 480vh; }
+}
+/* Pantallas bajas: tarjetas y mensaje más compactos para que todo quepa. */
+@media (max-height: 680px) {
+  .ec-sticky { --cw: clamp(118px, min(19vw, 24vh), 220px); }
+  .ec-desc { display: none; }
+  .ec-titulo { font-size: clamp(1.2rem, min(3.4vw, 4.6vh), 2.2rem); }
+  .ec-cuerpo { font-size: clamp(0.78rem, 2.3vh, 0.92rem); line-height: 1.45; }
+  .ec-mensaje { gap: 0.55rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
