@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, ArrowLeft } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
+import imgMazo from '../assets/mazo.webp'
+import imgBase from '../assets/mazo-base.webp'
 
 function LoginBackground() {
   const stars = useMemo(
@@ -70,6 +72,19 @@ function LoginBackground() {
   )
 }
 
+// Mazo de juez: GOVStake evalúa a las entidades. El mazo golpea cada pocos
+// segundos y la base suelta una onda.
+function MazoJuez() {
+  return (
+    <div className="mazo-juez" aria-hidden="true">
+      <img className="mazo-base" src={imgBase} alt="" draggable="false" />
+      <span className="mazo-onda" />
+      <span className="mazo-onda mazo-onda-2" />
+      <img className="mazo-cabeza" src={imgMazo} alt="" draggable="false" />
+    </div>
+  )
+}
+
 export default function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
@@ -108,6 +123,7 @@ export default function LoginPage() {
   return (
     <>
       <LoginBackground />
+      <MazoJuez />
       <div className="stage">
       <a className="back-portal-btn" href={import.meta.env.VITE_PORTAL_URL || 'http://localhost:3000'} style={{ zIndex: 40, position: 'fixed', top: 18, left: 18, display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.55rem 1rem', borderRadius: 8, background: 'rgba(26,10,10,0.8)', border: '1px solid #3f3f46', color: '#c9a0a0', fontSize: '0.82rem', textDecoration: 'none', backdropFilter: 'blur(6px)' }}>
         <ArrowLeft className="h-4 w-4" /> Volver al portal

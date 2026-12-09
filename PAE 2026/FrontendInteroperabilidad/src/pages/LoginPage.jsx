@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { Eye, EyeOff, User, Shield } from 'lucide-react'
+import sombraEdificio from '../assets/sombra-edificio.webp'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -363,6 +364,56 @@ export default function LoginPage() {
           transition: opacity 1.5s ease;
         }
         
+        /* SOMBRA DE LA CASA DE GOBIERNO */
+        .sombra-gobierno {
+          position: absolute;
+          left: 50%;
+          top: 59%;
+          width: min(960px, 92vw, 100vh);
+          transform: translate(-50%, -50%);
+          z-index: 2;
+          pointer-events: none;
+          opacity: ${bootComplete ? 1 : 0};
+          transition: opacity 2s ease 0.4s;
+          -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 98%);
+          mask-image: linear-gradient(to bottom, #000 45%, transparent 98%);
+        }
+        .sombra-gobierno img {
+          display: block;
+          width: 100%;
+          opacity: 0.2;
+          mix-blend-mode: screen;
+          filter: drop-shadow(0 0 28px rgba(0, 212, 255, 0.55));
+          animation: sombraFlota 10s ease-in-out infinite;
+          user-select: none;
+        }
+        /* Líneas de barrido: le dan el aspecto de holograma */
+        .sombra-gobierno::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: repeating-linear-gradient(to bottom, rgba(0, 212, 255, 0.07) 0 1px, transparent 1px 4px);
+          -webkit-mask-image: url(${sombraEdificio});
+          mask-image: url(${sombraEdificio});
+          -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+          animation: sombraBarrido 6s linear infinite;
+        }
+        @keyframes sombraFlota {
+          0%, 100% { transform: translateY(0); opacity: 0.18; }
+          50% { transform: translateY(-8px); opacity: 0.26; }
+        }
+        @keyframes sombraBarrido {
+          to { background-position: 0 40px; }
+        }
+        @media (max-width: 640px) {
+          .sombra-gobierno { top: 50%; width: 118vw; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .sombra-gobierno img,
+          .sombra-gobierno::after { animation: none; }
+        }
+
         /* BOOT SCREEN */
         .boot-screen {
           position: absolute;
@@ -998,6 +1049,11 @@ export default function LoginPage() {
       `}</style>
 
       <canvas id="net" ref={canvasRef} />
+
+      {/* Sombra holográfica de una casa de gobierno detrás del acceso */}
+      <div className="sombra-gobierno" aria-hidden="true">
+        <img src={sombraEdificio} alt="" draggable="false" />
+      </div>
 
       {/* BOOT SCREEN */}
       {!bootComplete && (
