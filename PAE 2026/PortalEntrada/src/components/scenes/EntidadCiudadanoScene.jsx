@@ -1,6 +1,10 @@
 import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import manoAbierta from '../../assets/escena/mano-abierta.webp'
+import manoAgarra from '../../assets/escena/mano-agarra.webp'
+import imgEntidad from '../../assets/escena/entidad.webp'
+import imgCiudadano from '../../assets/escena/ciudadano.webp'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -22,64 +26,21 @@ const suave = (t) => t * t * (3 - 2 * t)
 const lerp = (a, b, t) => a + (b - a) * t
 
 function Mano() {
+  // Mano robótica modelada en 3D: abierta y cerrando sobre la solapa.
   return (
-    <svg viewBox="0 0 220 120" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="ecManoTrazo" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#a78bfa" />
-          <stop offset="1" stopColor="#f9c3e0" />
-        </linearGradient>
-        <linearGradient id="ecManga" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="rgba(167,139,250,0)" />
-          <stop offset="1" stopColor="rgba(167,139,250,0.35)" />
-        </linearGradient>
-      </defs>
-      <rect x="0" y="36" width="80" height="52" rx="10" fill="url(#ecManga)" stroke="url(#ecManoTrazo)" strokeWidth="2" />
-      <rect x="72" y="31" width="14" height="62" rx="6" className="ec-mano-puno" />
-      <g className="ec-mano-piel">
-        <rect x="82" y="36" width="60" height="54" rx="22" />
-        <rect x="118" y="34" width="90" height="15" rx="7.5" />
-        <rect x="122" y="50" width="96" height="15" rx="7.5" />
-        <rect x="120" y="66" width="86" height="14" rx="7" />
-        <rect x="116" y="81" width="70" height="12" rx="6" />
-        <rect className="ec-pulgar" x="100" y="20" width="58" height="15" rx="7.5" transform="rotate(-26 100 34)" />
-      </g>
-      <path d="M150 41.5h4M156 57.5h4M152 73h4" stroke="rgba(243,238,255,0.35)" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
+    <>
+      <img className="ec-mano-img" src={manoAbierta} alt="" draggable="false" />
+      <img className="ec-mano-img ec-mano-agarre" src={manoAgarra} alt="" draggable="false" />
+    </>
   )
 }
 
 function IlustracionEntidad() {
-  return (
-    <svg viewBox="0 0 160 120" aria-hidden="true" focusable="false">
-      <ellipse cx="80" cy="110" rx="62" ry="6" fill="rgba(167,139,250,0.25)" />
-      <path d="M80 4v12" stroke="#c4b5fd" strokeWidth="2" strokeLinecap="round" />
-      <path className="ec-bandera" d="M81 5h18l-5 4 5 4H81z" fill="#f472b6" />
-      <path d="M80 16 134 42H26z" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="80" cy="32" r="5" fill="none" stroke="#e8cf9a" strokeWidth="2" />
-      <rect x="30" y="42" width="100" height="8" rx="2" fill="rgba(167,139,250,0.3)" stroke="#a78bfa" strokeWidth="2" />
-      {[38, 60, 88, 110].map((x) => (
-        <rect key={x} x={x} y="52" width="12" height="38" rx="2" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" strokeWidth="2" />
-      ))}
-      <rect className="ec-puerta" x="73" y="66" width="14" height="24" rx="7" fill="#e8cf9a" opacity="0.85" />
-      <rect x="26" y="92" width="108" height="7" rx="2" fill="rgba(167,139,250,0.3)" stroke="#a78bfa" strokeWidth="2" />
-      <rect x="18" y="100" width="124" height="7" rx="2" fill="rgba(167,139,250,0.2)" stroke="#a78bfa" strokeWidth="2" />
-    </svg>
-  )
+  return <img className="ec-ilus" src={imgEntidad} alt="" draggable="false" />
 }
 
 function IlustracionCiudadano() {
-  return (
-    <svg viewBox="0 0 160 120" aria-hidden="true" focusable="false">
-      <ellipse cx="74" cy="110" rx="56" ry="6" fill="rgba(244,114,182,0.25)" />
-      <circle cx="66" cy="34" r="16" fill="rgba(244,114,182,0.2)" stroke="#f472b6" strokeWidth="2" />
-      <path d="M34 108c0-30 14-46 32-46s32 16 32 46z" fill="rgba(244,114,182,0.16)" stroke="#f472b6" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M90 78c8-2 14-8 18-14" fill="none" stroke="#f472b6" strokeWidth="2" strokeLinecap="round" />
-      <rect x="104" y="36" width="30" height="46" rx="6" fill="#140d24" stroke="#f9a8d4" strokeWidth="2" />
-      <path className="ec-estrella-movil" d="M119 47l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="#e8cf9a" />
-      <path d="M111 70h16M111 75h10" stroke="rgba(249,168,212,0.55)" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  )
+  return <img className="ec-ilus ec-ilus-ciu" src={imgCiudadano} alt="" draggable="false" />
 }
 
 export default function EntidadCiudadanoScene() {
@@ -98,7 +59,7 @@ export default function EntidadCiudadanoScene() {
         const luz = q('luz')
         const manoI = q('mano-i')
         const manoD = q('mano-d')
-        const pulgares = root.querySelectorAll('.ec-pulgar')
+        const agarres = root.querySelectorAll('.ec-mano-agarre')
         const ent = q('ent')
         const ciu = q('ciu')
 
@@ -147,11 +108,11 @@ export default function EntidadCiudadanoScene() {
           const e = suave(estado.entra)
           const x = lerp(ini.x, fin.x, e) - estado.sale * vw * 0.6
           const y = lerp(ini.y, fin.y, e) - estado.sale * vh * 0.18
-          const rot = -phi * 0.28 - (1 - e) * 10 - estado.sale * 20
+          const rot = -phi * 0.12 - (1 - e) * 8 - estado.sale * 12
           const op = estado.entra > 0.001 ? 1 - estado.sale : 0
           gsap.set(manoI, { x, y, rotation: rot, opacity: op })
           gsap.set(manoD, { x: -x, y, rotation: -rot, opacity: op })
-          gsap.set(pulgares, { rotation: 22 * estado.agarra, svgOrigin: '100 34' })
+          gsap.set(agarres, { opacity: estado.agarra })
         }
         const paso = { onUpdate: aplicar }
 

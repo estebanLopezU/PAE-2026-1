@@ -1746,35 +1746,32 @@ html.lenis, html.lenis body { height: auto; }
 .ec-solapa-i::after { right: 0; }
 .ec-solapa-d::after { left: 0; }
 
-/* ---------- Manos de luz ---------- */
+/* ---------- Manos robóticas (modeladas en 3D) ---------- */
 .ec-mano {
-  --mw: calc(var(--s) * 1.15);
+  --mw: calc(var(--s) * 1.85);
   position: absolute;
   top: var(--caja-y);
   left: 50%;
   z-index: 5;
   width: var(--mw);
-  height: calc(var(--mw) * 0.5454);
-  margin-top: calc(var(--mw) * -0.2727);
+  height: calc(var(--mw) * 0.41);
+  margin-top: calc(var(--mw) * -0.205);
   opacity: 0;
   pointer-events: none;
-  filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.45));
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 16px rgba(167, 139, 250, 0.35));
   will-change: transform, opacity;
 }
-.ec-mano svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.ec-mano-i { margin-left: calc(var(--mw) * -1); transform-origin: 100% 50%; }
-.ec-mano-d { margin-left: 0; transform-origin: 0% 50%; }
-.ec-mano-d svg { transform: scaleX(-1); }
-.ec-mano-piel rect {
-  fill: rgba(243, 238, 255, 0.1);
-  stroke: url(#ecManoTrazo);
-  stroke-width: 2.2;
+.ec-mano-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
 }
-.ec-mano-puno {
-  fill: rgba(167, 139, 250, 0.35);
-  stroke: #c4b5fd;
-  stroke-width: 2;
-}
+.ec-mano-agarre { opacity: 0; }
+.ec-mano-i { margin-left: calc(var(--mw) * -0.988); transform-origin: 98.8% 50%; }
+.ec-mano-d { margin-left: calc(var(--mw) * -0.012); transform-origin: 1.2% 50%; }
+.ec-mano-d .ec-mano-img { transform: scaleX(-1); }
 
 /* ---------- Entidad y ciudadano ---------- */
 .ec-tarjeta {
@@ -1799,7 +1796,17 @@ html.lenis, html.lenis body { height: auto; }
   border: 1px solid rgba(244, 114, 182, 0.55);
   box-shadow: 0 18px 50px -18px rgba(244, 114, 182, 0.7);
 }
-.ec-tarjeta svg { width: 100%; height: auto; display: block; }
+.ec-ilus {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.5));
+  animation: ecFlota 5s ease-in-out infinite;
+}
+.ec-ilus-ciu { animation-delay: -2.5s; }
+@keyframes ecFlota { 50% { transform: translateY(-5px); } }
 .ec-tag {
   margin-top: 0.5rem;
   font-family: var(--font-display);
@@ -1840,10 +1847,6 @@ html.lenis, html.lenis body { height: auto; }
   text-transform: uppercase;
   color: var(--gold);
 }
-.ec-bandera { transform-origin: 81px 9px; animation: ecBandera 2.4s ease-in-out infinite; }
-@keyframes ecBandera { 50% { transform: scaleX(0.82) skewY(4deg); } }
-.ec-estrella-movil { transform-origin: 119px 55px; animation: ecLatido 1.8s ease-in-out infinite; }
-@keyframes ecLatido { 50% { transform: scale(1.25); } }
 
 .ec-ciu-txt { color: var(--govstake); }
 /* Burbuja de "escribiendo": el ciudadano está opinando */
@@ -2010,6 +2013,7 @@ html.lenis, html.lenis body { height: auto; }
     --s: min(36vw, 170px);
     --cw: min(42vw, 190px);
   }
+  .ec-mano { --mw: calc(var(--s) * 1.55); }
   .ec-intro { top: 13svh; }
   .ec-mensaje { bottom: 5svh; gap: 0.6rem; }
   .ec-titulo { font-size: clamp(1.25rem, min(6.4vw, 3.6svh), 1.8rem); }
@@ -2040,7 +2044,6 @@ html.lenis, html.lenis body { height: auto; }
   .ec-mensaje { position: static; transform: none; margin: 0; }
   .ec-mensaje { grid-column: 1 / -1; width: auto; }
   .ec-ent { --nota: 4; }
-  .ec-bandera,
-  .ec-estrella-movil,
+  .ec-ilus,
   .ec-escribe span { animation: none !important; }
 }
