@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertOctagon, AlertTriangle, ArrowRight, CheckCircle2, Info, ListTodo } from 'lucide-react'
+import { useAuth } from '../../contexts/AuthContext'
+import { AlertOctagon, AlertTriangle, ArrowRight, CheckCircle2, Info, ListTodo, Plus } from 'lucide-react'
 
 export const NIVELES = {
   critical: { etiqueta: 'Urgente', color: '#ef4444', icono: AlertOctagon },
@@ -18,6 +19,8 @@ const FILTROS = [
 export default function BandejaAcciones({ acciones = [] }) {
   const [filtro, setFiltro] = useState('todas')
   const [todas, setTodas] = useState(false)
+  const { isAdmin } = useAuth()
+  const admin = isAdmin()
   const conteo = useMemo(() => acciones.reduce((c, a) => ({ ...c, [a.nivel]: (c[a.nivel] || 0) + 1 }), {}), [acciones])
   const filtradas = filtro === 'todas' ? acciones : acciones.filter((a) => a.nivel === filtro)
   const visibles = todas ? filtradas : filtradas.slice(0, 6)
@@ -60,6 +63,10 @@ export default function BandejaAcciones({ acciones = [] }) {
           {visibles.map((a, i) => {
             const n = NIVELES[a.nivel] || NIVELES.info
             const Icono = n.icono
+            // Quien solo consulta no crea registros: ve la lista filtrada por el actor.
+            const puedeCrear = a.crea && admin
+            const destino = a.crea && !admin ? a.ruta.replace('&nuevo=1', '') : a.ruta
+            const texto = a.crea && !admin ? 'Ver' : a.boton || 'Abrir'
             return (
               <li
                 key={a.id}
@@ -77,11 +84,12 @@ export default function BandejaAcciones({ acciones = [] }) {
                   <p className="mt-0.5 text-xs text-[#a1a1aa]">{a.detalle}</p>
                 </div>
                 <Link
-                  to={a.ruta}
-                  className="gs-foco mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#3f3f46] px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#d4d4d8] hover:border-[color:var(--acento)] hover:text-white"
-                  aria-label={`Abrir: ${a.titulo}`}
+                  to={destino}
+                  className={`gs-foco mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider hover:text-white ${puedeCrear ? 'border-[color:var(--acento)]/60 bg-[color:var(--acento)]/10 text-white' : 'border-[#3f3f46] text-[#d4d4d8] hover:border-[color:var(--acento)]'}`}
+                  aria-label={`${texto}: ${a.titulo}`}
                 >
-                  Abrir <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  {puedeCrear && <Plus className="h-3 w-3" aria-hidden="true" />}
+                  {texto} <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </li>
             )

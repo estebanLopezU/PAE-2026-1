@@ -96,6 +96,9 @@ def test_la_bandeja_ordena_por_gravedad_y_no_inventa_valoraciones(api):
     assert f"sin-contacto-{api.ids['veeduria']}" not in ids
     combinado = next(a for a in acciones if a["id"] == f"sin-compromiso-{api.ids['veeduria']}")
     assert "ni interacciones" in combinado["titulo"]
+    # El botón lleva a crear el compromiso con ese actor ya elegido.
+    assert combinado["ruta"] == f"/compromisos?actor={api.ids['veeduria']}&nuevo=1"
+    assert combinado["crea"] is True and combinado["boton"] == "Crear compromiso"
     assert f"valoracion-{api.ids['medios']}" in ids
     assert acciones[-1]["id"] == "piloto" and "1 entidad espera" in acciones[-1]["titulo"]
     assert not any(a["actor_id"] == api.ids["entidad"] for a in acciones)

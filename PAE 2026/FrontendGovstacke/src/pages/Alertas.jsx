@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { RefreshCw, AlertTriangle, Check, CheckCheck, BellRing, ScanSearch } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
+import FiltroActor, { useActorDeLaUrl } from '../components/common/FiltroActor'
 import { alertasApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import { NIVELES_ALERTA, fechaCorta } from '../constants/actores'
@@ -61,10 +62,13 @@ export default function Alertas() {
   }
 
   const pendientes = items.filter((a) => !a.leida).length
+  const { actor: actorUrl, quitar: quitarActor } = useActorDeLaUrl({ listo: false })
+  const nombreActorUrl = actorUrl ? items.find((a) => String(a.actor_id) === actorUrl)?.actor_nombre || `Actor #${actorUrl}` : ''
   const visibles = useMemo(() => {
-    const lista = soloPendientes ? items.filter((a) => !a.leida) : items
+    const delActor = actorUrl ? items.filter((a) => String(a.actor_id) === actorUrl) : items
+    const lista = soloPendientes ? delActor.filter((a) => !a.leida) : delActor
     return [...lista].sort((a, b) => (ORDEN[a.nivel] ?? 3) - (ORDEN[b.nivel] ?? 3))
-  }, [items, soloPendientes])
+  }, [items, soloPendientes, actorUrl])
 
   return (
     <div className="space-y-6">
@@ -104,6 +108,8 @@ export default function Alertas() {
           <p role="status" className="flex items-center gap-2 text-sm text-[#6ee7b7]"><Check className="h-4 w-4" /> {aviso}</p>
         </GlassCard>
       )}
+
+      <FiltroActor nombre={nombreActorUrl} onQuitar={quitarActor} />
 
       {!loading && items.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-xs">

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { RefreshCw, AlertTriangle, Plus, X, Save, Trash2 } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
+import FiltroActor, { useActorDeLaUrl } from '../components/common/FiltroActor'
 import { relacionamientosApi, actorsApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import { TIPOS_RELACIONAMIENTO, fechaCorta } from '../constants/actores'
@@ -39,6 +40,16 @@ export default function Relacionamientos() {
 
   useEffect(() => { load() }, [])
 
+  // Llegada desde el tablero: filtra por el actor y, si se pidió, abre el registro con él elegido.
+  const abrirNuevo = useCallback((actorId) => {
+    if (!admin) return
+    setErrorForm('')
+    setForm({ ...FORM_VACIO, actor_id: String(actorId || '') })
+    setShowModal(true)
+  }, [admin])
+  const { actor: actorUrl, quitar: quitarActor } = useActorDeLaUrl({ listo: !loading && actores.length > 0, alAbrirNuevo: abrirNuevo })
+  const nombreActorUrl = actorUrl ? actores.find((a) => String(a.id) === actorUrl)?.nombre || `Actor #${actorUrl}` : ''
+
   const handleCreate = async (e) => {
     e.preventDefault()
     setErrorForm('')
@@ -76,7 +87,8 @@ export default function Relacionamientos() {
   }
 
   const conRegistros = actores.filter((a) => items.some((r) => r.actor_id === a.id))
-  const visibles = filtroActor ? items.filter((r) => String(r.actor_id) === filtroActor) : items
+  const actorVisible = actorUrl || filtroActor
+  const visibles = actorVisible ? items.filter((r) => String(r.actor_id) === actorVisible) : items
 
   return (
     <div className="space-y-6">
@@ -104,7 +116,9 @@ export default function Relacionamientos() {
         </GlassCard>
       )}
 
-      {!loading && conRegistros.length > 1 && (
+      <FiltroActor nombre={nombreActorUrl} onQuitar={quitarActor} />
+
+      {!loading && !actorUrl && conRegistros.length > 1 && (
         <label className="flex flex-wrap items-center gap-2 text-xs text-[#a1a1aa]">
           Ver interacciones de
           <select value={filtroActor} onChange={(e) => setFiltroActor(e.target.value)} className="rounded-lg border border-[#3f3f46] bg-black/40 px-3 py-1.5 text-xs text-white outline-none focus:border-[#ef4444]">
@@ -119,7 +133,14 @@ export default function Relacionamientos() {
           <RefreshCw className="h-6 w-6 animate-spin text-[#ef4444]" />
         </GlassCard>
       ) : visibles.length === 0 ? (
-        <GlassCard className="p-14 text-center text-sm text-[#a1a1aa]">No hay interacciones registradas.</GlassCard>
+        <GlassCard className="flex flex-col items-center gap-3 p-14 text-center text-sm text-[#a1a1aa]">
+          <p>{actorUrl ? `Aún no hay interacciones registradas con ${nombreActorUrl}.` : 'No hay interacciones registradas.'}</p>
+          {admin && (
+            <button onClick={() => abrirNuevo(actorUrl)} className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#ef4444] to-[#f97316] px-4 py-2 text-xs font-black tracking-wider text-[#1a0505]">
+              <Plus className="h-4 w-4" /> {actorUrl ? `REGISTRAR CONTACTO CON ${nombreActorUrl.toUpperCase()}` : 'REGISTRAR LA PRIMERA'}
+            </button>
+          )}
+        </GlassCard>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visibles.map((r) => (

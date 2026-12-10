@@ -146,12 +146,15 @@ def acciones(ctx: Dict[str, Any], limite: int = 12) -> List[Dict[str, Any]]:
     ahora = ctx["ahora"]
     salida: List[Dict[str, Any]] = []
 
-    def agregar(clave, nivel, titulo, detalle, fila=None, ruta="/dashboard", orden=0):
+    def agregar(clave, nivel, titulo, detalle, fila=None, ruta="/dashboard", orden=0, boton="Ver", crea=False, extra=""):
+        # La ruta lleva al actor concreto; con `crea` la página abre el formulario con él ya elegido.
+        if fila:
+            ruta += f"?actor={fila['id']}" + ("&nuevo=1" if crea else "") + extra
         salida.append({
             "id": clave, "nivel": nivel, "titulo": titulo, "detalle": detalle,
             "actor_id": fila["id"] if fila else None,
             "actor_nombre": fila["nombre"] if fila else None,
-            "ruta": ruta, "_orden": orden,
+            "ruta": ruta, "boton": boton, "crea": crea, "_orden": orden,
         })
 
     pendientes_valorar = 0
@@ -159,7 +162,8 @@ def acciones(ctx: Dict[str, Any], limite: int = 12) -> List[Dict[str, Any]]:
         for c in f["vencidos"]:
             dias = _dias(c.fecha_vencimiento, ahora) or 0
             agregar(f"vencido-{c.id}", "critical", f"Compromiso vencido con {f['nombre']}",
-                    f"«{c.titulo}» venció hace {_plural(dias, 'día')}.", f, "/compromisos", -dias)
+                    f"«{c.titulo}» venció hace {_plural(dias, 'día')}.", f, "/compromisos", -dias,
+                    boton="Ver vencido", extra="&filtro=vencidos")
         for c in f["activos"]:
             if c in f["vencidos"] or not c.fecha_vencimiento:
                 continue
@@ -167,12 +171,12 @@ def acciones(ctx: Dict[str, Any], limite: int = 12) -> List[Dict[str, Any]]:
             if 0 <= faltan <= 7:
                 agregar(f"vence-{c.id}", "warning", f"Compromiso por vencer con {f['nombre']}",
                         f"«{c.titulo}» vence en {_plural(faltan, 'día')}." if faltan else f"«{c.titulo}» vence hoy.",
-                        f, "/compromisos", faltan)
+                        f, "/compromisos", faltan, boton="Ver compromiso")
         criticas = [a for a in f["actor"].alertas if not a.leida and a.nivel == "critical"]
         if criticas:
             agregar(f"alerta-{f['id']}", "critical", f"Alerta crítica: {f['nombre']}",
                     criticas[0].titulo + (f" (y {_plural(len(criticas) - 1, 'más', 'más')})" if len(criticas) > 1 else ""),
-                    f, "/alertas", -len(criticas))
+                    f, "/alertas", -len(criticas), boton="Ver alerta")
         if not f["valorado"]:
             pendientes_valorar += 1
             continue
@@ -182,22 +186,26 @@ def acciones(ctx: Dict[str, Any], limite: int = 12) -> List[Dict[str, Any]]:
         if sin_compromiso and nunca_contactado:
             # Un solo aviso por actor cuando le faltan las dos cosas.
             agregar(f"sin-compromiso-{f['id']}", "warning", f"{f['nombre']}: definitivo sin compromiso ni interacciones",
-                    "Reúne poder, legitimidad y urgencia, pero no hay compromiso activo ni contacto registrado.", f, "/compromisos")
+                    "Reúne poder, legitimidad y urgencia, pero no hay compromiso activo ni contacto registrado.", f, "/compromisos",
+                    boton="Crear compromiso", crea=True)
         elif sin_compromiso:
             agregar(f"sin-compromiso-{f['id']}", "warning", f"{f['nombre']} es definitivo y no tiene compromiso activo",
-                    "Reúne poder, legitimidad y urgencia: conviene acordar un compromiso concreto.", f, "/compromisos")
+                    "Reúne poder, legitimidad y urgencia: conviene acordar un compromiso concreto.", f, "/compromisos",
+                    boton="Crear compromiso", crea=True)
         elif nunca_contactado:
             agregar(f"sin-contacto-{f['id']}", "warning", f"Sin interacciones registradas con {f['nombre']}",
-                    f"Es un actor {NOMBRE_GRUPO[f['grupo']]} y aún no tiene ninguna interacción.", f, "/relacionamientos")
+                    f"Es un actor {NOMBRE_GRUPO[f['grupo']]} y aún no tiene ninguna interacción.", f, "/relacionamientos",
+                    boton="Registrar contacto", crea=True)
         if f["grupo"] in ("definitivo", "expectante"):
             if dias is not None and dias > 90:
                 agregar(f"sin-contacto-{f['id']}", "info", f"{f['nombre']} lleva {dias} días sin contacto",
-                        "Programa una reunión o consulta para no perder la relación.", f, "/relacionamientos", -dias)
+                        "Programa una reunión o consulta para no perder la relación.", f, "/relacionamientos", -dias,
+                        boton="Registrar contacto", crea=True)
         v = f["actor"].variables
         edad = _dias(v.evaluado_en, ahora) if v else None
         if edad is not None and edad > 180:
             agregar(f"valoracion-{f['id']}", "info", f"Valoración desactualizada de {f['nombre']}",
-                    f"Se valoró hace {edad} días; revisa si su poder, legitimidad o urgencia cambiaron.", f, "/matriz", -edad)
+                    f"Se valoró hace {edad} días; revisa si su poder, legitimidad o urgencia cambiaron.", f, "/matriz", -edad, boton="Revisar")
 
     salida.sort(key=lambda a: (PESO_NIVEL[a["nivel"]], a["_orden"]))
     salida = salida[:limite]
@@ -206,7 +214,7 @@ def acciones(ctx: Dict[str, Any], limite: int = 12) -> List[Dict[str, Any]]:
             "id": "piloto", "nivel": "info",
             "titulo": f"{_plural(pendientes_valorar, 'entidad espera', 'entidades esperan')} valoración",
             "detalle": "Se valorarán en la prueba piloto con ciudadanos; mientras tanto no reciben puntaje.",
-            "actor_id": None, "actor_nombre": None, "ruta": "/mitchell", "_orden": 0,
+            "actor_id": None, "actor_nombre": None, "ruta": "/mitchell", "boton": "Ver", "crea": False, "_orden": 0,
         })
     for a in salida:
         a.pop("_orden", None)

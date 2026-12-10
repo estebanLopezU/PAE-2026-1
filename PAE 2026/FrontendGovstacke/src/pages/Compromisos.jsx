@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Plus, RefreshCw, AlertTriangle, X, Trash2, CalendarClock } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
+import FiltroActor, { useActorDeLaUrl } from '../components/common/FiltroActor'
 import { compromisosApi, actorsApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import { ESTADOS_COMPROMISO, estaVencido, fechaCorta } from '../constants/actores'
@@ -41,6 +42,17 @@ export default function Compromisos() {
   }
 
   useEffect(() => { load() }, [])
+
+  // Llegada desde el tablero: filtra por el actor y, si se pidió, abre el formulario con él elegido.
+  const abrirNuevo = useCallback((actorId) => {
+    if (!admin) return
+    setErrorForm('')
+    setForm({ ...FORM_VACIO, actor_id: String(actorId || '') })
+    setShowModal(true)
+  }, [admin])
+  const { actor: actorUrl, quitar: quitarActor, filtro: filtroUrl } = useActorDeLaUrl({ listo: !loading && actores.length > 0, alAbrirNuevo: abrirNuevo })
+  useEffect(() => { if (filtroUrl) setFiltro(filtroUrl) }, [filtroUrl])
+  const nombreActorUrl = actorUrl ? actores.find((a) => String(a.id) === actorUrl)?.nombre || `Actor #${actorUrl}` : ''
 
   const handleCreate = async (e) => {
     e.preventDefault()
@@ -97,7 +109,9 @@ export default function Compromisos() {
     return n
   }, [items, vencidos])
 
-  const visibles = items.filter((c) => (filtro === 'todos' ? true : filtro === 'vencidos' ? estaVencido(c) : c.estado === filtro))
+  const visibles = items
+    .filter((c) => !actorUrl || String(c.actor_id) === actorUrl)
+    .filter((c) => (filtro === 'todos' ? true : filtro === 'vencidos' ? estaVencido(c) : c.estado === filtro))
   const filtros = [['todos', 'Todos'], ...Object.entries(ESTADOS_COMPROMISO).map(([k, v]) => [k, v.label]), ['vencidos', 'Vencidos']]
 
   return (
@@ -126,6 +140,8 @@ export default function Compromisos() {
         </GlassCard>
       )}
 
+      <FiltroActor nombre={nombreActorUrl} onQuitar={quitarActor} />
+
       {!loading && items.length > 0 && (
         <div className="flex flex-wrap gap-2 text-xs">
           {filtros.map(([clave, texto]) => (
@@ -146,8 +162,17 @@ export default function Compromisos() {
           <RefreshCw className="h-6 w-6 animate-spin text-[#ef4444]" />
         </GlassCard>
       ) : visibles.length === 0 ? (
-        <GlassCard className="p-14 text-center text-sm text-[#a1a1aa]">
-          {items.length === 0 ? 'No hay compromisos registrados.' : 'Ningún compromiso coincide con este filtro.'}
+        <GlassCard className="flex flex-col items-center gap-3 p-14 text-center text-sm text-[#a1a1aa]">
+          <p>
+            {actorUrl
+              ? `${nombreActorUrl} aún no tiene compromisos${filtro !== 'todos' ? ' en este filtro' : ''}.`
+              : items.length === 0 ? 'No hay compromisos registrados.' : 'Ningún compromiso coincide con este filtro.'}
+          </p>
+          {admin && (
+            <button onClick={() => abrirNuevo(actorUrl)} className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#ef4444] to-[#f97316] px-4 py-2 text-xs font-black tracking-wider text-[#1a0505]">
+              <Plus className="h-4 w-4" /> {actorUrl ? `CREAR COMPROMISO CON ${nombreActorUrl.toUpperCase()}` : 'REGISTRAR EL PRIMERO'}
+            </button>
+          )}
         </GlassCard>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
