@@ -14,6 +14,7 @@ import {
   ArrowRight,
   Share2,
   History,
+  FileText,
 } from 'lucide-react'
 import {
   BarChart,
@@ -34,6 +35,14 @@ import Medidor from '../components/dashboard/Medidor'
 import RedActores, { GRUPOS, grupoDe, sinValorar } from '../components/dashboard/RedActores'
 import Actividad from '../components/dashboard/Actividad'
 import CicloGobernanza from '../components/dashboard/CicloGobernanza'
+import VistaDatos from '../components/common/VistaDatos'
+import BandejaAcciones from '../components/inteligencia/BandejaAcciones'
+import ResumenInteligente from '../components/inteligencia/ResumenInteligente'
+import Pulso from '../components/inteligencia/Pulso'
+import VennMitchell from '../components/inteligencia/VennMitchell'
+import SemaforoRiesgo from '../components/inteligencia/SemaforoRiesgo'
+import MapaDepartamentos from '../components/inteligencia/MapaDepartamentos'
+import VozCiudadana from '../components/inteligencia/VozCiudadana'
 import { useAuth } from '../contexts/AuthContext'
 import { construirActividad } from '../services/actividad'
 import { ESTADOS_COMPROMISO, etiquetaTipo } from '../constants/actores'
@@ -132,15 +141,25 @@ export default function Dashboard() {
   const [eventos, setEventos] = useState([])
   const [actualizado, setActualizado] = useState(null)
   const [listo, setListo] = useState(false)
+  const [intel, setIntel] = useState(null)
+  const [linea, setLinea] = useState({ fotos: [], total_actores: 0 })
 
   const load = async (silencioso = false) => {
     if (silencioso) setRefrescando(true)
     else setLoading(true)
     setError('')
     try {
-      const [dashRes, mapaRes] = await Promise.all([dashboardApi.get(), matrizApi.mapa()])
+      // La inteligencia es complementaria: si falla, el tablero base se muestra igual.
+      const [dashRes, mapaRes, intelRes, lineaRes] = await Promise.all([
+        dashboardApi.get(),
+        matrizApi.mapa(),
+        dashboardApi.inteligencia().catch(() => null),
+        dashboardApi.lineaTiempo().catch(() => null),
+      ])
       setData(dashRes.data)
       setMapa(mapaRes.data?.items || [])
+      setIntel(intelRes?.data || null)
+      if (lineaRes?.data) setLinea(lineaRes.data)
       setActualizado(new Date())
     } catch {
       setError('No se pudo cargar el dashboard. Verifica que el microservicio GOVStake esté activo.')
@@ -230,15 +249,37 @@ export default function Dashboard() {
             {actualizado && <span>· actualizado a las {actualizado.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}</span>}
           </p>
         </div>
-        <button
-          onClick={() => load(true)}
-          disabled={refrescando}
-          className="flex items-center gap-2 rounded-lg border border-[#3f3f46] bg-white/5 px-4 py-2 text-xs font-bold text-[#d4d4d8] transition-all hover:border-[#ef4444]/50 hover:text-white disabled:opacity-60"
-        >
-          <RefreshCw className={`h-4 w-4 ${refrescando ? 'animate-spin' : ''}`} aria-hidden="true" />
-          {refrescando ? 'ACTUALIZANDO' : 'ACTUALIZAR'}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/informe"
+            className="gs-foco flex items-center gap-2 rounded-lg border border-[#ef4444]/50 bg-[#ef4444]/10 px-4 py-2 text-xs font-bold text-[#fecaca] transition-all hover:bg-[#ef4444]/20 hover:text-white"
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" /> INFORME PDF
+          </Link>
+          <button
+            onClick={() => load(true)}
+            disabled={refrescando}
+            className="gs-foco flex items-center gap-2 rounded-lg border border-[#3f3f46] bg-white/5 px-4 py-2 text-xs font-bold text-[#d4d4d8] transition-all hover:border-[#ef4444]/50 hover:text-white disabled:opacity-60"
+          >
+            <RefreshCw className={`h-4 w-4 ${refrescando ? 'animate-spin' : ''}`} aria-hidden="true" />
+            {refrescando ? 'ACTUALIZANDO' : 'ACTUALIZAR'}
+          </button>
+        </div>
       </div>
+
+      {intel && (
+        <>
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+            <GlassCard className="animate-rise p-5 xl:col-span-2">
+              <BandejaAcciones acciones={intel.acciones} />
+            </GlassCard>
+            <GlassCard className="animate-rise p-5" style={{ animationDelay: '90ms' }}>
+              <ResumenInteligente resumen={intel.resumen} anomalias={intel.anomalias} />
+            </GlassCard>
+          </div>
+          <Pulso tendencias={intel.tendencias} />
+        </>
+      )}
 
       <CicloGobernanza
         actores={total}
@@ -355,6 +396,27 @@ export default function Dashboard() {
         )}
       </GlassCard>
 
+      {intel && (
+        <>
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+            <GlassCard revela className="p-6 xl:col-span-2">
+              <VennMitchell fotos={linea.fotos} totalActores={linea.total_actores || total} />
+            </GlassCard>
+            <GlassCard revela className="p-6">
+              <SemaforoRiesgo riesgo={intel.riesgo} listo={listo} />
+            </GlassCard>
+          </div>
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+            <GlassCard revela className="p-6 xl:col-span-2">
+              <MapaDepartamentos departamentos={intel.departamentos} />
+            </GlassCard>
+            <GlassCard revela className="p-6">
+              <VozCiudadana voz={intel.voz_ciudadana} listo={listo} />
+            </GlassCard>
+          </div>
+        </>
+      )}
+
       <GlassCard revela className="p-6">
         <Titulo icon={Share2}>Red de actores alrededor de la entidad</Titulo>
         <RedActores actores={mapa} />
@@ -366,6 +428,7 @@ export default function Dashboard() {
           {topPrioridad.length === 0 ? (
             <p className="py-10 text-center text-sm text-[#a1a1aa]">Sin datos</p>
           ) : (
+            <VistaDatos titulo="Top 5 por índice de priorización" columnas={[{ clave: 'nombre', etiqueta: 'Actor' }, { clave: 'indice', etiqueta: 'Índice' }]} filas={topPrioridad}>
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={topPrioridad} layout="vertical" margin={{ left: 10 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
@@ -379,6 +442,7 @@ export default function Dashboard() {
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
+            </VistaDatos>
           )}
         </GlassCard>
 
@@ -387,7 +451,11 @@ export default function Dashboard() {
           {valorados.length === 0 ? (
             <p className="py-10 text-center text-sm text-[#a1a1aa]">Sin actores valorados</p>
           ) : (
-            <>
+            <VistaDatos
+              titulo="Poder, interés e influencia de los actores valorados"
+              columnas={[{ clave: 'nombre', etiqueta: 'Actor' }, { clave: 'poder', etiqueta: 'Poder' }, { clave: 'interes', etiqueta: 'Interés' }, { clave: 'influencia', etiqueta: 'Influencia' }, { clave: 'riesgo_conflicto', etiqueta: 'Riesgo' }]}
+              filas={valorados}
+            >
               <ResponsiveContainer width="100%" height={250}>
                 <ScatterChart margin={{ top: 10, right: 20, bottom: 10, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
@@ -406,7 +474,7 @@ export default function Dashboard() {
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#f97316]" /> Riesgo de conflicto bajo o medio</span>
                 <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" /> Riesgo alto (70 o más)</span>
               </p>
-            </>
+            </VistaDatos>
           )}
         </GlassCard>
 
@@ -423,6 +491,7 @@ export default function Dashboard() {
               )}
             </div>
           ) : (
+            <VistaDatos titulo="Compromisos por estado" columnas={[{ clave: 'estado', etiqueta: 'Estado' }, { clave: 'total', etiqueta: 'Compromisos' }]} filas={porEstado}>
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={porEstado}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
@@ -432,6 +501,7 @@ export default function Dashboard() {
                 <Bar dataKey="total" name="Compromisos" fill="#ef4444" radius={[6, 6, 0, 0]} animationDuration={1100} />
               </BarChart>
             </ResponsiveContainer>
+            </VistaDatos>
           )}
         </GlassCard>
 

@@ -9,6 +9,7 @@ from ....database import get_db
 from ....modelo import ponderar
 from ....models import Actor, ActorVariables
 from ....services.alertas import sincronizar_alertas
+from ....services.inteligencia import foto_valoracion, historial_actor
 from ....schemas import ActorCreate, ActorUpdate, ActorList
 from ....security import get_current_user, require_admin
 from ....tipos_actor import listar_tipos, normalizar_tipo
@@ -115,6 +116,15 @@ def create_actor(
     return actor_to_dict(actor)
 
 
+@router.get("/{actor_id}/historial")
+def historial_de_actor(actor_id: int, db: Session = Depends(get_db), _=Depends(get_current_user)):
+    """Trazabilidad del actor: valoraciones, interacciones y compromisos en orden."""
+    actor = db.query(Actor).filter(Actor.id == actor_id).first()
+    if not actor:
+        raise HTTPException(status_code=404, detail="Actor no encontrado")
+    return {"actor_id": actor_id, "nombre": actor.nombre, "eventos": historial_actor(db, actor)}
+
+
 @router.put("/{actor_id}")
 def update_actor(
     actor_id: int,
@@ -173,6 +183,9 @@ def update_actor_variables(
     db.flush()
     actor.variables = variables
     sincronizar_alertas(db, actor)
+    foto = foto_valoracion(actor, variables.evaluado_por, variables.evaluado_en)
+    if foto is not None:
+        db.add(foto)
     db.commit()
     db.refresh(actor)
     return actor_to_dict(actor)

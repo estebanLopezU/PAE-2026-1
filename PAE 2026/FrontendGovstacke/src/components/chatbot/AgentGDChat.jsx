@@ -262,6 +262,20 @@ export default function AgentGDChat({ platform = 'govstake' }) {
     }
   }
 
+  // Preguntas sugeridas desde el tablero: abren el chat y se envían solas.
+  const enviarRef = useRef(enviar)
+  enviarRef.current = enviar
+  useEffect(() => {
+    const alPreguntar = (e) => {
+      const texto = String(e.detail || '').trim()
+      if (!texto) return
+      setOpen(true)
+      setTimeout(() => enviarRef.current?.(texto), 80)
+    }
+    window.addEventListener('agentgd:preguntar', alPreguntar)
+    return () => window.removeEventListener('agentgd:preguntar', alPreguntar)
+  }, [])
+
   const ir = (ruta) => {
     navigate(ruta)
     setOpen(false)

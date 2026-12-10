@@ -51,6 +51,11 @@ class Settings(BaseSettings):
     INTEROP_TIMEOUT_SECONDS: int = 30
     # Cada cuántas horas se sincroniza sola. 0 la desactiva (solo manual).
     INTEROP_SYNC_HORAS: int = 24
+    # Prueba piloto de evaluación ciudadana: mientras esté en False el
+    # formulario público no recibe valoraciones.
+    CIUDADANIA_PILOTO_ACTIVO: bool = False
+    # Mínimo de valoraciones para mostrar el promedio ciudadano de una entidad.
+    CIUDADANIA_MUESTRA_MINIMA: int = 3
 
     # CORS
     CORS_ORIGINS: list = ["http://localhost:3002", "http://localhost:3000", "http://localhost:5173"]

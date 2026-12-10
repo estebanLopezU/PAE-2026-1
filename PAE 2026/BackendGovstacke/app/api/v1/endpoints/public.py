@@ -10,13 +10,18 @@ aplicando minimizacion de datos (Ley 1581 de 2012):
 El resto de la API sigue protegida con JWT y el rate limiting global aplica.
 """
 
+import threading
+import time
+from collections import defaultdict, deque
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from ....database import get_db
-from ....models import Actor
+from ....config import get_settings
+from ....models import Actor, EvaluacionCiudadana
 from ....tipos_actor import etiqueta_tipo, listar_tipos, normalizar_tipo
 from ._helpers import actor_query, actor_to_dict
 
@@ -110,3 +115,81 @@ def resumen(db: Session = Depends(get_db)):
         "clasificacion_mitchell": mitchell,
         "por_nivel_prioridad": por_prioridad,
     }
+
+
+# ------------------------------------------------------------------
+# Participación ciudadana (prueba piloto)
+# ------------------------------------------------------------------
+# Por minimización no se guarda nada que identifique a quien evalúa. La IP
+# solo se usa en memoria para frenar envíos repetidos y nunca se persiste.
+
+ASPECTOS = {
+    "atencion": "Atención y trato",
+    "transparencia": "Transparencia",
+    "eficacia": "Resuelve lo que necesito",
+    "general": "Valoración general",
+}
+_VENTANA_S = 600
+_MAX_ENVIOS = 5
+_envios = defaultdict(deque)
+_candado_envios = threading.Lock()
+
+
+def _entidades_evaluables(db: Session):
+    return (
+        db.query(Actor)
+        .filter(Actor.is_active == True)  # noqa: E712
+        .filter((Actor.fuente != "manual") | (Actor.tipo == "entidad_publica"))
+        .order_by(Actor.nombre)
+        .all()
+    )
+
+
+def _permitir_envio(ip: str) -> bool:
+    ahora = time.monotonic()
+    with _candado_envios:
+        cola = _envios[ip]
+        while cola and ahora - cola[0] > _VENTANA_S:
+            cola.popleft()
+        if len(cola) >= _MAX_ENVIOS:
+            return False
+        cola.append(ahora)
+        return True
+
+
+class EvaluacionEntrada(BaseModel):
+    actor_id: int
+    calificacion: int = Field(ge=1, le=5)
+    aspecto: str = "general"
+    comentario: Optional[str] = Field(default=None, max_length=500)
+
+
+@router.get("/participacion")
+def estado_participacion(db: Session = Depends(get_db)):
+    """Estado del piloto y entidades que la ciudadanía puede valorar."""
+    activo = bool(get_settings().CIUDADANIA_PILOTO_ACTIVO)
+    return {
+        "piloto_activo": activo,
+        "aspectos": [{"clave": k, "etiqueta": v} for k, v in ASPECTOS.items()],
+        "entidades": [{"id": a.id, "nombre": a.nombre} for a in _entidades_evaluables(db)] if activo else [],
+    }
+
+
+@router.post("/evaluaciones", status_code=201)
+def registrar_evaluacion(datos: EvaluacionEntrada, request: Request, db: Session = Depends(get_db)):
+    """Recibe una valoración ciudadana anónima durante la prueba piloto."""
+    if not get_settings().CIUDADANIA_PILOTO_ACTIVO:
+        raise HTTPException(status_code=403, detail="La prueba piloto de evaluación ciudadana aún no está abierta.")
+    if datos.aspecto not in ASPECTOS:
+        raise HTTPException(status_code=422, detail="Aspecto no válido.")
+    ids = {a.id for a in _entidades_evaluables(db)}
+    if datos.actor_id not in ids:
+        raise HTTPException(status_code=404, detail="Entidad no disponible para evaluación.")
+    ip = request.client.host if request.client else "desconocida"
+    if not _permitir_envio(ip):
+        raise HTTPException(status_code=429, detail="Recibimos varias valoraciones seguidas. Intenta de nuevo en unos minutos.")
+    comentario = (datos.comentario or "").strip() or None
+    db.add(EvaluacionCiudadana(actor_id=datos.actor_id, calificacion=datos.calificacion,
+                               aspecto=datos.aspecto, comentario=comentario))
+    db.commit()
+    return {"ok": True, "mensaje": "Gracias. Tu valoración quedó registrada de forma anónima."}

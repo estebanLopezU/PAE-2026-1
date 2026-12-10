@@ -63,6 +63,7 @@ export const actorsApi = {
   create: (data) => api.post('/actors', data),
   update: (id, data) => api.put(`/actors/${id}`, data),
   updateVariables: (id, variables) => api.put(`/actors/${id}/variables`, variables),
+  historial: (id) => api.get(`/actors/${id}/historial`),
   delete: (id) => api.delete(`/actors/${id}`),
 }
 
@@ -124,6 +125,8 @@ export const relacionamientosApi = {
 // Dashboard API
 export const dashboardApi = {
   get: () => api.get('/dashboard'),
+  inteligencia: () => api.get('/dashboard/inteligencia'),
+  lineaTiempo: () => api.get('/dashboard/linea-tiempo'),
 }
 
 // Protocolo de participación API
@@ -139,3 +142,8 @@ export const reportesApi = {
 }
 
 export default api
+// Participación ciudadana (sin login): estado del piloto y envío anónimo.
+export const participacionApi = {
+  estado: () => api.get('/public/participacion'),
+  evaluar: (datos) => api.post('/public/evaluaciones', datos),
+}

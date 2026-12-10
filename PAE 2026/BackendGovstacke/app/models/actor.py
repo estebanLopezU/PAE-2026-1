@@ -38,3 +38,5 @@ class Actor(Base):
     compromisos = relationship("Compromiso", back_populates="actor", cascade="all, delete-orphan")
     alertas = relationship("Alerta", back_populates="actor", cascade="all, delete-orphan")
     relacionamientos = relationship("Relacionamiento", back_populates="actor", cascade="all, delete-orphan")
+    historial = relationship("HistorialValoracion", back_populates="actor", cascade="all, delete-orphan")
+    evaluaciones_ciudadanas = relationship("EvaluacionCiudadana", back_populates="actor", cascade="all, delete-orphan")

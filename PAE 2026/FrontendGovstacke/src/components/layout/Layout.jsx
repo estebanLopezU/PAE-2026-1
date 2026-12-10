@@ -14,9 +14,12 @@ import {
   ExternalLink,
   Menu,
   X,
+  Sun,
+  Moon,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import FondoVideo from './FondoVideo'
+import { useTema } from '../../contexts/tema'
 import AgentGDChat from '../chatbot/AgentGDChat'
 
 const NAV_ITEMS = [
@@ -37,6 +40,18 @@ export default function Layout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [tema, cambiarTema] = useTema()
+  const BotonTema = ({ className = '' }) => (
+    <button
+      type="button"
+      onClick={cambiarTema}
+      className={`gs-foco flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-[#a1a1aa] transition-all hover:bg-white/5 hover:text-white ${className}`}
+      aria-label={tema === 'claro' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}
+    >
+      {tema === 'claro' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+      {tema === 'claro' ? 'Modo oscuro' : 'Modo claro'}
+    </button>
+  )
 
   const handleLogout = () => {
     logout()
@@ -100,6 +115,7 @@ export default function Layout() {
             <p className="truncate text-[11px] uppercase tracking-wider text-[#a1a1aa]">{user?.role || 'viewer'}</p>
           </div>
         </div>
+        <BotonTema className="w-full" />
         <a
           href={import.meta.env.VITE_PORTAL_URL || 'http://localhost:3000'}
           className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-[#a1a1aa] transition-all hover:bg-white/5 hover:text-white"
@@ -119,8 +135,9 @@ export default function Layout() {
   )
 
   return (
-    <div className="relative flex min-h-screen bg-[#09090b]" onPointerMove={seguirCursor}>
-      <FondoVideo />
+    <div className="gs-app relative flex min-h-screen bg-[#09090b]" onPointerMove={seguirCursor}>
+      <a href="#contenido" className="gs-saltar">Saltar al contenido</a>
+      {tema !== 'claro' && <FondoVideo />}
       <div className="gs-fondo" aria-hidden="true" />
       {/* Sidebar desktop */}
       <aside className="sticky top-0 z-20 hidden h-screen w-64 shrink-0 self-start border-r border-[#3f3f46] bg-[#18181b]/80 backdrop-blur-xl lg:block">
@@ -135,6 +152,7 @@ export default function Layout() {
             <button
               onClick={() => setMobileOpen(false)}
               className="absolute right-3 top-4 text-[#a1a1aa] hover:text-white"
+              aria-label="Cerrar menú"
             >
               <X className="h-5 w-5" />
             </button>
@@ -146,14 +164,17 @@ export default function Layout() {
       {/* Contenido */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-4 border-b border-[#3f3f46] bg-[#18181b]/60 px-5 py-4 backdrop-blur-xl lg:hidden">
-          <button onClick={() => setMobileOpen(true)} className="text-[#a1a1aa] hover:text-white">
+          <button onClick={() => setMobileOpen(true)} className="gs-foco text-[#a1a1aa] hover:text-white" aria-label="Abrir menú">
             <Menu className="h-6 w-6" />
           </button>
-          <p className="font-mono text-sm font-bold tracking-widest text-white">
+          <p className="flex-1 font-mono text-sm font-bold tracking-widest text-white">
             GOV<span className="text-[#ef4444]">STAKE</span> 360
           </p>
+          <button type="button" onClick={cambiarTema} className="gs-foco rounded-lg p-2 text-[#a1a1aa] hover:text-white" aria-label={tema === 'claro' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}>
+            {tema === 'claro' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+          </button>
         </header>
-        <main className="flex-1 overflow-x-hidden p-5 lg:p-8">
+        <main id="contenido" tabIndex={-1} className="flex-1 overflow-x-hidden p-5 outline-none lg:p-8">
           {/* La clave hace que cada página entre con una transición suave. */}
           <div key={pathname} className="gs-pagina">
             <Outlet />

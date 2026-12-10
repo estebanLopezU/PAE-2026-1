@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from ....database import get_db
 from ....models import Actor, Alerta, Compromiso, Relacionamiento
 from ....security import get_current_user
+from ....services.inteligencia import inteligencia, linea_tiempo
 from ._helpers import actor_query, actor_to_dict
 
 
@@ -65,3 +66,14 @@ def dashboard(db: Session = Depends(get_db), _=Depends(get_current_user)):
         "mitchell_resumen": mitchell_resumen,
         "pendientes_evaluacion": pendientes_evaluacion,
     }
+
+@router.get("/inteligencia")
+def tablero_inteligente(db: Session = Depends(get_db), _=Depends(get_current_user)):
+    """Qué atender hoy, semáforo de riesgo, tendencias, territorio, voz ciudadana y resumen."""
+    return inteligencia(db)
+
+
+@router.get("/linea-tiempo")
+def tablero_linea_tiempo(db: Session = Depends(get_db), _=Depends(get_current_user)):
+    """Historial de valoraciones para recorrer la clasificación de Mitchell en el tiempo."""
+    return linea_tiempo(db)

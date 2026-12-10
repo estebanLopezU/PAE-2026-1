@@ -174,6 +174,16 @@ def _preparar_base_de_datos():
         usuarios = seed_usuarios(db)
         if usuarios:
             print(f"[GOVStake360] Seed de seguridad: {usuarios} usuarios creados (contraseñas hasheadas con bcrypt).")
+        # Primera foto del historial de valoraciones (no cambia ninguna valoración).
+        try:
+            from .services.inteligencia import sembrar_historial
+            fotos = sembrar_historial(db)
+            if fotos:
+                db.commit()
+                print(f"[GOVStake360] Historial de valoraciones iniciado con {fotos} actores valorados.")
+        except Exception as exc:  # el tablero sigue funcionando sin historial
+            db.rollback()
+            print(f"[GOVStake360] No se pudo iniciar el historial de valoraciones: {exc}")
     finally:
         db.close()
 

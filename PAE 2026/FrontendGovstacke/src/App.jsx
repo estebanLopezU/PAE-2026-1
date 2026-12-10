@@ -12,6 +12,8 @@ import Alertas from './pages/Alertas'
 import Protocolo from './pages/Protocolo'
 import Reportes from './pages/Reportes'
 import Fundamentos from './pages/Fundamentos'
+import InformeEjecutivo from './pages/InformeEjecutivo'
+import Participa from './pages/Participa'
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
@@ -31,6 +33,15 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/que-es-govstake" element={<Fundamentos publico />} />
+      <Route path="/participa" element={<Participa />} />
+      <Route
+        path="/informe"
+        element={
+          <ProtectedRoute>
+            <InformeEjecutivo />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/"
         element={

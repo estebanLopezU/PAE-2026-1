@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Plus, Search, RefreshCw, AlertTriangle, Trash2, Save, X, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Plus, Search, RefreshCw, AlertTriangle, Trash2, Save, X, ChevronLeft, ChevronRight, History } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
+import HistorialActor from '../components/inteligencia/HistorialActor'
 import { actorsApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import { TIPOS_ACTOR as TIPOS, colorPrioridad, etiquetaPrioridad, etiquetaTipo } from '../constants/actores'
@@ -85,6 +86,7 @@ export default function Actores() {
   const [buscar, setBuscar] = useState('')
   const [tipoFiltro, setTipoFiltro] = useState('')
   const [showModal, setShowModal] = useState(false)
+  const [historial, setHistorial] = useState(null)
   const [editingVars, setEditingVars] = useState(null)
   const [saving, setSaving] = useState(false)
 
@@ -330,6 +332,14 @@ export default function Actores() {
                     <td className="px-5 py-4 text-right">
                       <div className="inline-flex gap-2">
                         <button
+                          onClick={() => setHistorial(a)}
+                          className="gs-foco rounded-lg border border-[#3f3f46] p-1.5 text-[#a1a1aa] hover:border-[#3b82f6]/50 hover:text-[#93c5fd]"
+                          title="Historial del actor"
+                          aria-label={`Historial de ${a.nombre}`}
+                        >
+                          <History className="h-4 w-4" />
+                        </button>
+                        <button
                           onClick={() => { setErrorAccion(''); startEditVars(a) }}
                           className="rounded-lg border border-[#f97316]/40 px-3 py-1.5 text-[11px] font-bold text-[#f97316] hover:bg-[#f97316]/10"
                         >
@@ -371,6 +381,8 @@ export default function Actores() {
           </div>
         )}
       </GlassCard>
+      {historial && <HistorialActor actor={historial} onCerrar={() => setHistorial(null)} />}
+
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowModal(false)} />
