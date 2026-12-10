@@ -18,11 +18,14 @@ import {
   Globe,
   Activity,
   Zap,
-  ArrowLeft
+  ArrowLeft,
+  Sun,
+  Moon
 } from 'lucide-react'
 import clsx from 'clsx'
 import { useAuth } from '../../contexts/AuthContext'
 import AgentGDChat from '../chatbot/AgentGDChat'
+import { useTema } from '../../contexts/tema'
 import backgroundVideo from '../../../video/New Project (online-video-cutter.com).mp4'
 
 const navigation = [
@@ -51,6 +54,8 @@ export default function Layout({ children, enableVideoBackground = false }) {
   const [scrolled, setScrolled] = useState(false)
   const { t } = useTranslation()
   const { user, logout, isAdmin } = useAuth()
+  const [tema, cambiarTema] = useTema()
+  const claro = tema === 'claro'
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
@@ -61,8 +66,8 @@ export default function Layout({ children, enableVideoBackground = false }) {
   const handleLogout = () => logout()
 
   return (
-    <div className="min-h-screen bg-[#050a18] text-slate-100 relative overflow-x-hidden">
-      {enableVideoBackground && (
+    <div className="xr-app min-h-screen bg-[#050a18] text-slate-100 relative overflow-x-hidden">
+      {enableVideoBackground && !claro && (
         <>
           <video
             className="fixed inset-0 w-full h-full object-cover pointer-events-none z-0"
@@ -78,7 +83,7 @@ export default function Layout({ children, enableVideoBackground = false }) {
       )}
 
       {/* Animated background orbs */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+      <div className="xr-fondo fixed inset-0 overflow-hidden pointer-events-none z-0">
         <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-blue-600/5 blur-[120px] animate-pulse" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-emerald-600/5 blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
         <div className="absolute top-[40%] left-[30%] w-[300px] h-[300px] rounded-full bg-purple-600/5 blur-[100px] animate-pulse" style={{ animationDelay: '4s' }} />
@@ -86,7 +91,7 @@ export default function Layout({ children, enableVideoBackground = false }) {
 
       {/* Grid overlay */}
       <div 
-        className="fixed inset-0 pointer-events-none z-0 opacity-30"
+        className="xr-fondo fixed inset-0 pointer-events-none z-0 opacity-30"
         style={{
           backgroundImage: `
             linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
@@ -107,7 +112,7 @@ export default function Layout({ children, enableVideoBackground = false }) {
           <nav className="flex-1 overflow-y-auto py-4">
             <NavItems location={location} navigation={navigation} t={t} onNavigate={() => setSidebarOpen(false)} />
           </nav>
-          <SidebarUser user={user} isAdmin={isAdmin} handleLogout={handleLogout} />
+          <SidebarUser user={user} isAdmin={isAdmin} handleLogout={handleLogout} claro={claro} cambiarTema={cambiarTema} />
         </div>
       </div>
 
@@ -118,7 +123,7 @@ export default function Layout({ children, enableVideoBackground = false }) {
           <nav className="flex-1 overflow-y-auto py-6 px-3">
             <NavItems location={location} navigation={navigation} t={t} />
           </nav>
-          <SidebarUser user={user} isAdmin={isAdmin} handleLogout={handleLogout} />
+          <SidebarUser user={user} isAdmin={isAdmin} handleLogout={handleLogout} claro={claro} cambiarTema={cambiarTema} />
         </div>
       </div>
 
@@ -135,6 +140,7 @@ export default function Layout({ children, enableVideoBackground = false }) {
             <button 
               onClick={() => setSidebarOpen(true)}
               className="lg:hidden p-2 -ml-2 rounded-xl hover:bg-slate-800/80 transition-colors text-slate-300"
+              aria-label="Abrir menú"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -153,6 +159,15 @@ export default function Layout({ children, enableVideoBackground = false }) {
           </div>
           
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={cambiarTema}
+              className="lg:hidden p-2 rounded-xl text-slate-300 hover:bg-slate-800/80 transition-colors"
+              aria-label={claro ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}
+              title={claro ? 'Modo oscuro' : 'Modo claro'}
+            >
+              {claro ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+            </button>
             {/* Botón volver al portal de entrada */}
             <a
               href={import.meta.env.VITE_PORTAL_URL || 'http://localhost:3000'}
@@ -251,7 +266,7 @@ function NavItems({ location, navigation, t, onNavigate }) {
   )
 }
 
-function SidebarUser({ user, isAdmin, handleLogout }) {
+function SidebarUser({ user, isAdmin, handleLogout, claro, cambiarTema }) {
   return (
     <div className="border-t border-slate-700/30 p-4">
       <div className="flex items-center gap-3 mb-3 p-2 rounded-xl bg-slate-800/30 border border-slate-700/20">
@@ -267,6 +282,15 @@ function SidebarUser({ user, isAdmin, handleLogout }) {
           <p className="text-xs text-slate-500">{isAdmin() ? 'Administrador' : 'Usuario'}</p>
         </div>
       </div>
+      <button
+        type="button"
+        onClick={cambiarTema}
+        className="w-full mb-2 flex items-center gap-2 px-3 py-2 text-slate-400 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-all border border-transparent hover:border-blue-500/20"
+        aria-label={claro ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}
+      >
+        {claro ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+        <span className="text-xs font-medium">{claro ? 'Modo oscuro' : 'Modo claro'}</span>
+      </button>
       <div className="flex items-center gap-2 mb-2">
         <a
           href={import.meta.env.VITE_PORTAL_URL || 'http://localhost:3000'}

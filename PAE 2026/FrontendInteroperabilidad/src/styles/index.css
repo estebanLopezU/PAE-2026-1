@@ -317,3 +317,228 @@
   .panel-control { animation: none; }
   .escena-mapa { transition: none; }
 }
+
+/* ================================================================
+   MODO CLARO (área interna de la plataforma; el login no cambia)
+   ================================================================ */
+html.tema-claro { color-scheme: light; }
+html.tema-claro body { background: #f1f5f9; color: #0f172a; }
+html.tema-claro .xr-app { background: #f1f5f9 !important; color: #0f172a; }
+html.tema-claro .xr-app .xr-fondo { display: none; }
+html.tema-claro .xr-app .lg\:fixed > div,
+html.tema-claro .xr-app header.sticky { background: rgba(255, 255, 255, 0.94) !important; border-color: #e2e8f0 !important; box-shadow: 0 1px 0 #e2e8f0; }
+html.tema-claro .xr-app footer { background: rgba(255, 255, 255, 0.8); border-color: #e2e8f0; }
+html.tema-claro .xr-app ::selection { color: #0f172a; }
+
+html.tema-claro .xr-app .text-white,
+html.tema-claro .xr-app .text-slate-50,
+html.tema-claro .xr-app .text-slate-100,
+html.tema-claro .xr-app .text-gray-100,
+html.tema-claro .xr-app .text-gray-900,
+html.tema-claro .xr-app .text-slate-900,
+html.tema-claro .xr-app .text-white\/90 { color: #0f172a !important; }
+html.tema-claro .xr-app .text-slate-200,
+html.tema-claro .xr-app .text-gray-200,
+html.tema-claro .xr-app .text-white\/80 { color: #1e293b !important; }
+html.tema-claro .xr-app .text-slate-300,
+html.tema-claro .xr-app .text-gray-300,
+html.tema-claro .xr-app .text-white\/70 { color: #334155 !important; }
+html.tema-claro .xr-app .text-slate-400,
+html.tema-claro .xr-app .text-gray-400,
+html.tema-claro .xr-app .text-white\/60,
+html.tema-claro .xr-app .text-gray-500,
+html.tema-claro .xr-app .text-slate-500 { color: #475569 !important; }
+html.tema-claro .xr-app .text-slate-600,
+html.tema-claro .xr-app .text-gray-600,
+html.tema-claro .xr-app .text-white\/40,
+html.tema-claro .xr-app .text-white\/50 { color: #64748b !important; }
+html.tema-claro .xr-app .placeholder-slate-600::placeholder, html.tema-claro .xr-app .placeholder-slate-500::placeholder { color: #94a3b8; }
+html.tema-claro .xr-app .bg-blue-500.text-white,
+html.tema-claro .xr-app .bg-blue-500 .text-white,
+html.tema-claro .xr-app .bg-blue-600.text-white,
+html.tema-claro .xr-app .bg-blue-600 .text-white,
+html.tema-claro .xr-app .bg-blue-700.text-white,
+html.tema-claro .xr-app .bg-blue-700 .text-white,
+html.tema-claro .xr-app .bg-indigo-500.text-white,
+html.tema-claro .xr-app .bg-indigo-500 .text-white,
+html.tema-claro .xr-app .bg-indigo-600.text-white,
+html.tema-claro .xr-app .bg-indigo-600 .text-white,
+html.tema-claro .xr-app .bg-indigo-700.text-white,
+html.tema-claro .xr-app .bg-indigo-700 .text-white,
+html.tema-claro .xr-app .bg-purple-500.text-white,
+html.tema-claro .xr-app .bg-purple-500 .text-white,
+html.tema-claro .xr-app .bg-purple-600.text-white,
+html.tema-claro .xr-app .bg-purple-600 .text-white,
+html.tema-claro .xr-app .bg-purple-700.text-white,
+html.tema-claro .xr-app .bg-purple-700 .text-white,
+html.tema-claro .xr-app .bg-violet-500.text-white,
+html.tema-claro .xr-app .bg-violet-500 .text-white,
+html.tema-claro .xr-app .bg-violet-600.text-white,
+html.tema-claro .xr-app .bg-violet-600 .text-white,
+html.tema-claro .xr-app .bg-violet-700.text-white,
+html.tema-claro .xr-app .bg-violet-700 .text-white,
+html.tema-claro .xr-app .bg-emerald-500.text-white,
+html.tema-claro .xr-app .bg-emerald-500 .text-white,
+html.tema-claro .xr-app .bg-emerald-600.text-white,
+html.tema-claro .xr-app .bg-emerald-600 .text-white,
+html.tema-claro .xr-app .bg-emerald-700.text-white,
+html.tema-claro .xr-app .bg-emerald-700 .text-white,
+html.tema-claro .xr-app .bg-green-500.text-white,
+html.tema-claro .xr-app .bg-green-500 .text-white,
+html.tema-claro .xr-app .bg-green-600.text-white,
+html.tema-claro .xr-app .bg-green-600 .text-white,
+html.tema-claro .xr-app .bg-green-700.text-white,
+html.tema-claro .xr-app .bg-green-700 .text-white,
+html.tema-claro .xr-app .bg-red-500.text-white,
+html.tema-claro .xr-app .bg-red-500 .text-white,
+html.tema-claro .xr-app .bg-red-600.text-white,
+html.tema-claro .xr-app .bg-red-600 .text-white,
+html.tema-claro .xr-app .bg-red-700.text-white,
+html.tema-claro .xr-app .bg-red-700 .text-white,
+html.tema-claro .xr-app .bg-rose-500.text-white,
+html.tema-claro .xr-app .bg-rose-500 .text-white,
+html.tema-claro .xr-app .bg-rose-600.text-white,
+html.tema-claro .xr-app .bg-rose-600 .text-white,
+html.tema-claro .xr-app .bg-rose-700.text-white,
+html.tema-claro .xr-app .bg-rose-700 .text-white,
+html.tema-claro .xr-app .bg-amber-500.text-white,
+html.tema-claro .xr-app .bg-amber-500 .text-white,
+html.tema-claro .xr-app .bg-amber-600.text-white,
+html.tema-claro .xr-app .bg-amber-600 .text-white,
+html.tema-claro .xr-app .bg-amber-700.text-white,
+html.tema-claro .xr-app .bg-amber-700 .text-white,
+html.tema-claro .xr-app .bg-orange-500.text-white,
+html.tema-claro .xr-app .bg-orange-500 .text-white,
+html.tema-claro .xr-app .bg-orange-600.text-white,
+html.tema-claro .xr-app .bg-orange-600 .text-white,
+html.tema-claro .xr-app .bg-orange-700.text-white,
+html.tema-claro .xr-app .bg-orange-700 .text-white,
+html.tema-claro .xr-app .bg-cyan-500.text-white,
+html.tema-claro .xr-app .bg-cyan-500 .text-white,
+html.tema-claro .xr-app .bg-cyan-600.text-white,
+html.tema-claro .xr-app .bg-cyan-600 .text-white,
+html.tema-claro .xr-app .bg-cyan-700.text-white,
+html.tema-claro .xr-app .bg-cyan-700 .text-white,
+html.tema-claro .xr-app .bg-sky-500.text-white,
+html.tema-claro .xr-app .bg-sky-500 .text-white,
+html.tema-claro .xr-app .bg-sky-600.text-white,
+html.tema-claro .xr-app .bg-sky-600 .text-white,
+html.tema-claro .xr-app .bg-sky-700.text-white,
+html.tema-claro .xr-app .bg-sky-700 .text-white,
+html.tema-claro .xr-app .bg-teal-500.text-white,
+html.tema-claro .xr-app .bg-teal-500 .text-white,
+html.tema-claro .xr-app .bg-teal-600.text-white,
+html.tema-claro .xr-app .bg-teal-600 .text-white,
+html.tema-claro .xr-app .bg-teal-700.text-white,
+html.tema-claro .xr-app .bg-teal-700 .text-white,
+html.tema-claro .xr-app .bg-pink-500.text-white,
+html.tema-claro .xr-app .bg-pink-500 .text-white,
+html.tema-claro .xr-app .bg-pink-600.text-white,
+html.tema-claro .xr-app .bg-pink-600 .text-white,
+html.tema-claro .xr-app .bg-pink-700.text-white,
+html.tema-claro .xr-app .bg-pink-700 .text-white,
+html.tema-claro .xr-app .bg-fuchsia-500.text-white,
+html.tema-claro .xr-app .bg-fuchsia-500 .text-white,
+html.tema-claro .xr-app .bg-fuchsia-600.text-white,
+html.tema-claro .xr-app .bg-fuchsia-600 .text-white,
+html.tema-claro .xr-app .bg-fuchsia-700.text-white,
+html.tema-claro .xr-app .bg-fuchsia-700 .text-white,
+html.tema-claro .xr-app .bg-gradient-to-r.text-white,
+html.tema-claro .xr-app .bg-gradient-to-r .text-white,
+html.tema-claro .xr-app .bg-gradient-to-br.text-white,
+html.tema-claro .xr-app .bg-gradient-to-br .text-white,
+html.tema-claro .xr-app .bg-gradient-to-b.text-white,
+html.tema-claro .xr-app .bg-gradient-to-b .text-white,
+html.tema-claro .xr-app .bg-gradient-to-tr.text-white,
+html.tema-claro .xr-app .bg-gradient-to-tr .text-white,
+html.tema-claro .xr-app .bg-gradient-to-l.text-white,
+html.tema-claro .xr-app .bg-gradient-to-l .text-white,
+html.tema-claro .xr-app .btn-primary.text-white,
+html.tema-claro .xr-app .btn-primary .text-white { color: #fff !important; }
+html.tema-claro .xr-app .bg-slate-900,
+html.tema-claro .xr-app .bg-slate-950,
+html.tema-claro .xr-app .bg-gray-900,
+html.tema-claro .xr-app .bg-slate-900\/30,
+html.tema-claro .xr-app .bg-slate-900\/40,
+html.tema-claro .xr-app .bg-slate-900\/50,
+html.tema-claro .xr-app .bg-slate-900\/60,
+html.tema-claro .xr-app .bg-slate-900\/70,
+html.tema-claro .xr-app .bg-slate-900\/90,
+html.tema-claro .xr-app .bg-slate-950\/50,
+html.tema-claro .xr-app .bg-slate-950\/80,
+html.tema-claro .xr-app .bg-slate-950\/95,
+html.tema-claro .xr-app .bg-gray-900\/80,
+html.tema-claro .xr-app .bg-\[\#111827\],
+html.tema-claro .xr-app .bg-\[\#0a0f1e\]\/50,
+html.tema-claro .xr-app .bg-\[\#0a0f1e\]\/80,
+html.tema-claro .xr-app .bg-\[\#0a0f1e\]\/90,
+html.tema-claro .xr-app .bg-\[\#0a0f1e\]\/95,
+html.tema-claro .xr-app .bg-\[\#050a18\],
+html.tema-claro .xr-app .bg-black\/40,
+html.tema-claro .xr-app .glass-effect-dark { background-color: rgba(255, 255, 255, 0.92) !important; }
+html.tema-claro .xr-app .glass-effect { background-color: rgba(255, 255, 255, 0.85); border-color: #e2e8f0; box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06); }
+html.tema-claro .xr-app .bg-slate-800,
+html.tema-claro .xr-app .bg-slate-800\/30,
+html.tema-claro .xr-app .bg-slate-800\/50,
+html.tema-claro .xr-app .bg-slate-800\/60,
+html.tema-claro .xr-app .bg-slate-800\/80,
+html.tema-claro .xr-app .bg-gray-800,
+html.tema-claro .xr-app .bg-gray-800\/80,
+html.tema-claro .xr-app .bg-gray-800\/90,
+html.tema-claro .xr-app .bg-white\/5,
+html.tema-claro .xr-app .bg-white\/10,
+html.tema-claro .xr-app .bg-slate-700\/20,
+html.tema-claro .xr-app .btn-secondary,
+html.tema-claro .xr-app .input-field { background-color: #f1f5f9 !important; }
+html.tema-claro .xr-app .bg-slate-700, html.tema-claro .xr-app .bg-gray-700, html.tema-claro .xr-app .bg-white\/15 { background-color: #e2e8f0 !important; }
+html.tema-claro .xr-app .hover\:bg-slate-800\/50:hover, html.tema-claro .xr-app .hover\:bg-slate-800\/80:hover, html.tema-claro .xr-app .hover\:bg-slate-700:hover { background-color: #e2e8f0 !important; }
+html.tema-claro .xr-app .hover\:text-white:hover { color: #020617 !important; }
+html.tema-claro .xr-app .border-slate-800,
+html.tema-claro .xr-app .border-slate-800\/50,
+html.tema-claro .xr-app .border-slate-800\/70,
+html.tema-claro .xr-app .border-slate-700,
+html.tema-claro .xr-app .border-slate-700\/30,
+html.tema-claro .xr-app .border-slate-700\/50,
+html.tema-claro .xr-app .border-slate-700\/60,
+html.tema-claro .xr-app .border-slate-700\/40,
+html.tema-claro .xr-app .border-slate-600,
+html.tema-claro .xr-app .border-gray-700,
+html.tema-claro .xr-app .border-white\/5,
+html.tema-claro .xr-app .border-white\/10,
+html.tema-claro .xr-app .border-white\/20,
+html.tema-claro .xr-app .glass-effect-dark,
+html.tema-claro .xr-app .btn-secondary,
+html.tema-claro .xr-app .input-field { border-color: #e2e8f0 !important; }
+html.tema-claro .xr-app .divide-slate-800 > * + *, html.tema-claro .xr-app .divide-slate-800\/50 > * + * { border-color: #e2e8f0 !important; }
+html.tema-claro .xr-app .text-blue-50, html.tema-claro .xr-app .text-blue-100, html.tema-claro .xr-app .text-blue-200, html.tema-claro .xr-app .text-blue-300, html.tema-claro .xr-app .text-blue-400 { color: #1d4ed8 !important; }
+html.tema-claro .xr-app .text-indigo-50, html.tema-claro .xr-app .text-indigo-100, html.tema-claro .xr-app .text-indigo-200, html.tema-claro .xr-app .text-indigo-300, html.tema-claro .xr-app .text-indigo-400 { color: #4338ca !important; }
+html.tema-claro .xr-app .text-purple-50, html.tema-claro .xr-app .text-purple-100, html.tema-claro .xr-app .text-purple-200, html.tema-claro .xr-app .text-purple-300, html.tema-claro .xr-app .text-purple-400 { color: #7e22ce !important; }
+html.tema-claro .xr-app .text-violet-50, html.tema-claro .xr-app .text-violet-100, html.tema-claro .xr-app .text-violet-200, html.tema-claro .xr-app .text-violet-300, html.tema-claro .xr-app .text-violet-400 { color: #6d28d9 !important; }
+html.tema-claro .xr-app .text-emerald-50, html.tema-claro .xr-app .text-emerald-100, html.tema-claro .xr-app .text-emerald-200, html.tema-claro .xr-app .text-emerald-300, html.tema-claro .xr-app .text-emerald-400 { color: #047857 !important; }
+html.tema-claro .xr-app .text-green-50, html.tema-claro .xr-app .text-green-100, html.tema-claro .xr-app .text-green-200, html.tema-claro .xr-app .text-green-300, html.tema-claro .xr-app .text-green-400 { color: #15803d !important; }
+html.tema-claro .xr-app .text-red-50, html.tema-claro .xr-app .text-red-100, html.tema-claro .xr-app .text-red-200, html.tema-claro .xr-app .text-red-300, html.tema-claro .xr-app .text-red-400 { color: #b91c1c !important; }
+html.tema-claro .xr-app .text-rose-50, html.tema-claro .xr-app .text-rose-100, html.tema-claro .xr-app .text-rose-200, html.tema-claro .xr-app .text-rose-300, html.tema-claro .xr-app .text-rose-400 { color: #be123c !important; }
+html.tema-claro .xr-app .text-amber-50, html.tema-claro .xr-app .text-amber-100, html.tema-claro .xr-app .text-amber-200, html.tema-claro .xr-app .text-amber-300, html.tema-claro .xr-app .text-amber-400 { color: #b45309 !important; }
+html.tema-claro .xr-app .text-yellow-50, html.tema-claro .xr-app .text-yellow-100, html.tema-claro .xr-app .text-yellow-200, html.tema-claro .xr-app .text-yellow-300, html.tema-claro .xr-app .text-yellow-400 { color: #a16207 !important; }
+html.tema-claro .xr-app .text-orange-50, html.tema-claro .xr-app .text-orange-100, html.tema-claro .xr-app .text-orange-200, html.tema-claro .xr-app .text-orange-300, html.tema-claro .xr-app .text-orange-400 { color: #c2410c !important; }
+html.tema-claro .xr-app .text-cyan-50, html.tema-claro .xr-app .text-cyan-100, html.tema-claro .xr-app .text-cyan-200, html.tema-claro .xr-app .text-cyan-300, html.tema-claro .xr-app .text-cyan-400 { color: #0e7490 !important; }
+html.tema-claro .xr-app .text-sky-50, html.tema-claro .xr-app .text-sky-100, html.tema-claro .xr-app .text-sky-200, html.tema-claro .xr-app .text-sky-300, html.tema-claro .xr-app .text-sky-400 { color: #0369a1 !important; }
+html.tema-claro .xr-app .text-teal-50, html.tema-claro .xr-app .text-teal-100, html.tema-claro .xr-app .text-teal-200, html.tema-claro .xr-app .text-teal-300, html.tema-claro .xr-app .text-teal-400 { color: #0f766e !important; }
+html.tema-claro .xr-app .text-pink-50, html.tema-claro .xr-app .text-pink-100, html.tema-claro .xr-app .text-pink-200, html.tema-claro .xr-app .text-pink-300, html.tema-claro .xr-app .text-pink-400 { color: #be185d !important; }
+html.tema-claro .xr-app .text-fuchsia-50, html.tema-claro .xr-app .text-fuchsia-100, html.tema-claro .xr-app .text-fuchsia-200, html.tema-claro .xr-app .text-fuchsia-300, html.tema-claro .xr-app .text-fuchsia-400 { color: #a21caf !important; }
+html.tema-claro .xr-app [class*="bg-green-100"] { color: #047857 !important; }
+html.tema-claro .xr-app [class*="bg-blue-100"] { color: #1d4ed8 !important; }
+html.tema-claro .xr-app [class*="bg-yellow-100"] { color: #a16207 !important; }
+html.tema-claro .xr-app [class*="bg-red-100"] { color: #b91c1c !important; }
+html.tema-claro .xr-app .shadow-lg, html.tema-claro .xr-app .shadow-2xl, html.tema-claro .xr-app .shadow-xl { --tw-shadow-color: rgba(15, 23, 42, 0.08); }
+/* Gráficas */
+html.tema-claro .xr-app .recharts-cartesian-grid line { stroke: #e2e8f0; }
+html.tema-claro .xr-app .recharts-text, html.tema-claro .xr-app .recharts-cartesian-axis-tick-value { fill: #475569; }
+html.tema-claro .xr-app .recharts-polar-grid-concentric polygon, html.tema-claro .xr-app .recharts-polar-grid-angle line { stroke: #cbd5e1; }
+html.tema-claro .recharts-default-tooltip { background-color: #fff !important; border-color: #e2e8f0 !important; color: #0f172a; }
+html.tema-claro .recharts-tooltip-label { color: #475569 !important; }
+/* Ventanas emergentes del mapa */
+html.tema-claro .leaflet-popup-content-wrapper, html.tema-claro .leaflet-popup-tip { background: #fff !important; color: #0f172a !important; border-color: #e2e8f0 !important; }
+
+html.tema-claro .xr-app .bg-clip-text.text-transparent { background-image: linear-gradient(90deg, #0f172a, #334155) !important; color: transparent !important; }
+html.tema-claro .xr-app .text-slate-950 { color: #0f172a !important; }
