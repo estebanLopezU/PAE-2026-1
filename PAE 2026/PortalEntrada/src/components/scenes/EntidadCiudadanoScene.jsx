@@ -29,7 +29,7 @@ function Mano() {
   // Mano robótica modelada en 3D: abierta y cerrando sobre la solapa.
   return (
     <>
-      <img className="ec-mano-img" src={manoAbierta} alt="" draggable="false" />
+      <img className="ec-mano-img ec-mano-abierta" src={manoAbierta} alt="" draggable="false" />
       <img className="ec-mano-img ec-mano-agarre" src={manoAgarra} alt="" draggable="false" />
     </>
   )
@@ -60,6 +60,7 @@ export default function EntidadCiudadanoScene() {
         const manoI = q('mano-i')
         const manoD = q('mano-d')
         const agarres = root.querySelectorAll('.ec-mano-agarre')
+        const abiertas = root.querySelectorAll('.ec-mano-abierta')
         const ent = q('ent')
         const ciu = q('ciu')
         const msg = q('msg')
@@ -129,7 +130,10 @@ export default function EntidadCiudadanoScene() {
           const op = estado.entra > 0.001 ? 1 - estado.sale : 0
           gsap.set(manoI, { x, y, rotation: rot, opacity: op })
           gsap.set(manoD, { x: -x, y, rotation: -rot, opacity: op })
-          gsap.set(agarres, { opacity: estado.agarra })
+          // Relevo limpio a mitad del agarre: nunca se ven las dos manos a la vez.
+          const cerrada = estado.agarra >= 0.5
+          gsap.set(agarres, { opacity: cerrada ? 1 : 0 })
+          gsap.set(abiertas, { opacity: cerrada ? 0 : 1 })
         }
         const paso = { onUpdate: aplicar }
 
