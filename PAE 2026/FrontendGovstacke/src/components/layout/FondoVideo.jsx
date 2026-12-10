@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import videoMp4 from '../../assets/fondo-gobernanza.mp4'
-import videoWebm from '../../assets/fondo-gobernanza.webm'
+import videoMp4 from '../../assets/fondo-colombia.mp4'
 
 /**
- * Video de fondo: una red de actores con flujos de datos. No se carga si la
+ * Video de fondo: tomas aéreas de Colombia (carretera en los Andes, el Quindío y
+ * Bogotá con sus cerros), de Pexels, con licencia libre. No se carga si la
  * persona pidió menos movimiento o ahorro de datos; en ese caso queda el fondo
  * estático de la plataforma.
  */
@@ -32,10 +32,9 @@ export default function FondoVideo() {
         onCanPlay={() => setListo(true)}
       >
         <source src={videoMp4} type="video/mp4" />
-        <source src={videoWebm} type="video/webm" />
       </video>
       {/* Velo para que el texto y las tarjetas se lean sobre el video. */}
-      <div className="absolute inset-0 bg-[#09090b]/60" />
+      <div className="absolute inset-0 bg-gradient-to-br from-[#09090b]/80 via-[#09090b]/65 to-[#1a0505]/70" />
     </div>
   )
 }
