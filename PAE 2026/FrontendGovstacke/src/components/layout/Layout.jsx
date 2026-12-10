@@ -137,7 +137,7 @@ export default function Layout() {
   return (
     <div className="gs-app relative flex min-h-screen bg-[#09090b]" onPointerMove={seguirCursor}>
       <a href="#contenido" className="gs-saltar">Saltar al contenido</a>
-      {tema !== 'claro' && <FondoVideo />}
+      <FondoVideo />
       <div className="gs-fondo" aria-hidden="true" />
       {/* Sidebar desktop */}
       <aside className="sticky top-0 z-20 hidden h-screen w-64 shrink-0 self-start border-r border-[#3f3f46] bg-[#18181b]/80 backdrop-blur-xl lg:block">

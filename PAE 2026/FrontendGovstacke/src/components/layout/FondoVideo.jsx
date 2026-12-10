@@ -20,7 +20,7 @@ export default function FondoVideo() {
   if (!permitido) return null
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+    <div className="gs-video pointer-events-none fixed inset-0 z-0" aria-hidden="true">
       <video
         className={`h-full w-full object-cover transition-opacity duration-1000 ${listo ? 'opacity-100' : 'opacity-0'}`}
         autoPlay
@@ -34,7 +34,7 @@ export default function FondoVideo() {
         <source src={videoMp4} type="video/mp4" />
       </video>
       {/* Velo para que el texto y las tarjetas se lean sobre el video. */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#09090b]/80 via-[#09090b]/65 to-[#1a0505]/70" />
+      <div className="gs-video-velo absolute inset-0 bg-gradient-to-br from-[#09090b]/80 via-[#09090b]/65 to-[#1a0505]/70" />
     </div>
   )
 }

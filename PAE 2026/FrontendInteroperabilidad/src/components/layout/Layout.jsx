@@ -67,10 +67,10 @@ export default function Layout({ children, enableVideoBackground = false }) {
 
   return (
     <div className="xr-app min-h-screen bg-[#050a18] text-slate-100 relative overflow-x-hidden">
-      {enableVideoBackground && !claro && (
+      {enableVideoBackground && (
         <>
           <video
-            className="fixed inset-0 w-full h-full object-cover pointer-events-none z-0"
+            className="xr-video fixed inset-0 w-full h-full object-cover pointer-events-none z-0"
             autoPlay
             loop
             muted
@@ -78,7 +78,7 @@ export default function Layout({ children, enableVideoBackground = false }) {
           >
             <source src={backgroundVideo} type="video/mp4" />
           </video>
-          <div className="fixed inset-0 bg-[#050a18]/70 pointer-events-none z-0" />
+          <div className="xr-video-velo fixed inset-0 bg-[#050a18]/70 pointer-events-none z-0" />
         </>
       )}
 
