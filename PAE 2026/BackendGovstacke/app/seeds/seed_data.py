@@ -121,43 +121,69 @@ ACTORES_DE_EJEMPLO = [
     },
 ]
 
-USUARIOS_INICIALES = [
-    {
-        "email": "elopezu@unal.edu.co",
-        "nombre": "Esteban López (Administrador)",
-        "password": "BZTfne48",
-        "role": "admin",
-    },
-    {
-        "email": "gestor@govstake.gov.co",
-        "nombre": "Gestor GOVStake (solo lectura)",
-        "password": "Govstake360*",
-        "role": "viewer",
-    },
-]
+# Cuentas anteriores, cuyas contraseñas quedaron escritas en el código y se
+# publicaron en el repositorio. Se desactivan si ya no son las configuradas.
+CUENTAS_ANTERIORES = ("elopezu@unal.edu.co", "gestor@govstake.gov.co")
+
+
+def _cuentas_configuradas():
+    """Las dos cuentas de la plataforma salen de las variables de entorno."""
+    from ..config import get_settings
+
+    s = get_settings()
+    return [
+        {"email": s.ADMIN_EMAIL, "password": s.ADMIN_PASSWORD, "role": "admin",
+         "nombre": "Administrador GOVStake"},
+        {"email": s.ANALYST_EMAIL, "password": s.ANALYST_PASSWORD, "role": "viewer",
+         "nombre": "Gestor GOVStake (solo lectura)"},
+    ]
 
 
 def seed_usuarios(db: Session) -> int:
-    """Crea usuarios iniciales con contraseña hasheada (bcrypt) si no existen."""
-    from ..models import Usuario
-    from ..security import get_password_hash
+    """Sincroniza las cuentas con ADMIN_* y ANALYST_* en cada arranque.
 
-    creados = 0
-    for datos in USUARIOS_INICIALES:
-        email = datos["email"].strip().lower()
-        if db.query(Usuario).filter(Usuario.email == email).first():
+    - Crea la cuenta si no existe.
+    - Si la contraseña configurada cambió, actualiza el hash (bcrypt) y quita
+      cualquier bloqueo por intentos fallidos.
+    - Desactiva las cuentas anteriores que ya no estén configuradas.
+    Nunca guarda ni muestra contraseñas en texto plano. Devuelve cuántas
+    cuentas creó o actualizó.
+    """
+    from ..models import Usuario
+    from ..security import get_password_hash, verify_password
+
+    cambios = 0
+    configurados = set()
+    for datos in _cuentas_configuradas():
+        email = (datos["email"] or "").strip().strip('"').strip("'").lower()
+        clave = (datos["password"] or "").strip().strip('"').strip("'")
+        if not email or not clave:
             continue
-        db.add(Usuario(
-            email=email,
-            nombre=datos["nombre"],
-            password_hash=get_password_hash(datos["password"]),
-            role=datos["role"],
-            activo=True,
-        ))
-        creados += 1
-    if creados:
+        configurados.add(email)
+        user = db.query(Usuario).filter(Usuario.email == email).first()
+        if user is None:
+            db.add(Usuario(email=email, nombre=datos["nombre"], password_hash=get_password_hash(clave),
+                           role=datos["role"], activo=True))
+            cambios += 1
+            continue
+        if not verify_password(clave, user.password_hash):
+            user.password_hash = get_password_hash(clave)
+            user.intentos_fallidos = 0
+            user.bloqueado_hasta = None
+            cambios += 1
+        if user.role != datos["role"] or not user.activo:
+            user.role, user.activo = datos["role"], True
+            cambios += 1
+    for email in CUENTAS_ANTERIORES:
+        if email in configurados:
+            continue
+        viejo = db.query(Usuario).filter(Usuario.email == email, Usuario.activo == True).first()  # noqa: E712
+        if viejo:
+            viejo.activo = False
+            cambios += 1
+    if cambios:
         db.commit()
-    return creados
+    return cambios
 
 
 def reparar_variables_demo(db: Session) -> int:

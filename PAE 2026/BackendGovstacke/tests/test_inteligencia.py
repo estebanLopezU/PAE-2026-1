@@ -300,3 +300,36 @@ def test_la_sugerencia_avisa_si_no_hay_ia_configurada(api, monkeypatch):
     monkeypatch.setattr(sugerencias, "chat_completion", sin_clave)
     r = api.post("/api/v1/dashboard/sugerencia", json={"actor_id": api.ids["medios"], "motivo": "vencido"})
     assert r.status_code == 503 and "no está configurado" in r.json()["detail"]
+
+
+# ------------------------------------------------- cuentas desde variables de entorno
+
+def test_las_cuentas_salen_de_las_variables_y_se_actualizan(monkeypatch):
+    from app.models import Usuario
+    from app.security import get_password_hash, verify_password
+    from app.seeds import seed_data
+
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(bind=engine)
+    db = sessionmaker(bind=engine)()
+    # Cuenta anterior, publicada en el código, y la cuenta de consulta con una clave vieja y bloqueada.
+    db.add(Usuario(email="gestor@govstake.gov.co", nombre="Viejo", password_hash=get_password_hash("vieja"), role="viewer", activo=True))
+    db.add(Usuario(email="consulta@prueba.test", nombre="Consulta", password_hash=get_password_hash("vieja"), role="viewer",
+                   activo=True, intentos_fallidos=3, bloqueado_hasta=AHORA + timedelta(minutes=10)))
+    db.commit()
+    cuentas = [
+        {"email": " Admin@Prueba.test ", "password": '"Clave-Admin-1"', "role": "admin", "nombre": "Admin"},
+        {"email": "consulta@prueba.test", "password": "Clave-Nueva-2", "role": "viewer", "nombre": "Consulta"},
+    ]
+    monkeypatch.setattr(seed_data, "_cuentas_configuradas", lambda: cuentas)
+
+    assert seed_data.seed_usuarios(db) == 3  # crea admin, actualiza consulta, desactiva la anterior
+    admin = db.query(Usuario).filter_by(email="admin@prueba.test").one()
+    consulta = db.query(Usuario).filter_by(email="consulta@prueba.test").one()
+    viejo = db.query(Usuario).filter_by(email="gestor@govstake.gov.co").one()
+    assert admin.role == "admin" and verify_password("Clave-Admin-1", admin.password_hash)
+    assert verify_password("Clave-Nueva-2", consulta.password_hash) and consulta.bloqueado_hasta is None
+    assert viejo.activo is False
+    # Un segundo arranque sin cambios no toca nada.
+    assert seed_data.seed_usuarios(db) == 0
+    db.close()

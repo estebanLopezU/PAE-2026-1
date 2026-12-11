@@ -233,11 +233,9 @@ export default function LoginPage() {
         </form>
 
         <p className="foot-note">
-          {accessType === 'admin' ? (
-            <>Admin: elopezu@unal.edu.co</>
-          ) : (
-            <>Usuario demo: gestor@govstake.gov.co · Govstake360*</>
-          )}
+          {accessType === 'admin'
+            ? 'Acceso para quien administra la plataforma.'
+            : 'Acceso de solo lectura. Pide tus credenciales al administrador de la plataforma.'}
         </p>
         </>
         )}

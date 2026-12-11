@@ -43,7 +43,13 @@ export function AuthProvider({ children }) {
       if (access_token) localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, access_token)
       if (refresh_token) localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refresh_token)
       return userData
-    } catch {
+    } catch (err) {
+      // Un bloqueo por intentos fallidos (423) o un exceso de peticiones (429) se explican tal cual:
+      // si no, parece que la contraseña correcta tampoco funciona.
+      const estado = err?.response?.status
+      const detalle = err?.response?.data?.detail
+      if ((estado === 423 || estado === 429) && typeof detalle === 'string') throw new Error(detalle)
+      if (!err?.response) throw new Error('No se pudo conectar con el servidor. Inténtalo de nuevo en un momento.')
       throw new Error('Correo o contraseña incorrectos')
     }
   }

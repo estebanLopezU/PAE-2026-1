@@ -174,7 +174,7 @@ def _preparar_base_de_datos():
             print(f"[GOVStake360] Seed inicial: {creados} actores de ejemplo creados.")
         usuarios = seed_usuarios(db)
         if usuarios:
-            print(f"[GOVStake360] Seed de seguridad: {usuarios} usuarios creados (contraseñas hasheadas con bcrypt).")
+            print(f"[GOVStake360] Cuentas sincronizadas con ADMIN_* y ANALYST_*: {usuarios} cambios (contraseñas con bcrypt).")
         # Primera foto del historial de valoraciones (no cambia ninguna valoración).
         try:
             from .services.inteligencia import sembrar_historial
