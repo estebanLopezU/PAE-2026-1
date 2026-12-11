@@ -41,10 +41,10 @@ export default function Relacionamientos() {
   useEffect(() => { load() }, [])
 
   // Llegada desde el tablero: filtra por el actor y, si se pidió, abre el registro con él elegido.
-  const abrirNuevo = useCallback((actorId) => {
+  const abrirNuevo = useCallback((actorId, borrador = {}) => {
     if (!admin) return
     setErrorForm('')
-    setForm({ ...FORM_VACIO, actor_id: String(actorId || '') })
+    setForm({ ...FORM_VACIO, actor_id: String(actorId || ''), descripcion: borrador.descripcion || '' })
     setShowModal(true)
   }, [admin])
   const { actor: actorUrl, quitar: quitarActor } = useActorDeLaUrl({ listo: !loading && actores.length > 0, alAbrirNuevo: abrirNuevo })

@@ -550,3 +550,9 @@ html.tema-claro .gs-app .glass-card {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(250, 250, 252, 0.88));
   backdrop-filter: blur(14px);
 }
+/* Sugerencias de IA y modelo de aprendizaje en modo claro */
+html.tema-claro .gs-app .text-\[\#d8b4fe\], html.tema-claro .gs-app .text-\[\#c4b5fd\] { color: #7e22ce; }
+html.tema-claro .gs-app .text-\[\#fcd34d\] { color: #b45309; }
+html.tema-claro .gs-app .text-\[\#8f8f99\] { color: #52525b; }
+html.tema-claro .gs-app .gs-sugerencia { background-color: rgba(168, 85, 247, 0.06); }
+

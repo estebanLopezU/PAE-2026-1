@@ -1,10 +1,16 @@
-from fastapi import APIRouter, Depends
+import time
+from collections import defaultdict, deque
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from ....database import get_db
 from ....models import Actor, Alerta, Compromiso, Relacionamiento
 from ....security import get_current_user
 from ....services.inteligencia import inteligencia, linea_tiempo
+from ....services.aprendizaje import estado_modelo
+from ....services.sugerencias import MOTIVOS, sugerir
 from ._helpers import actor_query, actor_to_dict
 
 
@@ -77,3 +83,45 @@ def tablero_inteligente(db: Session = Depends(get_db), _=Depends(get_current_use
 def tablero_linea_tiempo(db: Session = Depends(get_db), _=Depends(get_current_user)):
     """Historial de valoraciones para recorrer la clasificación de Mitchell en el tiempo."""
     return linea_tiempo(db)
+
+
+@router.get("/aprendizaje")
+def tablero_aprendizaje(db: Session = Depends(get_db), _=Depends(get_current_user)):
+    """Estado del modelo que estima si un compromiso se cumplirá a tiempo."""
+    return estado_modelo(db)
+
+
+class PedidoSugerencia(BaseModel):
+    actor_id: int
+    motivo: str = Field(default="sin-compromiso", max_length=40)
+
+
+_pedidos = defaultdict(deque)
+_LIMITE, _VENTANA = 8, 60
+
+
+@router.post("/sugerencia")
+def sugerencia_ia(pedido: PedidoSugerencia, db: Session = Depends(get_db), usuario=Depends(get_current_user)):
+    """Propuesta de AgentGD para atender un aviso de la bandeja."""
+    if pedido.motivo not in MOTIVOS:
+        raise HTTPException(status_code=422, detail="Motivo no reconocido.")
+    marca = time.time()
+    cola = _pedidos[usuario.get("email") or "anon"]
+    while cola and marca - cola[0] > _VENTANA:
+        cola.popleft()
+    if len(cola) >= _LIMITE:
+        raise HTTPException(status_code=429, detail="Pediste muchas sugerencias seguidas. Espera un minuto.")
+    actor = actor_query(db).filter(Actor.id == pedido.actor_id, Actor.is_active == True).first()  # noqa: E712
+    if not actor:
+        raise HTTPException(status_code=404, detail="Actor no encontrado.")
+    cola.append(marca)
+    try:
+        return sugerir(actor, pedido.motivo)
+    except RuntimeError as exc:
+        sin_clave = "OPENROUTER_API_KEY" in str(exc)
+        raise HTTPException(
+            status_code=503,
+            detail="El asistente de IA no está configurado en el servidor." if sin_clave
+            else "El asistente de IA no respondió ahora. Inténtalo de nuevo en unos minutos.",
+        )
+

@@ -43,6 +43,7 @@ import VennMitchell from '../components/inteligencia/VennMitchell'
 import SemaforoRiesgo from '../components/inteligencia/SemaforoRiesgo'
 import MapaDepartamentos from '../components/inteligencia/MapaDepartamentos'
 import VozCiudadana from '../components/inteligencia/VozCiudadana'
+import ModeloAprendizaje from '../components/inteligencia/ModeloAprendizaje'
 import { useAuth } from '../contexts/AuthContext'
 import { construirActividad } from '../services/actividad'
 import { ESTADOS_COMPROMISO, etiquetaTipo } from '../constants/actores'
@@ -278,6 +279,11 @@ export default function Dashboard() {
             </GlassCard>
           </div>
           <Pulso tendencias={intel.tendencias} />
+          {intel.aprendizaje && (
+            <GlassCard className="animate-rise p-5" style={{ animationDelay: '140ms' }}>
+              <ModeloAprendizaje modelo={intel.aprendizaje} />
+            </GlassCard>
+          )}
         </>
       )}
 

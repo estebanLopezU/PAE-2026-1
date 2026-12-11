@@ -127,6 +127,8 @@ export const dashboardApi = {
   get: () => api.get('/dashboard'),
   inteligencia: () => api.get('/dashboard/inteligencia'),
   lineaTiempo: () => api.get('/dashboard/linea-tiempo'),
+  aprendizaje: () => api.get('/dashboard/aprendizaje'),
+  sugerencia: (actorId, motivo) => api.post('/dashboard/sugerencia', { actor_id: actorId, motivo }),
 }
 
 // Protocolo de participación API

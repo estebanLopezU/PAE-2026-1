@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -44,6 +45,7 @@ def _serialize(c: Compromiso):
         "creado_por": c.creado_por,
         "created_at": c.created_at,
         "updated_at": c.updated_at,
+        "cerrado_en": c.cerrado_en,
     }
 
 
@@ -71,6 +73,8 @@ def create_compromiso(payload: CompromisoCreate, db: Session = Depends(get_db), 
     data = _validar(payload.model_dump())
     data["creado_por"] = data.get("creado_por") or usuario.get("email")
     c = Compromiso(**data)
+    if c.estado in ("cumplido", "cancelado"):
+        c.cerrado_en = datetime.now(timezone.utc)
     db.add(c)
     db.commit()
     db.refresh(c)
@@ -83,8 +87,14 @@ def update_compromiso(compromiso_id: int, payload: CompromisoUpdate, db: Session
     if not c:
         raise HTTPException(status_code=404, detail="Compromiso no encontrado")
     data = _validar(payload.model_dump(exclude_unset=True))
+    estado_antes = c.estado
     for k, v in data.items():
         setattr(c, k, v)
+    # Fecha de cierre: se fija al cerrar y se borra si se reabre.
+    if c.estado in ("cumplido", "cancelado") and estado_antes not in ("cumplido", "cancelado"):
+        c.cerrado_en = datetime.now(timezone.utc)
+    elif c.estado not in ("cumplido", "cancelado"):
+        c.cerrado_en = None
     if c.estado in ("cumplido", "cancelado"):
         # El compromiso se cerro: su alerta de vencimiento deja de estar pendiente.
         db.query(Alerta).filter(

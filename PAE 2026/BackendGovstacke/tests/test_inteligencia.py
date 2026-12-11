@@ -1,3 +1,4 @@
+import json
 """Pruebas del tablero inteligente, el historial y la participación ciudadana."""
 
 import sys
@@ -200,3 +201,102 @@ def test_la_brecha_ciudadana_respeta_la_muestra_minima(api, piloto):
     brecha = api.get("/api/v1/dashboard/inteligencia").json()["voz_ciudadana"]["brechas"][0]
     assert brecha["nombre"] == "Medios" and brecha["ciudadana"] == 100.0
     assert brecha["institucional"] is not None and brecha["brecha"] == round(100.0 - brecha["institucional"], 1)
+
+
+# ------------------------------------------------- prioridad, modelo y sugerencias
+
+def test_cada_aviso_trae_su_indice_de_prioridad(api):
+    acciones = api.get("/api/v1/dashboard/inteligencia").json()["acciones"]
+    con_actor = [a for a in acciones if a["actor_id"]]
+    assert all(0 <= a["prioridad"] <= 100 for a in con_actor)
+    assert all(set(a["factores_prioridad"]) == {"valor", "riesgo", "relevancia"} for a in con_actor)
+    # Dentro de un mismo nivel, primero la prioridad más alta.
+    for nivel in ("critical", "warning", "info"):
+        valores = [a["prioridad"] or 0 for a in acciones if a["nivel"] == nivel and a["actor_id"]]
+        assert valores == sorted(valores, reverse=True)
+
+
+def test_el_modelo_espera_datos_suficientes(api):
+    estado = api.get("/api/v1/dashboard/aprendizaje").json()
+    assert estado["listo"] is False
+    assert estado["ejemplos"] == 1  # solo la «Rueda de prensa» vencida
+    assert "Recolectando datos" in estado["mensaje"]
+    assert not any(a["fuente"] == "modelo" for a in api.get("/api/v1/dashboard/inteligencia").json()["acciones"])
+
+
+def test_el_modelo_aprende_y_avisa_cuando_supera_la_linea_base(api):
+    s = api.sesion()
+    vid = api.ids["veeduria"]
+    for i in range(20):
+        inicio = AHORA - timedelta(days=200 - i)
+        # Los de prioridad alta se cumplieron a tiempo; los de prioridad baja, tarde.
+        s.add(Compromiso(actor_id=vid, titulo=f"Alta {i}", prioridad="alta", estado="cumplido",
+                         fecha_compromiso=inicio, fecha_vencimiento=inicio + timedelta(days=30),
+                         cerrado_en=inicio + timedelta(days=20)))
+        s.add(Compromiso(actor_id=vid, titulo=f"Baja {i}", prioridad="baja", estado="cumplido",
+                         fecha_compromiso=inicio, fecha_vencimiento=inicio + timedelta(days=30),
+                         cerrado_en=inicio + timedelta(days=45)))
+    s.add(Compromiso(actor_id=vid, titulo="Mesa de seguimiento", prioridad="baja", estado="pendiente",
+                     fecha_compromiso=AHORA - timedelta(days=5), fecha_vencimiento=AHORA + timedelta(days=10)))
+    s.commit(); s.close()
+
+    estado = api.get("/api/v1/dashboard/aprendizaje").json()
+    assert estado["listo"] is True, estado["mensaje"]
+    assert estado["metricas"]["exactitud"] >= estado["metricas"]["linea_base"] + 0.05
+    assert estado["factores"][0]["rasgo"] == "prioridad" and estado["factores"][0]["peso"] > 0
+    pred = next(p for p in estado["predicciones"] if p["titulo"] == "Mesa de seguimiento")
+    assert pred["probabilidad_incumplir"] >= 0.6
+
+    acciones = api.get("/api/v1/dashboard/inteligencia").json()["acciones"]
+    aviso = next(a for a in acciones if a["fuente"] == "modelo")
+    assert "Mesa de seguimiento" in aviso["titulo"] and aviso["nivel"] == "warning"
+
+
+def test_cerrar_un_compromiso_guarda_la_fecha_de_cierre(api):
+    c = api.post("/api/v1/compromisos", json={"actor_id": api.ids["medios"], "titulo": "Foro"}).json()
+    assert c["cerrado_en"] is None
+    cerrado = api.put(f"/api/v1/compromisos/{c['id']}", json={"estado": "cumplido"}).json()
+    assert cerrado["cerrado_en"] is not None
+    reabierto = api.put(f"/api/v1/compromisos/{c['id']}", json={"estado": "en_progreso"}).json()
+    assert reabierto["cerrado_en"] is None
+
+
+def test_la_sugerencia_de_ia_no_envia_datos_personales(api, monkeypatch):
+    from app.services import sugerencias
+    sugerencias._CACHE.clear()
+    s = api.sesion()
+    a = s.get(Actor, api.ids["veeduria"])
+    a.email, a.telefono, a.cargo, a.notas = "persona@correo.co", "3001234567", "Presidenta", "Nota interna"
+    s.commit(); s.close()
+    enviados = []
+
+    def falso(plataforma, mensajes, **kw):
+        enviados.append(json.dumps(mensajes, ensure_ascii=False))
+        return {"model": "prueba", "message": {"content": 'Claro: {"tipo": "compromiso", "titulo": "Mesa de transparencia", '
+                                                          '"canal": "mesa técnica", "objetivo": "Acordar seguimiento", '
+                                                          '"pasos": ["Convocar", "Acordar", "Publicar"], "por_que": "Riesgo alto"}'}}
+
+    monkeypatch.setattr(sugerencias, "chat_completion", falso)
+    r = api.post("/api/v1/dashboard/sugerencia", json={"actor_id": api.ids["veeduria"], "motivo": "sin-compromiso"})
+    assert r.status_code == 200, r.text
+    datos = r.json()
+    assert datos["sugerencia"]["titulo"] == "Mesa de transparencia" and len(datos["sugerencia"]["pasos"]) == 3
+    assert "Revísala" in datos["aviso"]
+    for dato in ("persona@correo.co", "3001234567", "Presidenta", "Nota interna"):
+        assert dato not in enviados[0]
+    # La segunda vez sale de la caché sin volver a llamar al modelo.
+    assert api.post("/api/v1/dashboard/sugerencia", json={"actor_id": api.ids["veeduria"], "motivo": "sin-compromiso"}).json()["en_cache"]
+    assert len(enviados) == 1
+    assert api.post("/api/v1/dashboard/sugerencia", json={"actor_id": api.ids["veeduria"], "motivo": "otro"}).status_code == 422
+
+
+def test_la_sugerencia_avisa_si_no_hay_ia_configurada(api, monkeypatch):
+    from app.services import sugerencias
+    sugerencias._CACHE.clear()
+
+    def sin_clave(*a, **k):
+        raise RuntimeError("OPENROUTER_API_KEY no esta configurada en el backend.")
+
+    monkeypatch.setattr(sugerencias, "chat_completion", sin_clave)
+    r = api.post("/api/v1/dashboard/sugerencia", json={"actor_id": api.ids["medios"], "motivo": "vencido"})
+    assert r.status_code == 503 and "no está configurado" in r.json()["detail"]

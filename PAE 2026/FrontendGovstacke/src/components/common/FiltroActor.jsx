@@ -16,9 +16,9 @@ export function useActorDeLaUrl({ listo, alAbrirNuevo }) {
   useEffect(() => {
     if (!listo || !nuevo || hecho.current) return
     hecho.current = true
-    alAbrirNuevo?.(actor)
+    alAbrirNuevo?.(actor, { titulo: params.get('titulo') || '', descripcion: params.get('descripcion') || '' })
     const p = new URLSearchParams(params)
-    p.delete('nuevo')
+    p.delete('nuevo'); p.delete('titulo'); p.delete('descripcion')
     setParams(p, { replace: true })
   }, [listo, nuevo, actor, params, setParams, alAbrirNuevo])
 

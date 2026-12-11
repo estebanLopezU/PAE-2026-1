@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
-import { AlertOctagon, AlertTriangle, ArrowRight, CheckCircle2, Info, ListTodo, Plus } from 'lucide-react'
+import { AlertOctagon, AlertTriangle, ArrowRight, BrainCircuit, CheckCircle2, Info, ListTodo, Plus, Sparkles } from 'lucide-react'
+import SugerenciaIA, { motivoDeAviso } from './SugerenciaIA'
 
 export const NIVELES = {
   critical: { etiqueta: 'Urgente', color: '#ef4444', icono: AlertOctagon },
@@ -19,6 +20,7 @@ const FILTROS = [
 export default function BandejaAcciones({ acciones = [] }) {
   const [filtro, setFiltro] = useState('todas')
   const [todas, setTodas] = useState(false)
+  const [abierta, setAbierta] = useState(null)
   const { isAdmin } = useAuth()
   const admin = isAdmin()
   const conteo = useMemo(() => acciones.reduce((c, a) => ({ ...c, [a.nivel]: (c[a.nivel] || 0) + 1 }), {}), [acciones])
@@ -82,6 +84,33 @@ export default function BandejaAcciones({ acciones = [] }) {
                     {a.titulo}
                   </p>
                   <p className="mt-0.5 text-xs text-[#a1a1aa]">{a.detalle}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    {a.prioridad != null && (
+                      <span
+                        className="gs-chip-prioridad rounded-full border border-[#3f3f46] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[#d4d4d8]"
+                        title={`Índice de prioridad: 50 % riesgo (${a.factores_prioridad.riesgo}) y 50 % relevancia de Mitchell (${a.factores_prioridad.relevancia})`}
+                      >
+                        Prioridad {a.prioridad}
+                        <span className="sr-only"> de 100: riesgo {a.factores_prioridad.riesgo}, relevancia {a.factores_prioridad.relevancia}</span>
+                      </span>
+                    )}
+                    {a.fuente === 'modelo' && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#a855f7]/40 bg-[#a855f7]/10 px-2 py-0.5 text-[10px] font-semibold text-[#d8b4fe]">
+                        <BrainCircuit className="h-3 w-3" aria-hidden="true" /> Aprendizaje automático
+                      </span>
+                    )}
+                    {a.actor_id && motivoDeAviso(a.id) && (
+                      <button
+                        type="button"
+                        onClick={() => setAbierta((x) => (x === a.id ? null : a.id))}
+                        aria-expanded={abierta === a.id}
+                        className="gs-foco inline-flex items-center gap-1 rounded-full border border-[#a855f7]/40 px-2 py-0.5 text-[10px] font-semibold text-[#d8b4fe] hover:bg-[#a855f7]/15"
+                      >
+                        <Sparkles className="h-3 w-3" aria-hidden="true" /> {abierta === a.id ? 'Ocultar sugerencia' : 'Sugerencia IA'}
+                      </button>
+                    )}
+                  </div>
+                  {abierta === a.id && <SugerenciaIA actorId={a.actor_id} motivo={motivoDeAviso(a.id)} admin={admin} />}
                 </div>
                 <Link
                   to={destino}

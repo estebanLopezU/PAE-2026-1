@@ -44,10 +44,10 @@ export default function Compromisos() {
   useEffect(() => { load() }, [])
 
   // Llegada desde el tablero: filtra por el actor y, si se pidió, abre el formulario con él elegido.
-  const abrirNuevo = useCallback((actorId) => {
+  const abrirNuevo = useCallback((actorId, borrador = {}) => {
     if (!admin) return
     setErrorForm('')
-    setForm({ ...FORM_VACIO, actor_id: String(actorId || '') })
+    setForm({ ...FORM_VACIO, actor_id: String(actorId || ''), titulo: (borrador.titulo || '').slice(0, 255), descripcion: borrador.descripcion || '' })
     setShowModal(true)
   }, [admin])
   const { actor: actorUrl, quitar: quitarActor, filtro: filtroUrl } = useActorDeLaUrl({ listo: !loading && actores.length > 0, alAbrirNuevo: abrirNuevo })

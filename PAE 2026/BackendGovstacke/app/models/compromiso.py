@@ -17,6 +17,8 @@ class Compromiso(Base):
     fecha_compromiso = Column(DateTime(timezone=True))
     fecha_vencimiento = Column(DateTime(timezone=True))
     creado_por = Column(String(100))
+    # Momento en que pasó a cumplido o cancelado: con esto se aprende si se cumplió a tiempo.
+    cerrado_en = Column(DateTime(timezone=True))
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())

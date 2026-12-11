@@ -1,8 +1,10 @@
 """Inteligencia del tablero: qué atender, riesgo, tendencias y resumen.
 
-Todo se calcula con reglas explícitas sobre los datos registrados, sin
+Casi todo se calcula con reglas explícitas sobre los datos registrados, sin
 inventar valores: una entidad sin valorar no recibe puntaje de riesgo ni
-aparece en la comparación ciudadana.
+aparece en la comparación ciudadana. La excepción es el modelo de
+aprendizaje automático (``aprendizaje.py``), que solo agrega avisos cuando
+tiene datos suficientes y supera a la línea base.
 """
 
 from collections import Counter, defaultdict
@@ -13,6 +15,7 @@ import unicodedata
 from sqlalchemy.orm import Session, selectinload
 
 from ..config import get_settings
+from .aprendizaje import UMBRAL_AVISO, estado_modelo
 from ..models import (
     Actor,
     Alerta,
@@ -139,22 +142,45 @@ def _contexto(db: Session, ahora: datetime) -> Dict[str, Any]:
     return {"filas": filas, "ahora": ahora}
 
 
+# ------------------------------------------------------ riesgo y prioridad
+
+def puntaje_riesgo(f: Dict[str, Any], ahora: datetime) -> float:
+    """Riesgo 0-100: conflicto 35 %, urgencia 25 %, vencidos 20 %, sin contacto 20 %."""
+    v = f["actor"].variables
+    dias = _dias(f["ultimo_contacto"], ahora)
+    contacto = 100.0 if dias is None else min(100.0, dias / 180 * 100)
+    vencidos = min(100.0, len(f["vencidos"]) * 25.0)
+    return round(0.35 * (v.riesgo_conflicto or 0) + 0.25 * (v.urgencia or 0) + 0.2 * vencidos + 0.2 * contacto, 1)
+
+
+def indice_prioridad(f: Dict[str, Any], ahora: datetime) -> Optional[Dict[str, float]]:
+    """Prioridad 0-100 para ordenar los avisos: 50 % riesgo y 50 % relevancia de Mitchell."""
+    if not f["valorado"]:
+        return None
+    r = puntaje_riesgo(f, ahora)
+    rel = max(0.0, min(100.0, float(f["mitchell"].get("relevancia_mitchell") or 0)))
+    return {"valor": round(0.5 * r + 0.5 * rel), "riesgo": round(r), "relevancia": round(rel)}
+
+
 # ---------------------------------------------------------------- acciones
 
-def acciones(ctx: Dict[str, Any], limite: int = 12) -> List[Dict[str, Any]]:
+def acciones(ctx: Dict[str, Any], limite: int = 12, predicciones: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
     """Bandeja «Qué atender hoy», ordenada por gravedad y antigüedad."""
     ahora = ctx["ahora"]
     salida: List[Dict[str, Any]] = []
 
-    def agregar(clave, nivel, titulo, detalle, fila=None, ruta="/dashboard", orden=0, boton="Ver", crea=False, extra=""):
+    def agregar(clave, nivel, titulo, detalle, fila=None, ruta="/dashboard", orden=0, boton="Ver", crea=False, extra="", fuente="regla"):
         # La ruta lleva al actor concreto; con `crea` la página abre el formulario con él ya elegido.
         if fila:
             ruta += f"?actor={fila['id']}" + ("&nuevo=1" if crea else "") + extra
+        prio = indice_prioridad(fila, ahora) if fila else None
         salida.append({
             "id": clave, "nivel": nivel, "titulo": titulo, "detalle": detalle,
             "actor_id": fila["id"] if fila else None,
             "actor_nombre": fila["nombre"] if fila else None,
             "ruta": ruta, "boton": boton, "crea": crea, "_orden": orden,
+            "prioridad": prio["valor"] if prio else None,
+            "factores_prioridad": prio, "fuente": fuente,
         })
 
     pendientes_valorar = 0
@@ -207,7 +233,19 @@ def acciones(ctx: Dict[str, Any], limite: int = 12) -> List[Dict[str, Any]]:
             agregar(f"valoracion-{f['id']}", "info", f"Valoración desactualizada de {f['nombre']}",
                     f"Se valoró hace {edad} días; revisa si su poder, legitimidad o urgencia cambiaron.", f, "/matriz", -edad, boton="Revisar")
 
-    salida.sort(key=lambda a: (PESO_NIVEL[a["nivel"]], a["_orden"]))
+    # Avisos del modelo de aprendizaje: compromisos abiertos con alto riesgo de no cumplirse a tiempo.
+    por_id = {f["id"]: f for f in ctx["filas"]}
+    for p in predicciones or []:
+        f = por_id.get(p["actor_id"])
+        vence = _utc(datetime.fromisoformat(p["vence"]))
+        if not f or p["probabilidad_incumplir"] < UMBRAL_AVISO or vence < ahora or (vence - ahora).days > 30:
+            continue
+        agregar(f"modelo-{p['compromiso_id']}", "warning", f"Riesgo de incumplir: «{p['titulo']}» ({f['nombre']})",
+                f"El modelo estima {p['probabilidad_incumplir']:.0%} de probabilidad de que no se cumpla a tiempo.",
+                f, "/compromisos", -p["probabilidad_incumplir"], boton="Ver compromiso", fuente="modelo")
+
+    # Primero la gravedad; dentro de cada nivel, el índice de prioridad del actor.
+    salida.sort(key=lambda a: (PESO_NIVEL[a["nivel"]], -(a["prioridad"] or 0), a["_orden"]))
     salida = salida[:limite]
     if pendientes_valorar:
         salida.append({
@@ -215,6 +253,7 @@ def acciones(ctx: Dict[str, Any], limite: int = 12) -> List[Dict[str, Any]]:
             "titulo": f"{_plural(pendientes_valorar, 'entidad espera', 'entidades esperan')} valoración",
             "detalle": "Se valorarán en la prueba piloto con ciudadanos; mientras tanto no reciben puntaje.",
             "actor_id": None, "actor_nombre": None, "ruta": "/mitchell", "boton": "Ver", "crea": False, "_orden": 0,
+            "prioridad": None, "factores_prioridad": None, "fuente": "regla",
         })
     for a in salida:
         a.pop("_orden", None)
@@ -236,10 +275,7 @@ def riesgo(ctx: Dict[str, Any], limite: int = 8) -> List[Dict[str, Any]]:
             continue
         v = f["actor"].variables
         dias = _dias(f["ultimo_contacto"], ahora)
-        contacto = 100.0 if dias is None else min(100.0, dias / 180 * 100)
-        vencidos = min(100.0, len(f["vencidos"]) * 25.0)
-        puntaje = 0.35 * (v.riesgo_conflicto or 0) + 0.25 * (v.urgencia or 0) + 0.2 * vencidos + 0.2 * contacto
-        puntaje = round(puntaje, 1)
+        puntaje = puntaje_riesgo(f, ahora)
         salida.append({
             "actor_id": f["id"], "nombre": f["nombre"], "grupo": f["grupo"], "puntaje": puntaje,
             "semaforo": "rojo" if puntaje >= 60 else "ambar" if puntaje >= 35 else "verde",
@@ -419,9 +455,14 @@ def inteligencia(db: Session, ahora: Optional[datetime] = None) -> Dict[str, Any
     ctx = _contexto(db, ahora)
     tend = tendencias(db, ahora)
     ries = riesgo(ctx)
+    try:
+        modelo = estado_modelo(db, ahora)
+    except Exception as exc:  # el tablero no se cae si el modelo falla
+        modelo = {"listo": False, "ejemplos": 0, "mensaje": f"El modelo no se pudo calcular: {exc}", "predicciones": []}
     return {
         "generado_en": ahora.isoformat(),
-        "acciones": acciones(ctx),
+        "acciones": acciones(ctx, predicciones=modelo.get("predicciones") if modelo.get("listo") else None),
+        "aprendizaje": modelo,
         "riesgo": ries,
         "tendencias": tend,
         "departamentos": departamentos(ctx),

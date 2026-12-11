@@ -136,6 +136,7 @@ def _ensure_schema():
         ("actores", "nit", "ALTER TABLE actores ADD COLUMN nit VARCHAR(20)"),
         ("actores", "acronimo", "ALTER TABLE actores ADD COLUMN acronimo VARCHAR(50)"),
         ("actores", "ultima_sync", "ALTER TABLE actores ADD COLUMN ultima_sync TIMESTAMP WITH TIME ZONE"),
+        ("compromisos", "cerrado_en", "ALTER TABLE compromisos ADD COLUMN cerrado_en TIMESTAMP WITH TIME ZONE"),
     ]
 
     for table, column, ddl in alter_statements:
