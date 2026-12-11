@@ -83,7 +83,9 @@ class Settings(BaseSettings):
         adicional en cada entorno.
         """
         email = (self.INTEROP_SYNC_EMAIL or self.ADMIN_EMAIL).strip().lower()
-        password = self.INTEROP_SYNC_PASSWORD or self.ADMIN_PASSWORD
+        # Al pegar en un panel (Render, etc.) suele colarse un espacio o salto
+        # de linea al final; se recorta para que la cuenta no falle por eso.
+        password = (self.INTEROP_SYNC_PASSWORD or self.ADMIN_PASSWORD).strip()
         return email, password
 
 
