@@ -28,9 +28,12 @@ Enlaces de diagnóstico de las APIs:
 
 | Plataforma | Rol | Usuario | Contraseña |
 |---|---|---|---|
-| GOVStake 360 / Interoperabilidad | 👑 Administrador | `elopezu@unal.edu.co` | `BZTfne48` |
-| GOVStake 360 | 👤 Usuario (solo lectura) | `gestor@govstake.gov.co` | `Govstake360*` |
+| GOVStake 360 | 👑 Administrador | `admin@govstake360.test` | `BZTfne48` |
+| GOVStake 360 | 👤 Usuario (solo lectura) | `consulta@govstake360.test` | `Govstake360*` |
+| Interoperabilidad X-Road | 👑 Administrador | `elopezu@unal.edu.co` | `BZTfne48` |
 | Interoperabilidad X-Road | 🔍 Analista | `analista@xroad.gov.co` | `Analista123*` |
+
+> Verificado en producción el 2026-12-17 con inicio de sesión en `https://govstake-api.onrender.com` y `https://xroad-api.onrender.com`.
 
 ---
 

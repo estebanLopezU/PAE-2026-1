@@ -21,9 +21,9 @@ services:
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: ADMIN_EMAIL
-        value: elopezu@unal.edu.co
+        value: admin@govstake360.test
       - key: ANALYST_EMAIL
-        value: gestor@govstake.gov.co
+        value: consulta@govstake360.test
       - key: ADMIN_PASSWORD
         sync: false
       - key: ANALYST_PASSWORD
