@@ -310,8 +310,9 @@ def generate_all_services(
 
 
 @router.delete("/purge-all")
-def purge_all_services(
+def purge_all_services_delete(
     db: Session = Depends(get_db),
+    current_user: Dict[str, Any] = Depends(require_admin),
 ):
     """Delete all services (use with caution)"""
     count = db.query(Service).delete()

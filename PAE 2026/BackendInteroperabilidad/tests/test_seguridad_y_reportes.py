@@ -204,3 +204,11 @@ def test_reporte_de_madurez_usa_la_ultima_evaluacion(cliente, token):
     sin_evaluar = _filas_con(indice, "Hospital Central")[0]
     assert 0 in sin_evaluar or 0.0 in sin_evaluar
     assert not _filas_con(indice, "Entidad Liquidada")
+
+
+def test_borrar_todos_los_servicios_exige_administrador(cliente, token):
+    # Sin sesion y con rol de analista no se puede vaciar el catalogo de servicios.
+    assert cliente.delete("/api/v1/services/purge-all").status_code == 401
+    analista = {"Authorization": "Bearer " + create_access_token("analista@prueba.co", "analyst", "Analista")}
+    assert cliente.delete("/api/v1/services/purge-all", headers=analista).status_code == 403
+    assert cliente.get("/api/v1/services/", headers=token).json()["total"] == 3
