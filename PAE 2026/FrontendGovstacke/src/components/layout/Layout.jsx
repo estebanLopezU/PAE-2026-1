@@ -22,8 +22,9 @@ import { useAuth } from '../../contexts/AuthContext'
 import FondoVideo from './FondoVideo'
 import { useTema } from '../../contexts/tema'
 import AgentGDChat from '../chatbot/AgentGDChat'
+import GuiaSeccion from '../common/GuiaSeccion'
 
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/modelo', label: 'Fundamentos', icon: BookOpen },
   { to: '/actores', label: 'Actores', icon: Users },
@@ -179,6 +180,7 @@ export default function Layout() {
         <main id="contenido" tabIndex={-1} className="flex-1 overflow-x-hidden p-5 outline-none lg:p-8">
           {/* La clave hace que cada página entre con una transición suave. */}
           <div key={pathname} className="gs-pagina">
+            <GuiaSeccion pathname={pathname} />
             <Outlet />
           </div>
         </main>

@@ -70,6 +70,7 @@ Universidad Nacional, 2015).
 | G30 | Trazabilidad de la valoración (quién, cuándo, con qué ponderación) | `actor_variables.evaluado_por/evaluado_en/ponderacion` · `GET /modelo/actor/{id}` | ✅ Implementado |
 | G31 | Los actores sincronizados no se auto-valoran | `clasificar_mitchell().sin_percepcion` · etiqueta en `Mitchell.jsx` y `Actores.jsx` | ✅ Implementado |
 | G32 | Cuestionario del doctorado en línea: perfil de quien responde, perfil del cargo, liderazgo situacional (12 situaciones) y relevancia de los stakeholders por rama, con promedios por actor | `cuestionario/instrumento.py` · `/api/v1/encuestas` · tablas `encuestas_stakeholder` y `encuestas_actor` · `EvaluarActores.jsx` · `ResultadosEvaluacion.jsx` · `tests/test_encuestas.py` · doc `CUESTIONARIO_STAKEHOLDERS.md` | ✅ Implementado (clave del liderazgo situacional por validar con la tesis) |
+| G33 | Guía de uso en cada sección (qué hace, con qué se arma, qué se necesita antes, cómo se usa, qué puede cada rol) | `constants/guias.js` · `components/common/GuiaSeccion.jsx` (montada en `Layout.jsx`) · `test/guias.test.js` | ✅ Implementado |
 
 > La nota al pie 39 del doctorado (43,3 / 30,0 / 26,7 %) no reproduce la tabla
 > impresa; GOVStake aplica 13/30, 10/30 y 7/30, que reproducen 64/64 casos. La
