@@ -16,6 +16,7 @@ import {
   X,
   Sun,
   Moon,
+  ClipboardList,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import FondoVideo from './FondoVideo'
@@ -33,6 +34,7 @@ const NAV_ITEMS = [
   { to: '/alertas', label: 'Alertas', icon: Bell },
   { to: '/protocolo', label: 'Protocolo', icon: ScrollText },
   { to: '/reportes', label: 'Reportes', icon: FileBarChart },
+  { to: '/evaluacion', label: 'Evaluar actores', icon: ClipboardList },
 ]
 
 export default function Layout() {

@@ -57,6 +57,19 @@ class Settings(BaseSettings):
     # Mínimo de valoraciones para mostrar el promedio ciudadano de una entidad.
     CIUDADANIA_MUESTRA_MINIMA: int = 3
 
+    # Cuestionario de stakeholders: horas que deben pasar desde el último
+    # guardado para poder editar una encuesta, y mínimo de encuestas para
+    # mostrar la distribución demográfica anónima.
+    ENCUESTA_HORAS_EDICION: int = 24
+    ENCUESTA_MUESTRA_MINIMA: int = 3
+
+    # Correo de notificaciones (opcional). Sin SMTP_HOST no se envía nada.
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
+
     # CORS
     CORS_ORIGINS: list = ["http://localhost:3002", "http://localhost:3000", "http://localhost:5173"]
     # Opcional: expresion regular de origenes adicionales, por ejemplo las URLs de

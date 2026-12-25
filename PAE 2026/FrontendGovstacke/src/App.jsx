@@ -14,6 +14,8 @@ import Reportes from './pages/Reportes'
 import Fundamentos from './pages/Fundamentos'
 import InformeEjecutivo from './pages/InformeEjecutivo'
 import Participa from './pages/Participa'
+import EvaluarActores from './pages/EvaluarActores'
+import ResultadosEvaluacion from './pages/ResultadosEvaluacion'
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
@@ -61,6 +63,8 @@ export default function App() {
         <Route path="alertas" element={<Alertas />} />
         <Route path="protocolo" element={<Protocolo />} />
         <Route path="reportes" element={<Reportes />} />
+        <Route path="evaluacion" element={<EvaluarActores />} />
+        <Route path="evaluacion/resultados" element={<ResultadosEvaluacion />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>

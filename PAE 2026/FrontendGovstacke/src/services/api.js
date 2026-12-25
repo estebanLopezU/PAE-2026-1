@@ -149,3 +149,15 @@ export const participacionApi = {
   estado: () => api.get('/public/participacion'),
   evaluar: (datos) => api.post('/public/evaluaciones', datos),
 }
+
+// Cuestionario de liderazgo y grupos de interés (evaluación de stakeholders).
+export const encuestasApi = {
+  instrumento: () => api.get('/encuestas/instrumento'),
+  crear: (datos) => api.post('/encuestas', datos),
+  editar: (id, datos) => api.put(`/encuestas/${id}`, datos),
+  ver: (id) => api.get(`/encuestas/${id}`),
+  mias: () => api.get('/encuestas/mias'),
+  resultados: () => api.get('/encuestas/resultados'),
+  resultadosActor: (actorId) => api.get(`/encuestas/resultados/${actorId}`),
+  respuestas: () => api.get('/encuestas/admin/respuestas'),
+}

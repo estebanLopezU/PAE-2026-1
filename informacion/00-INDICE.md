@@ -23,6 +23,7 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 | **10** | `SECURITY_HARDENING.md` | **Seguridad y endurecimiento** (JWT, roles, rate limiting, auditoría) de ambos microservicios |
 | **11** | `INFORME_OFICIAL_PLATAFORMA.md` | **Informe oficial** de toda la plataforma y del proyecto: qué hace cada módulo, preparación para el lanzamiento, estado de los datos, prueba piloto con ciudadanos, seguridad, riesgos y camino al lanzamiento |
 | **12** | `METODOLOGIA_MADUREZ.md` | **Evaluación de madurez**: origen en el modelo de MinTIC, los cuatro dominios y cómo se calcula la estimación automática |
+| **13** | `CUESTIONARIO_STAKEHOLDERS.md` | **Cuestionario «Liderazgo y Grupos de Interés»** de GOVStake 360: cómo se responde, ramas por actor, qué ve el usuario y qué ve el administrador, promedios, refresco cada 5 minutos, edición a las 24 h y correo |
 | **—** | `GOVSTAKE_MITCHELL.md` | Modelo de stakeholders y clasificación de GOVStake 360 |
 | **—** | `ACCESO_API_COMPANERO.md` | Acceso de solo lectura a las API para un tercero |
 | **—** | `PLAN_AGENTGD.md` · `PLAN_TEORIA_GOVSTAKE_360.md` | Planes de trabajo ya ejecutados; se conservan como registro |
@@ -164,6 +165,17 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 
 ## 12 — `METODOLOGIA_MADUREZ.md` — Evaluación de madurez
 **Función:** explicar de dónde sale el modelo, cómo se calcula la estimación automática y cómo la usa el análisis con IA.
+
+## 13 — `CUESTIONARIO_STAKEHOLDERS.md` — Evaluación de actores
+**Función:** documentar el cuestionario digital del doctorado con el que usuarios y administradores evalúan actores.
+
+1. Qué es y qué se agregó (instrumento, tablas, API, páginas, pruebas)
+2. Los 6 pasos del formulario y las ramas de cada tipo de actor
+3. Qué ve el usuario (resultados anónimos y sus encuestas) y qué ve el administrador (respuestas con datos personales)
+4. Cálculo de promedios, clasificación de Mitchell, relevancia y estilos de liderazgo
+5. Actualización automática cada 5 minutos y entidades nuevas de X-Road
+6. Guardado, edición a las 24 horas y correo de confirmación (SMTP)
+7. API y limitaciones conocidas
 
 ---
 

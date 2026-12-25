@@ -7,6 +7,7 @@ from .usuario import Usuario
 from .auditoria import Auditoria
 from .historial_valoracion import HistorialValoracion
 from .evaluacion_ciudadana import EvaluacionCiudadana
+from .encuesta_stakeholder import EncuestaStakeholder, EncuestaActor
 
 import json
 
@@ -32,6 +33,8 @@ __all__ = [
     "Auditoria",
     "HistorialValoracion",
     "EvaluacionCiudadana",
+    "EncuestaStakeholder",
+    "EncuestaActor",
 ]
 
 

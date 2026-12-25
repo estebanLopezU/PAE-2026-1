@@ -491,6 +491,7 @@
 @media print {
   @page { size: A4; margin: 14mm; }
   .no-imprimir { display: none !important; }
+  .gs-app aside, .gs-app > header, .gs-app .gs-fondo, .gs-app .gs-video, .gs-saltar { display: none !important; }
   .informe-fondo { background: #fff; padding: 0; }
   .informe { box-shadow: none; padding: 0; max-width: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -556,3 +557,7 @@ html.tema-claro .gs-app .text-\[\#fcd34d\] { color: #b45309; }
 html.tema-claro .gs-app .text-\[\#8f8f99\] { color: #52525b; }
 html.tema-claro .gs-app .gs-sugerencia { background-color: rgba(168, 85, 247, 0.06); }
 
+
+/* Cuestionario de stakeholders: anula el estilo global de <label> del login
+   (monoespaciado y muy espaciado), que vuelve ilegibles los textos largos. */
+.gs-cuestionario label { font-family: inherit; font-size: inherit; letter-spacing: normal; color: inherit; margin-bottom: 0; }
