@@ -32,18 +32,28 @@ OVERLAY_JS = r"""
     background:rgba(0,0,0,.82);color:#fff;font:600 19px/1.4 Inter,Segoe UI,Arial,sans-serif;padding:10px 20px;border-radius:12px;
     text-align:center;pointer-events:none;box-shadow:0 6px 30px rgba(0,0,0,.4);letter-spacing:normal;text-transform:none}
   #tut-cap:empty{display:none}
-  #tut-box{position:fixed;z-index:2147483644;border:3px solid #f97316;border-radius:12px;pointer-events:none;
+  #tut-box{position:fixed;z-index:2147483643;border:3px solid #f97316;border-radius:12px;pointer-events:none;
     box-shadow:0 0 0 9999px rgba(0,0,0,.28),0 0 24px rgba(249,115,22,.9);transition:all .35s ease;display:none}
   #tut-card{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;flex-direction:column;
     background:radial-gradient(circle at 30% 20%,#1e293b,#020617 70%);color:#fff;font-family:Inter,Segoe UI,Arial,sans-serif;text-align:center}
   #tut-card .k{font:700 18px/1 Inter,Segoe UI,Arial;letter-spacing:.3em;text-transform:uppercase;color:#f97316}
   #tut-card .t{font:800 46px/1.15 Inter,Segoe UI,Arial;margin:22px 60px 18px;max-width:1100px}
   #tut-card .s{font:500 22px/1.4 Inter,Segoe UI,Arial;color:#cbd5e1;max-width:900px}
+  #tut-piz{position:fixed;z-index:2147483644;left:50%;top:34px;transform:translateX(-50%);width:1060px;max-height:560px;overflow:hidden;
+    background:rgba(2,6,23,.95);border:2px solid #f97316;border-radius:18px;padding:18px 28px 16px;color:#e2e8f0;display:none;
+    font-family:Inter,Segoe UI,Arial,sans-serif;box-shadow:0 0 0 9999px rgba(0,0,0,.5),0 10px 40px rgba(0,0,0,.6);text-align:left;letter-spacing:normal;text-transform:none}
+  #tut-piz .k{font:700 13px/1 Inter,Segoe UI,Arial;letter-spacing:.28em;text-transform:uppercase;color:#f97316}
+  #tut-piz .h{font:800 25px/1.25 Inter,Segoe UI,Arial;color:#fff;margin:8px 0 12px}
+  #tut-piz .f{font:500 17px/1.38 Inter,Segoe UI,Arial;padding:6px 14px;margin:3px 0;border-left:4px solid #334155;border-radius:8px;opacity:.5;transition:all .3s}
+  #tut-piz .f.on{opacity:1;border-left-color:#f97316;background:rgba(249,115,22,.14);color:#fff}
+  #tut-piz .f.ya{opacity:.85}
+  #tut-piz .f.m{font-family:Consolas,'Cascadia Mono',monospace;font-size:16.5px;color:#fdba74}
+  #tut-piz .f b{color:#fdba74;font-weight:700}
   `;
   function montar(){
     if (document.getElementById('tut-cap')) return;
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    for (const id of ['tut-box','tut-cap','tut-cursor','tut-card']) { const d=document.createElement('div'); d.id=id; document.body.appendChild(d); }
+    for (const id of ['tut-box','tut-piz','tut-cap','tut-cursor','tut-card']) { const d=document.createElement('div'); d.id=id; document.body.appendChild(d); }
     const s = window.__tutEstado || {};
     if (s.cap) document.getElementById('tut-cap').textContent = s.cap;
     if (s.x != null) { const c=document.getElementById('tut-cursor'); c.style.left=s.x+'px'; c.style.top=s.y+'px'; }
@@ -56,6 +66,11 @@ OVERLAY_JS = r"""
   window.__tutCap = t => { window.__tutEstado.cap = t; guardar(); const c=document.getElementById('tut-cap'); if(c) c.textContent = t; };
   window.__tutCard = (k,t,s) => { const c=document.getElementById('tut-card'); if(!c) return;
     if(!t){c.style.display='none';return;} c.innerHTML=`<div class="k">${k}</div><div class="t">${t}</div><div class="s">${s||''}</div>`; c.style.display='flex'; };
+  window.__tutPiz = (k,h,filas) => { const p=document.getElementById('tut-piz'); if(!p) return; if(!h){p.style.display='none';return;}
+    const esc = x => x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+    p.innerHTML = `<div class="k">${k}</div><div class="h">${esc(h)}</div>` + filas.map(f => f.startsWith('=') ? `<div class="f m">${esc(f.slice(1).trim())}</div>` : `<div class="f">${esc(f)}</div>`).join('');
+    p.style.display='block'; };
+  window.__tutMarca = i => { document.querySelectorAll('#tut-piz .f').forEach((f,j) => { f.classList.toggle('on', j===i); f.classList.toggle('ya', j<i); }); };
   window.__tutBox = r => { const b=document.getElementById('tut-box'); if(!b) return; if(!r){b.style.display='none';return;}
     Object.assign(b.style,{display:'block',left:(r.x-6)+'px',top:(r.y-6)+'px',width:(r.width+12)+'px',height:(r.height+12)+'px'}); };
   setInterval(() => document.querySelectorAll('video').forEach(v => { if (!v.paused) v.pause() }), 300);
@@ -90,6 +105,7 @@ class T:
     def __init__(self, page, t0, slug):
         self.page, self.t0, self.slug = page, t0, slug
         self.clips, self.auditoria, self.inicio = [], [], None
+        self.preguntas = []  # tramos «pregunta → respuesta en video» de la parte a fondo
 
     def ahora(self):
         return time.monotonic() - self.t0
@@ -135,7 +151,40 @@ class T:
         await self.di(narracion, subtitulo="")
         await self.page.evaluate("() => window.__tutCard()")
 
+    async def seccion(self, titulo, subtitulo, plataforma, narracion):
+        """Portada intermedia (por ejemplo «Parte 2 · A fondo»): no reinicia el video."""
+        await self.quitar()
+        await self.page.evaluate("([k,t,s]) => window.__tutCard(k,t,s)", [plataforma, titulo, subtitulo])
+        await self._cap("")
+        await self.di(narracion, subtitulo="", pausa=0.6)
+        await self.page.evaluate("() => window.__tutCard()")
+
+    async def pizarra(self, titulo, pasos, etiqueta="A fondo · de dónde sale el dato"):
+        """Muestra un panel con las filas y narra cada una marcándola.
+
+        pasos: lista de (fila, narración). Una fila que empieza con «=» se muestra como fórmula;
+        **texto** se resalta. La narración puede ser None (la fila se muestra sin narrarla).
+        """
+        filas = [f for f, _ in pasos]
+        self._cerrar_pregunta()
+        self.preguntas.append({"pregunta": titulo, "puntos": filas, "inicio": round(self.ahora() - (self.inicio or 0), 1)})
+        await self.quitar()
+        await self.page.evaluate("([k,h,f]) => window.__tutPiz(k,h,f)", [etiqueta, titulo, filas])
+        for i, (fila, texto) in enumerate(pasos):
+            if not texto:
+                continue
+            await self.page.evaluate("i => window.__tutMarca(i)", i)
+            await self.di(texto, ver=[titulo[:30]], mantener=True, pausa=0.25)
+        await self.page.evaluate("() => window.__tutMarca(999)")
+        await asyncio.sleep(0.6)
+        await self.page.evaluate("() => window.__tutPiz()")
+
+    def _cerrar_pregunta(self):
+        if self.preguntas and "fin" not in self.preguntas[-1]:
+            self.preguntas[-1]["fin"] = round(self.ahora() - (self.inicio or 0), 1)
+
     async def cierre(self, plataforma, texto, narracion):
+        self._cerrar_pregunta()
         await self.page.evaluate("([k,t]) => window.__tutCard(k,t,'')", [plataforma, texto])
         await self._cap("")
         await self.di(narracion, subtitulo="", pausa=0.8)
@@ -267,7 +316,9 @@ async def grabar(slug, base, sesion, guion, salida, tema="oscuro"):
         await nav.close()
         video = next(tmp.glob("*.webm"))
     mezclar(video, t, fin, salida)
-    informe = {"slug": slug, "duracion": round(fin - (t.inicio or 0), 1), "error": error, "pasos": t.auditoria}
+    t._cerrar_pregunta()
+    informe = {"slug": slug, "duracion": round(fin - (t.inicio or 0), 1), "error": error, "pasos": t.auditoria,
+               "preguntas": t.preguntas}
     (BASE / "auditoria").mkdir(exist_ok=True)
     (BASE / "auditoria" / f"{slug}.json").write_text(json.dumps(informe, ensure_ascii=False, indent=1), encoding="utf-8")
     return informe

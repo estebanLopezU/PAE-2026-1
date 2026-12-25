@@ -1,5 +1,5 @@
 """Guiones de los video tutoriales de GOVStake 360."""
-import asyncio, json, sys, urllib.request
+import asyncio, json, re, sys, urllib.request
 from grabador import grabar
 
 API = "http://localhost:8002/api/v1"
@@ -80,6 +80,7 @@ async def dashboard(t):
     await t.arriba()
     await t.di("Por último, el botón «Informe PDF» abre el informe ejecutivo listo para imprimir o guardar como PDF.",
                lambda: t.resaltar("button:has-text('Informe PDF'), a:has-text('Informe PDF')"), ver=["Informe PDF"])
+    await fondo_dashboard(t)
     await t.cierre(PLAT, cierre_txt("la sección Actores"), "Así se lee el Dashboard. En el siguiente video verás cómo se registran y se valoran los actores.")
 
 
@@ -103,6 +104,7 @@ async def fundamentos(t):
                lambda: t.bajar(350))
     await t.di("Más abajo encontrarás la tabla de los casos posibles, la metodología en cinco etapas y el simulador de ponderación. Conviene leer esta sección antes de valorar actores.",
                lambda: t.bajar(900, 18))
+    await fondo_fundamentos(t)
     await t.cierre(PLAT, cierre_txt("la sección Actores"), "Esos son los fundamentos. En el siguiente video verás cómo se registran y se valoran los actores.")
 
 
@@ -149,6 +151,7 @@ async def actores(t):
     await t.esperar(0.5)
     await t.di("Con «Nuevo actor» el administrador registra uno nuevo: nombre, tipo, institución, ubicación y contacto. El usuario, en cambio, ve esta sección en solo lectura y pulsa «Ver variables».",
                lambda: t.resaltar("button:has-text('Nuevo actor')"))
+    await fondo_actores(t)
     await t.cierre(PLAT, cierre_txt("la Matriz y Mapa"), "Así se registran y se valoran los actores. En el siguiente video verás la Matriz y Mapa.")
 
 
@@ -174,6 +177,7 @@ async def matriz(t):
     await t.di("Más abajo, la tabla de la matriz de priorización lista a cada actor con su índice y su nivel. Puedes buscar por nombre y ordenar.",
                lambda: t.resaltar(t.tarjeta("Matriz de priorización")), ver=["Matriz de priorización"])
     await t.di("Recuerda: para cambiar la prioridad de un actor no se edita la matriz; el administrador cambia su valoración en la sección Actores, y la matriz se recalcula sola.")
+    await fondo_matriz(t)
     await t.cierre(PLAT, cierre_txt("la clasificación Mitchell"), "Así funciona la Matriz y Mapa. En el siguiente video verás la clasificación Mitchell.")
 
 
@@ -195,6 +199,7 @@ async def mitchell(t):
     await t.arriba()
     await t.di("Arriba está el estado de la sincronización con el catálogo de entidades públicas de X-Road. Se hace sola cada veinticuatro horas, y el administrador puede forzarla con «Sincronizar ahora». Las entidades nuevas llegan sin valorar.",
                lambda: t.resaltar("text=Entidades públicas:"), ver=["Entidades públicas"])
+    await fondo_mitchell(t)
     await t.cierre(PLAT, cierre_txt("Compromisos"), "Así se lee la clasificación Mitchell. En el siguiente video verás cómo se registran los compromisos.")
 
 
@@ -221,6 +226,7 @@ async def compromisos(t):
     await t.di("A medida que se avanza, se cambia su estado desde «Cambiar estado». Al marcarlo como cumplido, además, se alimenta el modelo de aprendizaje del Dashboard, que aprende qué compromisos suelen cumplirse a tiempo.",
                lambda: t.resaltar(t.tarjeta("Socializar el plan de interoperabilidad")))
     await t.di("El usuario ve este historial en solo lectura; crear, cambiar de estado y eliminar compromisos es tarea del administrador.")
+    await fondo_compromisos(t)
     await t.cierre(PLAT, cierre_txt("Relacionamiento"), "Así se registran los compromisos. En el siguiente video verás la bitácora de relacionamiento.")
 
 
@@ -242,7 +248,8 @@ async def relacionamientos(t):
                lambda: t.escribir("form textarea >> nth=0", "Mesa técnica sobre el intercambio de datos con X-Road"))
     await t.di("Y guarda.",
                lambda: t.clic("form button[type=submit]", espera=1.5), ver=["Mesa técnica sobre el intercambio de datos"])
-    await t.di("Estas interacciones alimentan el índice de relacionamiento y el tiempo sin contacto que usa el semáforo de riesgo del Dashboard. Por eso conviene registrarlas justo después de cada contacto.")
+    await t.di("Estas interacciones marcan el último contacto con cada actor, que usan el semáforo de riesgo y la bandeja «Qué atender hoy» del Dashboard. Por eso conviene registrarlas justo después de cada contacto.")
+    await fondo_relacionamientos(t)
     await t.cierre(PLAT, cierre_txt("Alertas"), "Así se lleva la bitácora de relacionamiento. En el siguiente video verás las alertas.")
 
 
@@ -260,6 +267,7 @@ async def alertas(t):
     await t.di("Cuando revisas una alerta, la marcas como leída, una por una o todas a la vez con «Marcar todas». La pestaña «Pendientes» muestra solo las que faltan.",
                lambda: t.clic(t.page.get_by_role("button", name="Leída").first, espera=1.2), lambda: t.resaltar("button:has-text('Marcar todas')"))
     await t.di("El usuario ve las alertas; revisar y marcarlas como leídas lo hace el administrador.")
+    await fondo_alertas(t)
     await t.cierre(PLAT, cierre_txt("el Protocolo de participación"), "Así funcionan las alertas. En el siguiente video verás el protocolo de participación.")
 
 
@@ -277,6 +285,7 @@ async def protocolo(t):
     await t.di("Más abajo están los protocolos de referencia de todos los tipos de actor: ciudadanía, organizaciones, veedurías, concejo, medios, universidades y entidades públicas.",
                lambda: t.bajar(700, 14))
     await t.di("Úsalo al planear la siguiente interacción, y después regístrala en Relacionamiento.")
+    await fondo_protocolo(t)
     await t.cierre(PLAT, cierre_txt("Reportes"), "Así se usa el protocolo. En el siguiente video verás los reportes.")
 
 
@@ -295,6 +304,7 @@ async def reportes(t):
     await t.di("Arriba están las descargas: «Resumen» baja el resumen en texto, y «Reporte por actor» baja la tabla en un archivo CSV que se abre en Excel.",
                lambda: t.resaltar("button:has-text('Resumen')", 2), lambda: t.clic("button:has-text('Reporte por actor')", espera=1.5))
     await t.di("Y si necesitas un PDF, el informe ejecutivo imprimible está en el Dashboard, botón «Informe PDF». Tanto el usuario como el administrador pueden consultar y descargar los reportes.")
+    await fondo_reportes(t)
     await t.cierre(PLAT, cierre_txt("Evaluar actores"), "Así se usan los reportes. En el siguiente video verás cómo responder el cuestionario de evaluación de actores.")
 
 
@@ -352,6 +362,7 @@ async def evaluar(t):
                lambda: t.clic("button:has-text('Guardar evaluación')", espera=1), ver=["¿Estás seguro"])
     await t.di("Confirmamos. Tu encuesta podrás editarla cuando pasen veinticuatro horas.",
                lambda: t.clic("button:has-text('Sí, guardar')", espera=2.5))
+    await fondo_evaluar(t)
     await t.cierre(PLAT, cierre_txt("los resultados de la evaluación"), "Así se responde el cuestionario. En el siguiente video verás cómo se leen los resultados.")
 
 
@@ -372,7 +383,346 @@ async def resultados(t):
     await t.di("Los resultados se actualizan solos cada cinco minutos, o con «Actualizar ahora». Y «Descargar PDF» guarda la vista.",
                lambda: t.resaltar("button:has-text('Actualizar ahora')"))
     await t.di("El usuario ve resultados anónimos, sin nombres ni correos. El administrador, además, tiene la pestaña «Respuestas de usuarios» con los datos de cada persona que respondió.")
+    await fondo_resultados(t)
     await t.cierre(PLAT, "Fin de los tutoriales de GOVStake 360", "Con esto terminas el recorrido por GOVStake tres sesenta. Recuerda que cada sección tiene su guía y su video.")
+
+
+# ------------------------------------------------- parte 2: a fondo (de dónde sale cada dato)
+async def a_fondo(t, nombre, voz):
+    await t.seccion("Parte 2 · A fondo", f"De dónde sale cada dato de {nombre}", PLAT, voz)
+
+
+async def fondo_dashboard(t):
+    await a_fondo(t, "el Dashboard", "Parte dos, a fondo. Ahora vamos a ver de dónde sale cada número del Dashboard: quién registra el dato, qué fórmula o regla lo transforma y dónde aparece.")
+    await t.pizarra("¿De dónde sale cada dato del Dashboard?", [
+        ("1. El **administrador** registra los actores, o llegan solos desde Interoperabilidad X-Road cada 24 horas",
+         "Todo empieza con los actores. El administrador los registra a mano, o llegan solos desde la plataforma de Interoperabilidad X-Road, que se sincroniza cada veinticuatro horas. Los que llegan así entran sin valoración."),
+        ("2. El **administrador** los valora: poder, legitimidad, urgencia, frecuencia y otras variables de 0 a 100",
+         "Luego el administrador valora a cada actor: poder, legitimidad, urgencia y frecuencia de intentos de influencia, más otras variables de cero a cien, como interés, influencia, posición, riesgo de conflicto y participación. Solo el administrador califica."),
+        ("3. **Fórmulas**: índice de priorización, relevancia de Mitchell e índice de relacionamiento",
+         "Con esa valoración, la plataforma calcula tres fórmulas: el índice de priorización, la relevancia de Mitchell y el índice de relacionamiento."),
+        ("4. **Bitácora y compromisos**: fecha del último contacto, compromisos abiertos y vencidos",
+         "Aparte, la bitácora de relacionamiento y los compromisos aportan fechas: cuándo fue el último contacto con cada actor, y qué compromisos siguen abiertos o ya vencieron."),
+        ("5. **Reglas automáticas**: alertas, «Qué atender hoy», semáforo de riesgo y señales inusuales",
+         "Sobre todo eso corren reglas automáticas, que producen las alertas, la bandeja Qué atender hoy, el semáforo de riesgo y las señales inusuales."),
+        ("6. Las **encuestas** de los usuarios van aparte, a «Resultados»: no cambian la valoración",
+         "Ojo: las encuestas que responden los usuarios no cambian esa valoración. Van por aparte, a Resultados de la evaluación."),
+    ])
+    await t.pizarra("¿Quién decide qué aparece en «Qué atender hoy»?", [
+        ("**Crítico** · compromiso vencido, o alerta crítica sin leer",
+         "La bandeja Qué atender hoy no la llena nadie a mano. Pone un aviso crítico cuando un compromiso está vencido o cuando hay una alerta crítica sin leer."),
+        ("**Atención** · compromiso que vence en 7 días o menos",
+         "Pone un aviso de atención cuando un compromiso vence en siete días o menos,"),
+        ("**Atención** · actor definitivo sin compromiso activo, o definitivo o expectante sin ninguna interacción",
+         "cuando un actor definitivo no tiene ningún compromiso activo, o cuando un actor definitivo o expectante no tiene ni una interacción registrada."),
+        ("**Seguimiento** · más de 90 días sin contacto, o valoración de hace más de 180 días",
+         "Y uno de seguimiento cuando pasan más de noventa días sin contacto, o cuando la valoración tiene más de ciento ochenta días y conviene revisarla."),
+        ("**Modelo de aprendizaje** · compromiso con 60 % o más de riesgo de incumplir (solo con datos suficientes)",
+         "También puede avisar el modelo de aprendizaje automático, cuando estima sesenta por ciento o más de riesgo de que un compromiso no se cumpla a tiempo. Ese modelo solo se activa cuando hay suficientes compromisos cerrados para aprender."),
+        ("= Orden: primero la gravedad; después la prioridad del actor = 50 % riesgo + 50 % relevancia de Mitchell",
+         "El orden es primero por gravedad y, dentro de cada nivel, por la prioridad del actor: mitad su puntaje de riesgo y mitad su relevancia de Mitchell."),
+    ])
+    await t.pizarra("¿Cómo se calcula el semáforo de riesgo?", [
+        ("= 35 % riesgo de conflicto + 25 % urgencia + 20 % compromisos vencidos + 20 % tiempo sin contacto",
+         "El semáforo de riesgo es una suma ponderada: treinta y cinco por ciento el riesgo de conflicto, veinticinco la urgencia, veinte los compromisos vencidos y veinte el tiempo sin contacto."),
+        ("Cada compromiso vencido vale 25 puntos (máximo 100) · 180 días sin contacto = 100 · ningún contacto = 100",
+         "Cada compromiso vencido vale veinticinco puntos, hasta cien. Y el tiempo sin contacto llega a cien a los ciento ochenta días, o si nunca hubo contacto."),
+        ("**Rojo** 60 o más · **Ámbar** de 35 a 59 · **Verde** menos de 35 · solo actores valorados",
+         "Con sesenta o más el actor queda en rojo, de treinta y cinco a cincuenta y nueve en ámbar, y por debajo en verde. Los actores sin valorar no reciben puntaje."),
+        ("Ejemplo · Veeduría: conflicto 75, urgencia 65, 1 compromiso vencido, 12 días sin contacto → ≈ 49 · **ámbar**",
+         "Por ejemplo, la veeduría tiene riesgo de conflicto setenta y cinco, urgencia sesenta y cinco, un compromiso vencido y doce días sin contacto. Eso da unos cuarenta y nueve puntos: ámbar."),
+    ])
+    await t.pizarra("¿De dónde salen el índice de relacionamiento, las señales y la voz ciudadana?", [
+        ("= Relacionamiento = 30 % poder + 20 % legitimidad + 25 % interés + 25 % participación − 20 % riesgo − 15 % × (100 − posición)",
+         "El índice de relacionamiento sale solo de la valoración: suma poder, legitimidad, interés y participación histórica, y resta el riesgo de conflicto y qué tan lejos está la posición del actor de ser favorable. Siempre queda entre cero y cien."),
+        ("**Señales inusuales** · riesgo 70 o más y 60 días sin contacto · 3 o más vencidos · salto brusco de clasificación",
+         "Las señales inusuales aparecen cuando un actor con riesgo de setenta o más lleva sesenta días sin contacto, cuando acumula tres compromisos vencidos, o cuando su clasificación salta de golpe entre una valoración y la siguiente."),
+        ("**Pulso de 30 días** y **resumen de la semana** · cuentan los registros por fecha",
+         "El pulso de treinta días y el resumen de la semana cuentan los registros por fecha y los comparan con el periodo anterior."),
+        ("**Voz ciudadana** · notas de 1 a 5 de ciudadanos (mínimo 3 por actor) frente al índice de relacionamiento",
+         "La voz ciudadana compara las notas de uno a cinco que den los ciudadanos del piloto, con un mínimo de tres por actor, contra el índice de relacionamiento."),
+        ("**AgentGD** · asistente con un modelo de lenguaje que consulta estos mismos datos para responder",
+         "Y AgentGD es un asistente con un modelo de lenguaje que consulta estos mismos datos para responder. Conviene verificar lo que dice."),
+    ])
+    await t.di("En resumen: el usuario consulta el Dashboard, pero cada número sale de lo que el administrador registra y valora. Si un bloque se ve vacío, casi siempre es porque faltan actores por valorar o contactos por registrar.")
+
+
+async def fondo_fundamentos(t):
+    await a_fondo(t, "los Fundamentos", "Parte dos, a fondo: de dónde salen la escala, los pesos y los rangos que usa toda la plataforma.")
+    await t.pizarra("¿De dónde salen la escala y los pesos del modelo?", [
+        ("Fuente: el modelo del doctorado en que se basa GOVStake (Mitchell, Agle y Wood, 1997, y modelo SLX)",
+         "Todo lo que la plataforma calcula sobre la relevancia de un actor viene del modelo del doctorado en que se basa GOVStake, que parte de la teoría de Mitchell, Agle y Wood, de mil novecientos noventa y siete."),
+        ("Escala de 4 niveles: nula 0 · baja 1 · media 2 · alta 3 (par, para evitar respuestas «al medio»)",
+         "Cada atributo se califica en cuatro niveles: nula, baja, media y alta, que valen de cero a tres. Es una escala par a propósito, para evitar que la gente responda siempre en el medio."),
+        ("La base guarda de 0 a 100 y lo traduce: 0–24 nula · 25–49 baja · 50–74 media · 75–100 alta",
+         "La base de datos guarda cada atributo de cero a cien, porque los mismos datos alimentan los índices del PAE. Para el modelo se traducen así: de cero a veinticuatro, nula; de veinticinco a cuarenta y nueve, baja; de cincuenta a setenta y cuatro, media; y de setenta y cinco a cien, alta."),
+        ("= Relevancia = poder × 13/30 + legitimidad × 10/30 + urgencia × 7/30   (resultado de 0 a 3)",
+         "La relevancia multiplica cada nivel por su peso: trece treintavos el poder, diez treintavos la legitimidad y siete treintavos la urgencia. De ahí salen el cuarenta y tres, el treinta y tres y el veintitrés por ciento."),
+        ("Rangos: nula hasta 0,22 · baja hasta 1,00 · media-baja 1,03–1,47 · media-alta 1,53–1,97 · alta desde 2,00",
+         "El resultado, de cero a tres, cae en uno de cinco rangos: nula, baja, media baja, media alta o alta, desde dos en adelante."),
+        ("Ejemplo · código PLU 3-3-2 → 3 × 0,433 + 3 × 0,333 + 2 × 0,233 = **2,77 · alta**",
+         "Por ejemplo, poder alto, legitimidad alta y urgencia media, el código tres tres dos, da dos coma setenta y siete: relevancia alta."),
+        ("Ponderación por apareamiento: si el administrador la usa, sus pesos reemplazan los de referencia y quedan guardados con la valoración",
+         "Y si el administrador usa la ponderación por apareamiento al valorar, sus propios pesos reemplazan a los de referencia para ese actor, y quedan guardados para poder reproducir el cálculo después."),
+    ])
+    await t.di("Esta es la misma calculadora que corre por dentro cuando el administrador valora a un actor real. Por eso conviene entenderla antes de valorar.")
+
+
+async def fondo_actores(t):
+    await a_fondo(t, "los Actores", "Parte dos, a fondo: de dónde sale cada actor, quién lo califica y a dónde va cada variable que se le pone.")
+    await t.pizarra("¿De dónde sale un actor y quién lo califica?", [
+        ("Origen 1 · el **administrador** lo registra con «Nuevo actor»",
+         "Un actor puede llegar de dos formas. La primera: el administrador lo registra con Nuevo actor."),
+        ("Origen 2 · **sincronización** con Interoperabilidad X-Road: sola cada 24 horas, o con «Sincronizar ahora»",
+         "La segunda: la sincronización con la plataforma de Interoperabilidad X-Road, que copia las entidades públicas cada veinticuatro horas, o cuando el administrador pulsa Sincronizar ahora. Llegan con poder, legitimidad y urgencia en cero, es decir, sin valoración. Y la sincronización nunca borra una valoración que ya exista."),
+        ("Califica **solo el administrador** · la valoración queda con su correo y la fecha",
+         "Al actor lo califica solo el administrador, y la valoración queda guardada con quién la hizo y cuándo."),
+        ("Cada vez que se guarda: una foto en el **historial** y una revisión de las **alertas** de ese actor",
+         "Cada vez que se guarda, la plataforma toma una foto en el historial, la que viste con el ícono del reloj, y revisa las alertas de ese actor."),
+    ])
+    await t.pizarra("¿A dónde va cada variable de la valoración?", [
+        ("Poder · legitimidad · urgencia → clasificación **Mitchell**, código PLU y relevancia",
+         "Poder, legitimidad y urgencia van a la clasificación de Mitchell, al código PLU y a la relevancia."),
+        ("Poder · legitimidad · influencia · interés → **índice de priorización** de la Matriz",
+         "Poder, legitimidad, influencia e interés forman el índice de priorización de la matriz."),
+        ("Frecuencia de intentos de influencia → **expresión de liderazgo** sugerida",
+         "La frecuencia de intentos de influencia decide la expresión de liderazgo sugerida."),
+        ("Riesgo de conflicto · posición · participación · interés → **índice de relacionamiento**, **alertas** y **protocolo**",
+         "El riesgo de conflicto, la posición, la participación y el interés van al índice de relacionamiento, a las alertas y al protocolo."),
+        ("Urgencia y riesgo de conflicto → **semáforo de riesgo** del Dashboard",
+         "Y la urgencia y el riesgo de conflicto, además, al semáforo de riesgo del Dashboard."),
+    ])
+    await t.di("Por eso la Presidencia, que acabamos de valorar, ya tiene índice: es el promedio de su poder, su legitimidad, su influencia y su interés.",
+               lambda: t.resaltar("tr:has-text('Presidencia de la República')"))
+
+
+async def fondo_matriz(t):
+    await a_fondo(t, "la Matriz y Mapa", "Parte dos, a fondo: cómo se calcula el índice de priorización y cómo se ubica cada burbuja en el mapa.")
+    await t.pizarra("¿Cómo se calcula el índice de priorización?", [
+        ("= Índice = (poder + legitimidad + influencia + interés) ÷ 4",
+         "El índice de priorización es un promedio simple de cuatro variables: poder, legitimidad, influencia e interés. Cada una pesa veinticinco por ciento."),
+        ("Los cuatro valores los pone el **administrador** al valorar al actor, de 0 a 100",
+         "Esos cuatro valores los pone el administrador cuando valora al actor, de cero a cien. Nadie edita la matriz directamente."),
+        ("**Alta** 75 o más · **Media** de 50 a 74 · **Baja** de 25 a 49 · **Monitoreo** menos de 25",
+         "Con setenta y cinco o más la prioridad es alta; de cincuenta a setenta y cuatro, media; de veinticinco a cuarenta y nueve, baja; y por debajo, monitoreo."),
+        ("Ejemplo · Alcaldía de Tunja: 85, 75, 80 y 90 → **82,5 · prioridad alta**",
+         "Por ejemplo, la Alcaldía de Tunja tiene poder ochenta y cinco, legitimidad setenta y cinco, influencia ochenta e interés noventa: su índice es ochenta y dos coma cinco, prioridad alta."),
+        ("Sin valoración todo está en cero → monitoreo, y la cobertura lo cuenta como «sin valorar»",
+         "Un actor sin valoración tiene todo en cero: queda en monitoreo y la cobertura de evaluación lo cuenta como pendiente."),
+    ])
+    await t.pizarra("¿Cómo se ubica cada actor en el mapa?", [
+        ("Ejes: las dos variables elegidas (por defecto poder × interés), de 0 a 100",
+         "En el mapa, cada eje es una de las variables de la valoración, de cero a cien. Por defecto, poder en horizontal e interés en vertical."),
+        ("Tamaño de la burbuja: la influencia del actor",
+         "El tamaño de la burbuja es la influencia."),
+        ("50 o más cuenta como alto · poder e interés altos: **gestionar de cerca**",
+         "Cincuenta o más cuenta como alto. Si el poder y el interés son altos, el actor cae en gestionar de cerca."),
+        ("Poder alto e interés bajo: **mantener satisfechos** · interés alto y poder bajo: **mantener informados** · ambos bajos: **monitorear**",
+         "Si tiene poder pero poco interés, mantener satisfechos; si le importa pero tiene poco poder, mantener informados; y si ambos son bajos, monitorear."),
+    ])
+
+
+async def fondo_mitchell(t):
+    await a_fondo(t, "la clasificación Mitchell", "Parte dos, a fondo: cómo decide la plataforma el tipo de cada actor y de dónde sale la expresión de liderazgo con su porcentaje de confianza.")
+    await t.pizarra("¿Cómo decide la plataforma el tipo de cada actor?", [
+        ("Cada atributo (0 a 100) se vuelve un nivel: nula, baja, media o alta",
+         "Primero, poder, legitimidad y urgencia, que el administrador puso de cero a cien, se convierten en niveles: nula, baja, media o alta."),
+        ("Un atributo está **presente** si su nivel es baja o más (25 o más)",
+         "Un atributo cuenta como presente si su nivel es al menos bajo, es decir, veinticinco o más."),
+        ("0 atributos → no relevante · 1 → **latente** · 2 → **expectante** · 3 → **definitivo**",
+         "Si no tiene ninguno es no relevante; con uno es latente; con dos, expectante; y con los tres, definitivo."),
+        ("Cuáles: solo poder = inactivo · solo legitimidad = discrecional · solo urgencia = demandante · P+L = dominante · P+U = peligroso · L+U = dependiente",
+         "Y según cuáles tenga recibe un nombre: solo poder es inactivo; solo legitimidad, discrecional; solo urgencia, demandante; poder y legitimidad, dominante; poder y urgencia, peligroso; y legitimidad y urgencia, dependiente."),
+        ("Código PLU = los tres niveles en orden: poder, legitimidad, urgencia",
+         "El código PLU son esos tres niveles en orden: poder, legitimidad y urgencia."),
+    ])
+    await t.pizarra("¿De dónde sale la expresión de liderazgo y su confianza?", [
+        ("Entran la **relevancia** (0 a 3) y la **frecuencia** de intentos de influencia (nivel 0 a 3)",
+         "La expresión de liderazgo se decide con dos datos: la relevancia, de cero a tres, y la frecuencia de intentos de influencia."),
+        ("Relevancia 1,985 o más → **delegación**; con frecuencia media o alta → **decisión conjunta**",
+         "Con relevancia de uno coma noventa y ocho o más se sugiere delegación, o decisión conjunta si el actor presiona con frecuencia media o alta."),
+        ("De 1,53 a 1,98 → **consulta**; con frecuencia media o alta → decisión conjunta",
+         "Entre uno coma cincuenta y tres y uno coma noventa y ocho, consulta, o decisión conjunta si presiona con frecuencia."),
+        ("De 1,03 a 1,52 → **consulta** · menos de 1,03 → **autocracia**; con frecuencia media o alta → consulta",
+         "Entre uno coma cero tres y uno coma cincuenta y dos, consulta. Y por debajo, autocracia, salvo que presione con frecuencia, que entonces es consulta."),
+        ("= Confianza = 58 + hasta 27 según la distancia a esos umbrales (+5 con frecuencia media o alta), entre 50 % y 90 %",
+         "El porcentaje de confianza mide qué tan lejos está la relevancia de esos cortes: si cae justo en un umbral, la recomendación es frágil; si está lejos, es estable. Va de cincuenta a noventa por ciento."),
+        ("Ejemplo · Alcaldía de Tunja: 3-3-2, relevancia 2,77, frecuencia baja → **delegación, 85 %**",
+         "Por ejemplo, la Alcaldía de Tunja: código tres tres dos, relevancia dos coma setenta y siete y frecuencia baja. Se sugiere delegación, con ochenta y cinco por ciento de confianza."),
+        ("Sin valoración no hay recomendación: sería inventar una percepción",
+         "Y sin valoración no hay recomendación, porque sería inventar una percepción que nadie registró. Es una sugerencia: el líder decide."),
+    ])
+
+
+async def fondo_compromisos(t):
+    await a_fondo(t, "los Compromisos", "Parte dos, a fondo: de dónde salen los estados, qué avisos generan los compromisos y cómo aprende el modelo que estima si se van a cumplir.")
+    await t.pizarra("¿Cuándo queda vencido un compromiso y qué avisos genera?", [
+        ("Los registra y actualiza **solo el administrador**: actor, qué se acordó, prioridad y fecha límite",
+         "Los compromisos los registra y los actualiza solo el administrador: con qué actor, qué se acordó, la prioridad y la fecha límite."),
+        ("**Vencido** = la fecha límite ya pasó y sigue pendiente o en progreso: lo calcula la plataforma",
+         "Vencido no es un estado que alguien marque: la plataforma lo calcula sola cuando la fecha límite ya pasó y el compromiso sigue pendiente o en progreso."),
+        ("Vencido → aviso **crítico** en «Qué atender hoy» de inmediato · vence en 7 días o menos → aviso de atención",
+         "Un compromiso vencido aparece de inmediato como aviso crítico en Qué atender hoy. Y uno que vence en siete días o menos, como aviso de atención."),
+        ("Vencido → **alerta crítica** al guardar la valoración del actor o al pulsar «Revisar ahora» en Alertas",
+         "Además se convierte en alerta crítica cuando se guarda la valoración de ese actor, o cuando el administrador pulsa Revisar ahora en Alertas."),
+        ("Cada vencido suma 25 puntos al **semáforo de riesgo** del actor",
+         "Cada compromiso vencido suma veinticinco puntos al semáforo de riesgo del actor."),
+        ("Un actor **definitivo** sin compromiso activo genera un aviso para crear uno",
+         "Y si un actor definitivo no tiene ningún compromiso activo, el Dashboard sugiere crear uno."),
+    ])
+    await t.pizarra("¿Cómo estima el modelo si un compromiso se cumplirá a tiempo?", [
+        ("Aprende de los cerrados: **a tiempo** = cumplido hasta un día después del plazo · **tarde** = cumplido después, o abierto y vencido",
+         "El modelo aprende de los compromisos que ya se cerraron. Cuenta como a tiempo el cumplido hasta un día después del plazo, y como tarde el cumplido después o el que sigue abierto con el plazo vencido."),
+        ("No usa los cancelados ni los que no tienen fecha límite",
+         "Los cancelados y los que no tienen fecha límite no se usan."),
+        ("9 rasgos tomados como estaban al crearlo: prioridad, plazo, poder, legitimidad, urgencia, conflicto, interacciones previas, días sin contacto e incumplimientos previos",
+         "Se fija en nueve rasgos tomados como estaban cuando se creó el compromiso, para no usar información del futuro: la prioridad, el plazo, el poder, la legitimidad, la urgencia y el riesgo de conflicto del actor, sus interacciones previas, el tiempo sin contacto y sus incumplimientos anteriores."),
+        ("= Regresión logística · validación cruzada de 5 pliegues · se activa con 30 ejemplos (8 por clase) y 5 puntos más que la línea base",
+         "Es una regresión logística, probada con validación cruzada. Solo se activa con al menos treinta compromisos cerrados, ocho de cada tipo, y si acierta por lo menos cinco puntos más que adivinar siempre lo más común."),
+        ("Avisa cuando estima 60 % o más de riesgo de incumplir y el plazo vence en 30 días o menos",
+         "Cuando está activo, avisa en Qué atender hoy si estima sesenta por ciento o más de riesgo de incumplir un compromiso que vence en los próximos treinta días."),
+    ])
+    await t.di("Por eso es importante cambiar el estado de cada compromiso cuando se cumple: así el modelo tiene de dónde aprender.")
+
+
+async def fondo_relacionamientos(t):
+    await a_fondo(t, "Relacionamiento", "Parte dos, a fondo: a dónde va cada interacción que se registra y qué números cambia en la plataforma.")
+    await t.pizarra("¿Qué cambia en la plataforma cuando registro una interacción?", [
+        ("La registra el **administrador** justo después del contacto: actor, tipo, fecha, tema y resultado",
+         "Cada interacción la registra el administrador, idealmente justo después del contacto."),
+        ("La fecha más reciente de cada actor es su **último contacto**",
+         "De todas las interacciones de un actor, la fecha más reciente es su último contacto. Ese es el dato clave."),
+        ("Último contacto → **semáforo de riesgo**: 20 % del puntaje, llega al máximo a los 180 días",
+         "Con él se calcula el tiempo sin contacto, que es el veinte por ciento del semáforo de riesgo y llega al máximo a los ciento ochenta días."),
+        ("→ **Qué atender hoy**: definitivo o expectante sin ninguna interacción, o con más de 90 días sin contacto",
+         "También alimenta Qué atender hoy: avisa si un actor definitivo o expectante no tiene ninguna interacción, o lleva más de noventa días sin contacto."),
+        ("→ **Señales inusuales**: riesgo de conflicto de 70 o más y más de 60 días sin contacto",
+         "Y las señales inusuales, cuando un actor con riesgo de conflicto alto lleva más de sesenta días sin contacto."),
+        ("→ **Resumen de la semana**, **pulso de 30 días** y el **modelo de aprendizaje** de compromisos",
+         "Además, el resumen de la semana y el pulso de treinta días cuentan las interacciones, y el modelo de compromisos usa las interacciones previas de cada actor."),
+        ("El **índice de relacionamiento** NO se calcula con ellas: sale de la valoración del administrador",
+         "Una aclaración: el índice de relacionamiento no se calcula con estas interacciones. Sale de la valoración del administrador, con la participación histórica, el interés y la posición del actor."),
+    ])
+    await t.di("Por ejemplo, la audiencia pública con la veeduría fue hace doce días: esa es la fecha que usa hoy su semáforo de riesgo.",
+               lambda: t.resaltar(t.tarjeta("Audiencia pública sobre el contrato de acueducto")))
+
+
+async def fondo_alertas(t):
+    await a_fondo(t, "las Alertas", "Parte dos, a fondo: qué valor exacto dispara cada alerta, quién la genera y cuándo.")
+    await t.pizarra("¿De dónde salen las alertas? ¿Qué valor dispara cada una?", [
+        ("Riesgo de conflicto **70 o más** → crítica «Alto riesgo de conflicto» · de 50 a 69 → atención «moderado»",
+         "Riesgo de conflicto de setenta o más dispara una alerta crítica; de cincuenta a sesenta y nueve, una de atención."),
+        ("Posición **30 o menos** → atención «Posición contraria o desfavorable»",
+         "Una posición de treinta o menos frente al proyecto, una de atención."),
+        ("Urgencia **70 o más** → atención «Alta urgencia»",
+         "Urgencia de setenta o más, otra de atención."),
+        ("Participación histórica **20 o menos** → informativa «Baja participación»",
+         "Participación histórica de veinte o menos, una informativa."),
+        ("Poder **y** influencia de 70 o más → informativa «Actor de alto poder e influencia»",
+         "Poder e influencia de setenta o más a la vez, una informativa que recomienda relación cercana."),
+        ("Frecuencia de intentos de influencia **80 o más** → informativa",
+         "Frecuencia de intentos de influencia de ochenta o más, otra informativa."),
+        ("Compromiso abierto con el plazo vencido → crítica «Compromiso vencido»",
+         "Y un compromiso abierto con el plazo vencido, una alerta crítica."),
+    ])
+    await t.pizarra("¿Quién genera las alertas y cuándo?", [
+        ("Nadie las escribe ni las califica: las dispara la **valoración del administrador** con esas reglas",
+         "Nadie escribe ni califica las alertas: las dispara la valoración que hizo el administrador, al pasar por esas reglas."),
+        ("Se revisan al crear un actor, al guardar su valoración, o con «Revisar ahora» para todos",
+         "Se revisan al crear un actor, al guardar su valoración, o para todos a la vez con Revisar ahora."),
+        ("Los actores **sin valoración** no generan alertas de reglas: sus ceros darían falsas alarmas",
+         "Los actores sin valoración no generan alertas de reglas, porque sus ceros darían falsas alarmas, como una posición contraria que nadie registró."),
+        ("No se repiten: mientras haya una igual sin leer, no se crea otra",
+         "No se repiten: mientras haya una igual sin leer para el mismo actor, no se crea otra."),
+        ("Marcarla como leída solo la saca de pendientes: si la causa sigue, puede volver en la próxima revisión",
+         "Marcarla como leída solo la saca de pendientes; no cambia la valoración. Si la causa sigue, puede volver a aparecer en la próxima revisión."),
+    ])
+    await t.clic(t.page.get_by_role("button", name=re.compile(r"^\s*Todas")).first, espera=1.2)
+    await t.di("Por ejemplo, esta alerta crítica de la veeduría salió porque el administrador valoró su riesgo de conflicto en setenta y cinco.",
+               lambda: t.resaltar(t.tarjeta("Alto riesgo de conflicto")), ver=["Alto riesgo de conflicto"])
+    await t.di("Y la de alta urgencia de la Alcaldía de Tunja, porque su urgencia quedó en setenta.",
+               lambda: t.resaltar(t.tarjeta("Alta urgencia")), ver=["Alta urgencia"])
+
+
+async def fondo_protocolo(t):
+    await a_fondo(t, "el Protocolo", "Parte dos, a fondo: de dónde sale el protocolo base y qué valor de la valoración produce cada ajuste.")
+    await t.pizarra("¿De dónde salen el protocolo y sus ajustes?", [
+        ("**Protocolo base**: una ficha fija por tipo de actor (ciudadanía, veedurías, concejo, medios, universidades, entidades públicas…)",
+         "El protocolo base es una ficha fija por tipo de actor, que viene en la base de conocimiento de la plataforma."),
+        ("Trae objetivo, nivel de incidencia, canales, frecuencia, formato, requisitos e indicadores",
+         "Trae el objetivo del relacionamiento, el nivel de incidencia, los canales, la frecuencia, el formato, los requisitos y los indicadores."),
+        ("Riesgo de conflicto 70 o más → gestión **crítica** y frecuencia inmediata y semanal · de 40 a 69 → **media** · menos → normal",
+         "Encima van los ajustes, según la valoración del administrador. Con riesgo de conflicto de setenta o más, la gestión pasa a crítica y la frecuencia a inmediata y semanal; de cuarenta a sesenta y nueve, a media."),
+        ("Posición 30 o menos → priorizar el diálogo · 70 o más → actor aliado: co-ejecución",
+         "Con una posición de treinta o menos, se recomienda priorizar el diálogo; con setenta o más, es un aliado y se sugiere co-ejecutar."),
+        ("Prioridad alta en la Matriz (índice 75 o más) → asignar un responsable dedicado",
+         "Si el actor tiene prioridad alta en la matriz, se sugiere asignarle un responsable dedicado."),
+        ("«Cómo decidir con este actor» = la **expresión de liderazgo** de Mitchell",
+         "Y el recuadro Cómo decidir con este actor es la expresión de liderazgo que calcula la clasificación Mitchell."),
+        ("Sin valoración → solo el protocolo base, sin ajustes",
+         "Si el actor no está valorado, solo se ve el protocolo base."),
+    ])
+    await t.arriba()
+    await t.di("Por eso la veeduría sale con gestión crítica: su riesgo de conflicto es setenta y cinco. Y con prioridad media, porque su índice de priorización es sesenta y ocho coma setenta y cinco.",
+               lambda: t.resaltar(t.tarjeta("Protocolo personalizado por actor")))
+
+
+async def fondo_reportes(t):
+    await a_fondo(t, "los Reportes", "Parte dos, a fondo: cómo se arma cada reporte y qué regla produce cada recomendación.")
+    await t.pizarra("¿Cómo se arman los reportes y sus recomendaciones?", [
+        ("Se calcula en el momento con los actores **valorados**; los que no tienen valoración solo se cuentan",
+         "Los reportes se calculan en el momento, con los actores valorados. Los que no tienen valoración solo se cuentan como pendientes."),
+        ("Resumen ejecutivo: conteos por prioridad, por tipo Mitchell y de riesgo de conflicto de 70 o más",
+         "El resumen ejecutivo cuenta cuántos actores hay en cada prioridad, en cada tipo de Mitchell, y cuántos tienen riesgo de conflicto de setenta o más."),
+        ("Prioridad alta → gestionar · riesgo 70 o más → desescalar · posición 30 o menos con poder 60 o más → construir confianza",
+         "Cada recomendación sale de una regla. Prioridad alta, gestionar. Riesgo de conflicto de setenta o más, desescalar. Posición contraria con poder de sesenta o más, construir confianza."),
+        ("Índice de relacionamiento menor de 40 → reactivar · influencia 70 o más con participación menor de 40 → incorporar",
+         "Índice de relacionamiento por debajo de cuarenta, reactivar. Mucha influencia con poca participación, incorporar."),
+        ("Definitivos → atender · peligrosos → contener · dependientes → articular · sin valorar → valorar",
+         "Y según Mitchell: atender a los definitivos, contener a los peligrosos, articular a los dependientes y valorar a los que aún no tienen percepción."),
+        ("Si ninguna regla se cumple: «Ecosistema saludable»",
+         "Si no se cumple ninguna regla, el reporte dice ecosistema saludable."),
+    ])
+
+
+async def fondo_evaluar(t):
+    await a_fondo(t, "Evaluar actores", "Parte dos, a fondo: de dónde sale el cuestionario, cómo se calcula tu estilo de liderazgo y a dónde van tus calificaciones.")
+    await t.pizarra("¿De dónde sale el cuestionario y a dónde van mis calificaciones?", [
+        ("Es la versión digital del instrumento en papel «Liderazgo y Grupos de Interés» del doctorado (Universidad Nacional de Colombia)",
+         "El cuestionario es la versión digital del instrumento en papel Liderazgo y Grupos de Interés, del doctorado de la Universidad Nacional de Colombia, adaptado para que lo responda cualquier persona."),
+        ("Liderazgo situacional: 12 situaciones de Hersey y Blanchard · cada respuesta suma a un estilo: dirigir, persuadir, participar o delegar",
+         "El liderazgo situacional usa las doce situaciones de Hersey y Blanchard. Cada respuesta suma un punto a un estilo: dirigir, persuadir, participar o delegar. El más elegido es tu estilo principal."),
+        ("Ramas del actor: cambian según su tipo (si no tiene propias, las de entidad pública) · taxonomía de Vieira, 2012",
+         "Las ramas de cada actor dependen de su tipo, según la taxonomía de Vieira, de dos mil doce. Si un tipo no tiene ramas propias, se usan las de entidad pública."),
+        ("Cada rama: poder, legitimidad, urgencia y frecuencia de 0 a 3, la misma escala del modelo Mitchell",
+         "En cada rama calificas poder, legitimidad, urgencia y frecuencia de cero a tres, la misma escala del modelo Mitchell."),
+        ("Se guarda tu encuesta con tus datos (solo los ve el administrador) y te llega la confirmación al correo",
+         "Al guardar, tu encuesta queda con tus datos, que solo ve el administrador, y te llega la confirmación al correo."),
+        ("Tus calificaciones **no cambian** la valoración del administrador, ni la matriz ni las alertas: van a «Resultados»",
+         "Importante: tus calificaciones no cambian la valoración del administrador, ni la matriz, ni las alertas. Van a Resultados de la evaluación, donde se promedian con las de los demás."),
+        ("Puedes editarla cuando pasen 24 horas desde que la guardaste",
+         "Y puedes editarla cuando pasen veinticuatro horas desde que la guardaste."),
+    ])
+
+
+async def fondo_resultados(t):
+    await a_fondo(t, "los Resultados", "Parte dos, a fondo: cómo se calculan los promedios, la clasificación y el liderazgo sugerido de cada actor.")
+    await t.pizarra("¿Cómo se calculan los resultados de la evaluación?", [
+        ("Por cada rama: promedio de poder, legitimidad, urgencia y frecuencia de todas las encuestas",
+         "Por cada rama del actor, la plataforma promedia el poder, la legitimidad, la urgencia y la frecuencia que le dieron todas las personas."),
+        ("General del actor: promedio de todas las ramas y todas las encuestas",
+         "El resultado general del actor es el promedio de todas sus ramas en todas las encuestas."),
+        ("= Nivel = promedio redondeado (0,5 sube) · relevancia = poder × 13/30 + legitimidad × 10/30 + urgencia × 7/30",
+         "Cada promedio se redondea a un nivel de cero a tres, y la relevancia se calcula con los mismos pesos del modelo: trece, diez y siete treintavos."),
+        ("Ejemplo · Presidencia: 2,64 · 2,73 · 1,73 → niveles 3-3-2 → relevancia **2,46 · alta**",
+         "Por ejemplo, la Presidencia: poder dos coma sesenta y cuatro, legitimidad dos coma setenta y tres y urgencia uno coma setenta y tres. Eso da el código tres tres dos y una relevancia de dos coma cuarenta y seis: alta."),
+        ("Con eso: código PLU, tipo de Mitchell, rango y liderazgo sugerido, con las mismas reglas de siempre",
+         "Con eso salen el código PLU, el tipo de Mitchell, el rango y el liderazgo sugerido, con las mismas reglas que se usan para la valoración del administrador."),
+        ("Datos demográficos solo con 3 encuestas o más · el usuario nunca ve nombres ni correos",
+         "Los datos demográficos solo aparecen con tres encuestas o más, para que nadie pueda ser identificado."),
+        ("Es una medición **aparte** de la valoración del administrador: sirve para compararlas",
+         "Y recuerda: es una medición aparte de la valoración del administrador. Sirve para comparar la percepción de muchas personas con la del líder."),
+    ])
 
 
 GUIONES = {

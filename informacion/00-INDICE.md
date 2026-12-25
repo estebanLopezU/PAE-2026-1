@@ -24,7 +24,7 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 | **11** | `INFORME_OFICIAL_PLATAFORMA.md` | **Informe oficial** de toda la plataforma y del proyecto: qué hace cada módulo, preparación para el lanzamiento, estado de los datos, prueba piloto con ciudadanos, seguridad, riesgos y camino al lanzamiento |
 | **12** | `METODOLOGIA_MADUREZ.md` | **Evaluación de madurez**: origen en el modelo de MinTIC, los cuatro dominios y cómo se calcula la estimación automática |
 | **13** | `CUESTIONARIO_STAKEHOLDERS.md` | **Cuestionario «Liderazgo y Grupos de Interés»** de GOVStake 360: cómo se responde, ramas por actor, qué ve el usuario y qué ve el administrador, promedios, refresco cada 5 minutos, edición a las 24 h y correo |
-| **14** | `TUTORIALES_EN_VIDEO.md` | **Guías de uso y 19 video tutoriales narrados** (12 de GOVStake 360 y 7 de Interoperabilidad): qué explica cada uno, cómo se grabaron y la auditoría de cada video |
+| **14** | `TUTORIALES_EN_VIDEO.md` | **Guías de uso, 19 video tutoriales narrados con «Parte 2 · A fondo» y el botón «¿Preguntas?»** (31 preguntas con respuesta en video): qué explica cada uno, cómo se grabaron y la auditoría |
 | **—** | `GOVSTAKE_MITCHELL.md` | Modelo de stakeholders y clasificación de GOVStake 360 |
 | **—** | `ACCESO_API_COMPANERO.md` | Acceso de solo lectura a las API para un tercero |
 | **—** | `PLAN_AGENTGD.md` · `PLAN_TEORIA_GOVSTAKE_360.md` | Planes de trabajo ya ejecutados; se conservan como registro |

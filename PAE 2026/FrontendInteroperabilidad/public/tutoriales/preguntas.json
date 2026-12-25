@@ -1,0 +1,146 @@
+{
+ "interop-analisis-ia": [
+  {
+   "pregunta": "¿Cómo aprende el modelo y de dónde sale cada porcentaje?",
+   "puntos": [
+    "Ejemplos: las entidades **conectadas** frente a las que **aún no** lo están",
+    "Rasgos: servicios activos, en desarrollo e inactivos, protocolos, categorías, canales de contacto, responsable de TI y otros datos de la ficha",
+    "Compara regresión logística y bosque aleatorio con validación cruzada: siempre se prueba con entidades que no vio",
+    "La probabilidad de cada entidad es la que obtuvo cuando quedó **fuera** del entrenamiento",
+    "Cercanía: **alta** 60 % o más · **media** 35 % a 59 % · **baja** menos de 35 %"
+   ],
+   "inicio": 127.9,
+   "fin": 183.5
+  },
+  {
+   "pregunta": "¿Cómo se arman la proyección y las acciones recomendadas?",
+   "puntos": [
+    "Conservador = las de cercanía alta · probable = suma de las probabilidades · optimista = alta + media",
+    "Ritmo: repartido en 4 trimestres hasta tener 3 meses de historial; después, el ritmo medido",
+    "Acciones: la ganancia de cada una es **exacta** según la fórmula de madurez",
+    "«Reentrenar modelo» lo entrena de nuevo con los datos actuales · el seguimiento lo marca el administrador",
+    "Son estimaciones: requieren revisión humana antes de decidir"
+   ],
+   "inicio": 183.5,
+   "fin": 238.1
+  }
+ ],
+ "interop-dashboard": [
+  {
+   "pregunta": "¿De dónde sale cada indicador del Dashboard?",
+   "puntos": [
+    "Fuente: el **catálogo de entidades** y sus servicios, que registra y actualiza el **administrador**",
+    "Total = entidades activas · Conectadas = estado X-Road «conectada» · Pendientes = «en proceso»",
+    "= Tasa de conexión = conectadas ÷ total × 100   (77 ÷ 124 = 62,1 %)",
+    "Servicios activos = servicios en estado «activo» · Madurez promedio = promedio de las evaluaciones de madurez",
+    "El selector de sector repite las mismas cuentas solo con las entidades de ese sector"
+   ],
+   "inicio": 153.5,
+   "fin": 213.4
+  },
+  {
+   "pregunta": "¿De dónde salen la red, la ruta de integración y el reporte?",
+   "puntos": [
+    "Red: núcleo → sectores → entidades, según el catálogo · las líneas entre entidades son las relaciones de intercambio registradas",
+    "Ruta de integración: las entidades «en proceso»; su estado y su fecha estimada salen de su nivel de madurez",
+    "La justificación técnica es la nota registrada en la entidad o, si no hay, la etapa que corresponde a su nivel",
+    "El reporte PDF se arma en el navegador con estas mismas cifras"
+   ],
+   "inicio": 213.4,
+   "fin": 257.3
+  }
+ ],
+ "interop-entidades": [
+  {
+   "pregunta": "¿De dónde sale cada entidad y quién la actualiza?",
+   "puntos": [
+    "Catálogo inicial cargado en la base + las que registra el **administrador** con «Registrar nodo»",
+    "Ficha: NIT, sigla, sector, departamento, coordenadas, contacto y responsable de TI",
+    "Estado X-Road: sin conexión, en proceso o conectada · lo define el administrador",
+    "Servicios: protocolo, categoría, estado, estándares, documentación, pruebas y URL de acceso"
+   ],
+   "inicio": 126.3,
+   "fin": 163.4
+  },
+  {
+   "pregunta": "¿Qué se recalcula solo cuando cambia una entidad?",
+   "puntos": [
+    "Al crear o editar una entidad o un servicio, se **recalcula sola** su estimación de madurez",
+    "Las evaluaciones hechas por una persona o cargadas como datos iniciales **no se sobreescriben**",
+    "Cambian al instante: indicadores del Dashboard, mapa, matriz, reportes y análisis con IA",
+    "GOVStake 360 copia estas entidades como actores cada 24 horas, sin valoración"
+   ],
+   "inicio": 163.4,
+   "fin": 201.4
+  }
+ ],
+ "interop-evaluacion": [
+  {
+   "pregunta": "¿Cómo se calcula el puntaje de madurez?",
+   "puntos": [
+    "Basado en el Modelo de Madurez del Marco de Interoperabilidad del MinTIC: 4 dominios y sus lineamientos",
+    "Técnico: vinculación a X-Road 30 % · protocolo estándar 20 % · URL de acceso 20 % · pruebas 15 % · código de miembro 15 %",
+    "Semántico: documentación 40 % · lenguaje común 35 % · estándar de datos 25 %",
+    "Organizacional: responsable de TI 40 % · servicios activos 40 % (25 puntos cada uno) · canales de contacto 20 %",
+    "Político-legal: vinculación formal a X-Road 55 % · estándar de seguridad 45 %",
+    "= Puntaje global = promedio simple de los 4 dominios (el MinTIC no publica pesos entre dominios)",
+    "**Avanzado** 75 o más · **Intermedio** 50 a 74 · **Básico** 25 a 49 · **Inicial** menos de 25"
+   ],
+   "inicio": 92.6,
+   "fin": 171.8
+  },
+  {
+   "pregunta": "¿Quién evalúa la madurez de una entidad?",
+   "puntos": [
+    "«Estimación automática»: la calcula la plataforma cada vez que cambia la entidad o sus servicios",
+    "Otras (hechas por una persona o datos iniciales, como «Auditor Real-Time») no se tocan solas",
+    "Un criterio por debajo de 50 genera una **recomendación** de mejora",
+    "No reemplaza el autodiagnóstico oficial del MinTIC: no puede ver la cultura ni la normatividad interna"
+   ],
+   "inicio": 171.8,
+   "fin": 214.2
+  }
+ ],
+ "interop-mapa": [
+  {
+   "pregunta": "¿De dónde salen la ubicación y el color de cada marcador?",
+   "puntos": [
+    "Ubicación: la **latitud y longitud** registradas en la ficha de la entidad",
+    "Color = estado X-Road: **verde** conectada · **amarillo** en proceso · **rojo** sin conexión",
+    "Los contadores cuentan las entidades por estado, con los filtros aplicados",
+    "Una entidad sin coordenadas no puede aparecer en el mapa",
+    "Al cambiar el estado o la ubicación en Entidades, el mapa se actualiza solo"
+   ],
+   "inicio": 82.5,
+   "fin": 115.6
+  }
+ ],
+ "interop-matriz": [
+  {
+   "pregunta": "¿De dónde sale cada servicio de la matriz?",
+   "puntos": [
+    "Cada fila es un **servicio** registrado en la ficha de una entidad",
+    "Protocolo: REST, SOAP o X-Road · categoría · estado: activo, en desarrollo o inactivo",
+    "Los contadores cuentan los servicios por protocolo; los filtros recortan la misma lista",
+    "Los servicios alimentan la **madurez**: protocolo estándar, documentación, pruebas y URL suben los dominios técnico y semántico",
+    "Los registra el **administrador**; el usuario solo consulta"
+   ],
+   "inicio": 76.0,
+   "fin": 123.4
+  }
+ ],
+ "interop-reportes": [
+  {
+   "pregunta": "¿Cómo se generan los reportes y el análisis de brechas?",
+   "puntos": [
+    "Los tres Excel se generan **en el momento**, con los datos actuales de la base",
+    "Entidades: inventario y estado X-Road · Servicios: protocolos y categorías · Madurez: la evaluación más reciente de cada entidad",
+    "En los Excel el puntaje se clasifica: A 85 o más · B 70 a 84 · C 50 a 69 · D menos de 50",
+    "Prioridad de acompañamiento: alta si baja de 50 · media si baja de 70 · baja en los demás",
+    "Brechas: toma la última evaluación de madurez de cada entidad y agrupa las carencias que más se repiten"
+   ],
+   "inicio": 79.8,
+   "fin": 148.3
+  }
+ ]
+}

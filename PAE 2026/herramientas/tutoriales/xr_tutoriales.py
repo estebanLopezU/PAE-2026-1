@@ -46,6 +46,7 @@ async def dashboard(t):
     await t.arriba()
     await t.di("Y el botón «Exportar reporte plataforma» descarga el informe completo en PDF.",
                lambda: t.resaltar("button:has-text('Exportar reporte plataforma')"))
+    await fondo_dashboard(t)
     await t.cierre(PLAT, "Siguiente: Entidades", "Así se lee el Dashboard. En el siguiente video verás el directorio de entidades.")
 
 
@@ -77,8 +78,9 @@ async def entidades(t):
                lambda: t.escribir("#entidad-nombre", "Alcaldía de Duitama"), lambda: t.escribir("#entidad-nit", "891855138"),
                lambda: t.escribir("#entidad-sigla", "ALCDUITAMA"), lambda: t.page.locator("#entidad-sector").select_option(index=1),
                lambda: t.escribir("#entidad-departamento", "Boyacá"))
-    await t.di("Al registrarla, la plataforma le estima la madurez y le asigna servicios, y desde ya la incluyen los reportes. El usuario no ve este botón: su acceso es de consulta.",
+    await t.di("Al registrarla, la plataforma le estima la madurez con los datos que tiene y desde ya la incluyen los reportes. Si quedara conectada, además le asignaría los servicios del catálogo base. El usuario no ve este botón: su acceso es de consulta.",
                lambda: t.clic("form button[type=submit]", espera=2.5), ver=["Madurez estimada"])
+    await fondo_entidades(t)
     await t.cierre(PLAT, "Siguiente: la Matriz de servicios", "Así funciona el directorio de entidades. En el siguiente video verás la matriz de servicios.")
 
 
@@ -98,6 +100,7 @@ async def matriz(t):
                lambda: t.page.locator("main select").nth(1).select_option(index=1), lambda: t.esperar(1.5))
     await t.di("Con «Restablecer filtros» vuelves a ver todo el catálogo.",
                lambda: t.clic("button:has-text('Restablecer filtros')", espera=1.5))
+    await fondo_matriz(t)
     await t.cierre(PLAT, "Siguiente: el Mapa interactivo", "Así se consulta la matriz de servicios. En el siguiente video verás el mapa interactivo.")
 
 
@@ -117,6 +120,7 @@ async def mapa(t):
                lambda: t.clic(t.page.get_by_text("Alcaldía Medellín", exact=False).last, espera=2.5))
     await t.di("También puedes filtrar por sector y por estado de conexión. Así, por ejemplo, ves en qué regiones faltan entidades por conectar.",
                lambda: t.resaltar("main select >> nth=0", 2), lambda: t.resaltar("main select >> nth=1"))
+    await fondo_mapa(t)
     await t.cierre(PLAT, "Siguiente: la Evaluación de madurez", "Así se usa el mapa. En el siguiente video verás la evaluación de madurez.")
 
 
@@ -136,6 +140,7 @@ async def evaluacion(t):
     await t.di("Y el registro histórico reúne las evaluaciones de todas las entidades, con la fecha y quién las hizo, para comparar.",
                lambda: t.resaltar(t.tarjeta("Registro Histórico")), ver=["Registro Histórico"])
     await t.di("Si una entidad no tiene evaluación registrada, en vez del puntaje aparece «Protocolo de evaluación pendiente».")
+    await fondo_evaluacion(t)
     await t.cierre(PLAT, "Siguiente: Reportes", "Así se lee la evaluación de madurez. En el siguiente video verás los reportes.")
 
 
@@ -151,6 +156,7 @@ async def reportes(t):
     await t.di("Abajo, el análisis de brechas lista las acciones que más entidades tienen pendientes, y a cuántas afecta cada una. Sirve para decidir qué acompañamiento dar primero.",
                lambda: t.resaltar(t.tarjeta("Análisis predictivo de brechas")), ver=["Impacto"])
     await t.di("Tanto el usuario como el administrador pueden descargar los reportes.")
+    await fondo_reportes(t)
     await t.cierre(PLAT, "Siguiente: Análisis IA", "Así se usan los reportes. En el siguiente video verás el análisis con inteligencia artificial.")
 
 
@@ -177,8 +183,169 @@ async def analisis(t):
                lambda: t.clic(t.tarjeta("Qué hacer, en orden de impacto").locator("input[type=checkbox]").first, espera=1.5))
     await t.di("Como administrador, además registras el seguimiento de cada acción: pendiente, en curso o cumplida. Y arriba están «Reentrenar modelo» y la opción de unificar la escala de madurez.",
                lambda: t.resaltar("select[aria-label^='Seguimiento de la acción']"))
-    await t.di("Recuerda: son estimaciones a partir de los datos registrados, y requieren revisión humana antes de tomar decisiones.")
+    await fondo_analisis(t)
     await t.cierre(PLAT, "Fin de los tutoriales de Interoperabilidad", "Con esto terminas el recorrido por la plataforma de Interoperabilidad X-Road. Cada sección tiene su guía y su video.")
+
+
+# ------------------------------------------------- parte 2: a fondo (de dónde sale cada dato)
+async def a_fondo(t, nombre, voz):
+    await t.seccion("Parte 2 · A fondo", f"De dónde sale cada dato de {nombre}", PLAT, voz)
+
+
+async def fondo_dashboard(t):
+    await a_fondo(t, "el Dashboard", "Parte dos, a fondo: de dónde sale cada indicador del Dashboard, quién lo cambia y cómo se calcula.")
+    await t.pizarra("¿De dónde sale cada indicador del Dashboard?", [
+        ("Fuente: el **catálogo de entidades** y sus servicios, que registra y actualiza el **administrador**",
+         "Todos los indicadores salen del catálogo de entidades y de sus servicios, que registra y actualiza el administrador. El usuario solo los consulta."),
+        ("Total = entidades activas · Conectadas = estado X-Road «conectada» · Pendientes = «en proceso»",
+         "El total cuenta las entidades activas. Conectadas son las que tienen estado X-Road conectada, y pendientes las que están en proceso de vinculación. Ese estado lo define el administrador en la ficha de cada entidad."),
+        ("= Tasa de conexión = conectadas ÷ total × 100   (77 ÷ 124 = 62,1 %)",
+         "La tasa de conexión es conectadas sobre el total, por cien. Aquí, setenta y siete de ciento veinticuatro: sesenta y dos coma uno por ciento."),
+        ("Servicios activos = servicios en estado «activo» · Madurez promedio = promedio de las evaluaciones de madurez",
+         "Servicios activos cuenta los servicios en estado activo, y la madurez promedio es el promedio del puntaje de las evaluaciones de madurez registradas."),
+        ("El selector de sector repite las mismas cuentas solo con las entidades de ese sector",
+         "Al elegir un sector, se repiten exactamente las mismas cuentas, pero solo con las entidades de ese sector."),
+    ])
+    await t.pizarra("¿De dónde salen la red, la ruta de integración y el reporte?", [
+        ("Red: núcleo → sectores → entidades, según el catálogo · las líneas entre entidades son las relaciones de intercambio registradas",
+         "La red dibuja el núcleo, los sectores y las entidades según el catálogo. Las líneas entre entidades son las relaciones de intercambio de datos registradas en la base."),
+        ("Ruta de integración: las entidades «en proceso»; su estado y su fecha estimada salen de su nivel de madurez",
+         "La ruta de integración lista las entidades en proceso. Su estado y su fecha estimada salen de su nivel de madurez: a mayor nivel, más cerca está la conexión."),
+        ("La justificación técnica es la nota registrada en la entidad o, si no hay, la etapa que corresponde a su nivel",
+         "La justificación técnica es la nota que tenga registrada la entidad o, si no tiene, la etapa que corresponde a su nivel."),
+        ("El reporte PDF se arma en el navegador con estas mismas cifras",
+         "Y el reporte en PDF se arma en el navegador con estas mismas cifras, en el momento en que lo descargas."),
+    ])
+
+
+async def fondo_entidades(t):
+    await a_fondo(t, "las Entidades", "Parte dos, a fondo: de dónde sale cada entidad, quién cambia su estado y qué se recalcula solo.")
+    await t.pizarra("¿De dónde sale cada entidad y quién la actualiza?", [
+        ("Catálogo inicial cargado en la base + las que registra el **administrador** con «Registrar nodo»",
+         "Las entidades vienen de un catálogo inicial cargado en la base, más las que registra el administrador con Registrar nodo."),
+        ("Ficha: NIT, sigla, sector, departamento, coordenadas, contacto y responsable de TI",
+         "Cada ficha tiene el NIT, la sigla, el sector, el departamento, las coordenadas, los datos de contacto y el responsable de tecnología."),
+        ("Estado X-Road: sin conexión, en proceso o conectada · lo define el administrador",
+         "Su estado en X-Road, sin conexión, en proceso o conectada, lo define el administrador."),
+        ("Servicios: protocolo, categoría, estado, estándares, documentación, pruebas y URL de acceso",
+         "Y sus servicios registran el protocolo, la categoría, el estado, los estándares, la documentación, las pruebas y la dirección de acceso."),
+    ])
+    await t.pizarra("¿Qué se recalcula solo cuando cambia una entidad?", [
+        ("Al crear o editar una entidad o un servicio, se **recalcula sola** su estimación de madurez",
+         "Cada vez que se crea o se edita una entidad o uno de sus servicios, la plataforma recalcula sola su estimación de madurez."),
+        ("Las evaluaciones hechas por una persona o cargadas como datos iniciales **no se sobreescriben**",
+         "Las evaluaciones hechas por una persona, o cargadas como datos iniciales, nunca se sobreescriben solas."),
+        ("Cambian al instante: indicadores del Dashboard, mapa, matriz, reportes y análisis con IA",
+         "Con el cambio se actualizan al instante los indicadores del Dashboard, el mapa, la matriz, los reportes y el análisis con inteligencia artificial."),
+        ("GOVStake 360 copia estas entidades como actores cada 24 horas, sin valoración",
+         "Y GOVStake tres sesenta copia estas entidades como actores cada veinticuatro horas. Allá llegan sin valoración, hasta que su administrador las califique."),
+    ])
+
+
+async def fondo_matriz(t):
+    await a_fondo(t, "la Matriz de servicios", "Parte dos, a fondo: de dónde sale cada servicio de la matriz y para qué más sirve ese dato.")
+    await t.pizarra("¿De dónde sale cada servicio de la matriz?", [
+        ("Cada fila es un **servicio** registrado en la ficha de una entidad",
+         "Cada fila de la matriz es un servicio registrado en la ficha de una entidad. La matriz no se edita aparte."),
+        ("Protocolo: REST, SOAP o X-Road · categoría · estado: activo, en desarrollo o inactivo",
+         "De cada servicio se registran su protocolo, su categoría y su estado: activo, en desarrollo o inactivo."),
+        ("Los contadores cuentan los servicios por protocolo; los filtros recortan la misma lista",
+         "Los contadores de arriba cuentan los servicios por protocolo, y los filtros solo recortan esa misma lista."),
+        ("Los servicios alimentan la **madurez**: protocolo estándar, documentación, pruebas y URL suben los dominios técnico y semántico",
+         "Además, los servicios alimentan la madurez de su entidad: tener protocolo estándar, documentación, pruebas registradas y dirección de acceso sube los dominios técnico y semántico."),
+        ("Los registra el **administrador**; el usuario solo consulta",
+         "Los registra el administrador; el usuario solo consulta."),
+    ])
+
+
+async def fondo_mapa(t):
+    await a_fondo(t, "el Mapa", "Parte dos, a fondo: de dónde salen la ubicación y el color de cada marcador.")
+    await t.pizarra("¿De dónde salen la ubicación y el color de cada marcador?", [
+        ("Ubicación: la **latitud y longitud** registradas en la ficha de la entidad",
+         "Cada marcador se ubica con la latitud y la longitud registradas en la ficha de la entidad."),
+        ("Color = estado X-Road: **verde** conectada · **amarillo** en proceso · **rojo** sin conexión",
+         "El color es su estado en X-Road: verde si está conectada, amarillo si está en proceso, y rojo si no tiene conexión."),
+        ("Los contadores cuentan las entidades por estado, con los filtros aplicados",
+         "Los contadores del panel cuentan las entidades de cada estado, con los filtros que tengas puestos."),
+        ("Una entidad sin coordenadas no puede aparecer en el mapa",
+         "Si una entidad no tiene coordenadas registradas, no puede aparecer en el mapa."),
+        ("Al cambiar el estado o la ubicación en Entidades, el mapa se actualiza solo",
+         "Y cuando el administrador cambia su estado o su ubicación en Entidades, el mapa se actualiza solo."),
+    ])
+
+
+async def fondo_evaluacion(t):
+    await a_fondo(t, "la Evaluación de madurez", "Parte dos, a fondo: cómo se calcula el puntaje de madurez, con qué pesos, y quién evalúa.")
+    await t.pizarra("¿Cómo se calcula el puntaje de madurez?", [
+        ("Basado en el Modelo de Madurez del Marco de Interoperabilidad del MinTIC: 4 dominios y sus lineamientos",
+         "La estimación sigue el Modelo de Madurez del Marco de Interoperabilidad del MinTIC: cuatro dominios, con sus lineamientos."),
+        ("Técnico: vinculación a X-Road 30 % · protocolo estándar 20 % · URL de acceso 20 % · pruebas 15 % · código de miembro 15 %",
+         "El dominio técnico pesa la vinculación a X-Road treinta por ciento, el protocolo estándar veinte, la dirección de acceso veinte, las pruebas quince y el código de miembro quince."),
+        ("Semántico: documentación 40 % · lenguaje común 35 % · estándar de datos 25 %",
+         "El semántico: documentación cuarenta, lenguaje común treinta y cinco y estándar de datos veinticinco."),
+        ("Organizacional: responsable de TI 40 % · servicios activos 40 % (25 puntos cada uno) · canales de contacto 20 %",
+         "El organizacional: responsable de tecnología cuarenta, servicios activos cuarenta, a veinticinco puntos cada uno, y canales de contacto veinte."),
+        ("Político-legal: vinculación formal a X-Road 55 % · estándar de seguridad 45 %",
+         "Y el político legal: vinculación formal a X-Road cincuenta y cinco y estándar de seguridad cuarenta y cinco."),
+        ("= Puntaje global = promedio simple de los 4 dominios (el MinTIC no publica pesos entre dominios)",
+         "El puntaje global es el promedio simple de los cuatro dominios, porque el MinTIC no publica cuánto pesa cada uno."),
+        ("**Avanzado** 75 o más · **Intermedio** 50 a 74 · **Básico** 25 a 49 · **Inicial** menos de 25",
+         "Con setenta y cinco o más el nivel es avanzado; de cincuenta a setenta y cuatro, intermedio; de veinticinco a cuarenta y nueve, básico; y por debajo, inicial."),
+    ])
+    await t.pizarra("¿Quién evalúa la madurez de una entidad?", [
+        ("«Estimación automática»: la calcula la plataforma cada vez que cambia la entidad o sus servicios",
+         "Las evaluaciones que dicen Estimación automática las calcula la plataforma cada vez que cambia la entidad o sus servicios, con la evidencia registrada."),
+        ("Otras (hechas por una persona o datos iniciales, como «Auditor Real-Time») no se tocan solas",
+         "Las demás, hechas por una persona o cargadas como datos iniciales, como las de Auditor Real-Time, no se cambian solas."),
+        ("Un criterio por debajo de 50 genera una **recomendación** de mejora",
+         "Cada criterio que queda por debajo de cincuenta genera una recomendación de mejora."),
+        ("No reemplaza el autodiagnóstico oficial del MinTIC: no puede ver la cultura ni la normatividad interna",
+         "Es una estimación: no reemplaza el autodiagnóstico oficial del MinTIC, porque desde los datos no se pueden ver la cultura ni la normatividad interna de la entidad."),
+    ])
+
+
+async def fondo_reportes(t):
+    await a_fondo(t, "los Reportes", "Parte dos, a fondo: cómo se generan los archivos de Excel y de dónde sale el análisis de brechas.")
+    await t.pizarra("¿Cómo se generan los reportes y el análisis de brechas?", [
+        ("Los tres Excel se generan **en el momento**, con los datos actuales de la base",
+         "Los tres archivos de Excel se generan en el momento en que los pides, con los datos actuales de la base. No son archivos guardados de antes."),
+        ("Entidades: inventario y estado X-Road · Servicios: protocolos y categorías · Madurez: la evaluación más reciente de cada entidad",
+         "El de entidades trae el inventario y su estado en X-Road; el de servicios, los protocolos y categorías; y el de madurez, la evaluación más reciente de cada entidad."),
+        ("En los Excel el puntaje se clasifica: A 85 o más · B 70 a 84 · C 50 a 69 · D menos de 50",
+         "En los Excel, cada puntaje se clasifica: A con ochenta y cinco o más, B de setenta a ochenta y cuatro, C de cincuenta a sesenta y nueve, y D por debajo."),
+        ("Prioridad de acompañamiento: alta si baja de 50 · media si baja de 70 · baja en los demás",
+         "Y la prioridad de acompañamiento es alta si el puntaje está por debajo de cincuenta, media si está por debajo de setenta, y baja en los demás casos."),
+        ("Brechas: toma la última evaluación de madurez de cada entidad y agrupa las carencias que más se repiten",
+         "El análisis de brechas toma la última evaluación de madurez de cada entidad y agrupa las carencias que más se repiten, con cuántas entidades afecta cada una."),
+    ])
+
+
+async def fondo_analisis(t):
+    await a_fondo(t, "el Análisis IA", "Parte dos, a fondo: cómo aprende el modelo, de dónde sale cada porcentaje y cómo se arma la proyección.")
+    await t.pizarra("¿Cómo aprende el modelo y de dónde sale cada porcentaje?", [
+        ("Ejemplos: las entidades **conectadas** frente a las que **aún no** lo están",
+         "El modelo aprende comparando las entidades ya conectadas con las que aún no lo están."),
+        ("Rasgos: servicios activos, en desarrollo e inactivos, protocolos, categorías, canales de contacto, responsable de TI y otros datos de la ficha",
+         "Se fija en los datos de cada ficha: cuántos servicios activos, en desarrollo e inactivos tiene, sus protocolos y categorías, sus canales de contacto, si tiene responsable de tecnología, y otros."),
+        ("Compara regresión logística y bosque aleatorio con validación cruzada: siempre se prueba con entidades que no vio",
+         "Prueba dos algoritmos, regresión logística y bosque aleatorio, con validación cruzada: siempre se evalúa con entidades que no vio al entrenar."),
+        ("La probabilidad de cada entidad es la que obtuvo cuando quedó **fuera** del entrenamiento",
+         "Y el porcentaje de cada entidad es el que obtuvo cuando quedó por fuera del entrenamiento, para que el modelo no se sepa la respuesta."),
+        ("Cercanía: **alta** 60 % o más · **media** 35 % a 59 % · **baja** menos de 35 %",
+         "Con sesenta por ciento o más, la cercanía es alta; de treinta y cinco a cincuenta y nueve, media; y por debajo, baja."),
+    ])
+    await t.pizarra("¿Cómo se arman la proyección y las acciones recomendadas?", [
+        ("Conservador = las de cercanía alta · probable = suma de las probabilidades · optimista = alta + media",
+         "En la proyección a doce meses, el escenario conservador cuenta las entidades de cercanía alta; el probable suma todas las probabilidades; y el optimista cuenta las de cercanía alta y media."),
+        ("Ritmo: repartido en 4 trimestres hasta tener 3 meses de historial; después, el ritmo medido",
+         "Mientras no haya tres meses de historial, esas conexiones se reparten por igual en cuatro trimestres. Después se usa el ritmo realmente medido."),
+        ("Acciones: la ganancia de cada una es **exacta** según la fórmula de madurez",
+         "Cuánto sube la madurez con cada acción recomendada no es una adivinanza: se calcula exacto con la misma fórmula de la evaluación de madurez."),
+        ("«Reentrenar modelo» lo entrena de nuevo con los datos actuales · el seguimiento lo marca el administrador",
+         "El administrador puede reentrenar el modelo con los datos actuales y marcar el seguimiento de cada acción."),
+        ("Son estimaciones: requieren revisión humana antes de decidir",
+         "Todo esto son estimaciones a partir de los datos registrados, y requieren revisión humana antes de tomar decisiones."),
+    ])
 
 
 GUIONES = {

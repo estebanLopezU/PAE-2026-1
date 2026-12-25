@@ -26,6 +26,7 @@ import clsx from 'clsx'
 import { useAuth } from '../../contexts/AuthContext'
 import AgentGDChat from '../chatbot/AgentGDChat'
 import GuiaSeccion from '../common/GuiaSeccion'
+import PreguntasPanel from '../common/PreguntasPanel'
 import { useTema } from '../../contexts/tema'
 import backgroundVideo from '../../../video/New Project (online-video-cutter.com).mp4'
 
@@ -215,6 +216,7 @@ export default function Layout({ children, enableVideoBackground = false }) {
         </footer>
       </div>
       <AgentGDChat platform="interop" />
+      <PreguntasPanel pathname={location.pathname} />
     </div>
   )
 }

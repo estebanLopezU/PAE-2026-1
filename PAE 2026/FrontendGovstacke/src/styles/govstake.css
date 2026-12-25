@@ -561,3 +561,9 @@ html.tema-claro .gs-app .gs-sugerencia { background-color: rgba(168, 85, 247, 0.
 /* Cuestionario de stakeholders: anula el estilo global de <label> del login
    (monoespaciado y muy espaciado), que vuelve ilegibles los textos largos. */
 .gs-cuestionario label { font-family: inherit; font-size: inherit; letter-spacing: normal; color: inherit; margin-bottom: 0; }
+
+/* Panel «¿Preguntas?» en modo claro */
+html.tema-claro .gs-app .gs-preguntas { background: #ffffff; border-color: #e4e4e7; }
+html.tema-claro .gs-app .gs-preguntas .text-\[\#38bdf8\] { color: #0369a1; }
+html.tema-claro .gs-app .gs-preguntas .bg-black\/40 { background-color: #fff7ed; }
+html.tema-claro .gs-app .gs-preguntas input { color: #18181b; }

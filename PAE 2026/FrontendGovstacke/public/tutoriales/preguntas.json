@@ -1,0 +1,281 @@
+{
+ "govstake-actores": [
+  {
+   "pregunta": "¿De dónde sale un actor y quién lo califica?",
+   "puntos": [
+    "Origen 1 · el **administrador** lo registra con «Nuevo actor»",
+    "Origen 2 · **sincronización** con Interoperabilidad X-Road: sola cada 24 horas, o con «Sincronizar ahora»",
+    "Califica **solo el administrador** · la valoración queda con su correo y la fecha",
+    "Cada vez que se guarda: una foto en el **historial** y una revisión de las **alertas** de ese actor"
+   ],
+   "inicio": 179.3,
+   "fin": 233.7
+  },
+  {
+   "pregunta": "¿A dónde va cada variable de la valoración?",
+   "puntos": [
+    "Poder · legitimidad · urgencia → clasificación **Mitchell**, código PLU y relevancia",
+    "Poder · legitimidad · influencia · interés → **índice de priorización** de la Matriz",
+    "Frecuencia de intentos de influencia → **expresión de liderazgo** sugerida",
+    "Riesgo de conflicto · posición · participación · interés → **índice de relacionamiento**, **alertas** y **protocolo**",
+    "Urgencia y riesgo de conflicto → **semáforo de riesgo** del Dashboard"
+   ],
+   "inicio": 233.7,
+   "fin": 294.0
+  }
+ ],
+ "govstake-alertas": [
+  {
+   "pregunta": "¿De dónde salen las alertas? ¿Qué valor dispara cada una?",
+   "puntos": [
+    "Riesgo de conflicto **70 o más** → crítica «Alto riesgo de conflicto» · de 50 a 69 → atención «moderado»",
+    "Posición **30 o menos** → atención «Posición contraria o desfavorable»",
+    "Urgencia **70 o más** → atención «Alta urgencia»",
+    "Participación histórica **20 o menos** → informativa «Baja participación»",
+    "Poder **y** influencia de 70 o más → informativa «Actor de alto poder e influencia»",
+    "Frecuencia de intentos de influencia **80 o más** → informativa",
+    "Compromiso abierto con el plazo vencido → crítica «Compromiso vencido»"
+   ],
+   "inicio": 101.0,
+   "fin": 140.7
+  },
+  {
+   "pregunta": "¿Quién genera las alertas y cuándo?",
+   "puntos": [
+    "Nadie las escribe ni las califica: las dispara la **valoración del administrador** con esas reglas",
+    "Se revisan al crear un actor, al guardar su valoración, o con «Revisar ahora» para todos",
+    "Los actores **sin valoración** no generan alertas de reglas: sus ceros darían falsas alarmas",
+    "No se repiten: mientras haya una igual sin leer, no se crea otra",
+    "Marcarla como leída solo la saca de pendientes: si la causa sigue, puede volver en la próxima revisión"
+   ],
+   "inicio": 140.7,
+   "fin": 200.7
+  }
+ ],
+ "govstake-compromisos": [
+  {
+   "pregunta": "¿Cuándo queda vencido un compromiso y qué avisos genera?",
+   "puntos": [
+    "Los registra y actualiza **solo el administrador**: actor, qué se acordó, prioridad y fecha límite",
+    "**Vencido** = la fecha límite ya pasó y sigue pendiente o en progreso: lo calcula la plataforma",
+    "Vencido → aviso **crítico** en «Qué atender hoy» de inmediato · vence en 7 días o menos → aviso de atención",
+    "Vencido → **alerta crítica** al guardar la valoración del actor o al pulsar «Revisar ahora» en Alertas",
+    "Cada vencido suma 25 puntos al **semáforo de riesgo** del actor",
+    "Un actor **definitivo** sin compromiso activo genera un aviso para crear uno"
+   ],
+   "inicio": 126.0,
+   "fin": 184.5
+  },
+  {
+   "pregunta": "¿Cómo estima el modelo si un compromiso se cumplirá a tiempo?",
+   "puntos": [
+    "Aprende de los cerrados: **a tiempo** = cumplido hasta un día después del plazo · **tarde** = cumplido después, o abierto y vencido",
+    "No usa los cancelados ni los que no tienen fecha límite",
+    "9 rasgos tomados como estaban al crearlo: prioridad, plazo, poder, legitimidad, urgencia, conflicto, interacciones previas, días sin contacto e incumplimientos previos",
+    "= Regresión logística · validación cruzada de 5 pliegues · se activa con 30 ejemplos (8 por clase) y 5 puntos más que la línea base",
+    "Avisa cuando estima 60 % o más de riesgo de incumplir y el plazo vence en 30 días o menos"
+   ],
+   "inicio": 184.5,
+   "fin": 262.1
+  }
+ ],
+ "govstake-dashboard": [
+  {
+   "pregunta": "¿De dónde sale cada dato del Dashboard?",
+   "puntos": [
+    "1. El **administrador** registra los actores, o llegan solos desde Interoperabilidad X-Road cada 24 horas",
+    "2. El **administrador** los valora: poder, legitimidad, urgencia, frecuencia y otras variables de 0 a 100",
+    "3. **Fórmulas**: índice de priorización, relevancia de Mitchell e índice de relacionamiento",
+    "4. **Bitácora y compromisos**: fecha del último contacto, compromisos abiertos y vencidos",
+    "5. **Reglas automáticas**: alertas, «Qué atender hoy», semáforo de riesgo y señales inusuales",
+    "6. Las **encuestas** de los usuarios van aparte, a «Resultados»: no cambian la valoración"
+   ],
+   "inicio": 224.9,
+   "fin": 312.2
+  },
+  {
+   "pregunta": "¿Quién decide qué aparece en «Qué atender hoy»?",
+   "puntos": [
+    "**Crítico** · compromiso vencido, o alerta crítica sin leer",
+    "**Atención** · compromiso que vence en 7 días o menos",
+    "**Atención** · actor definitivo sin compromiso activo, o definitivo o expectante sin ninguna interacción",
+    "**Seguimiento** · más de 90 días sin contacto, o valoración de hace más de 180 días",
+    "**Modelo de aprendizaje** · compromiso con 60 % o más de riesgo de incumplir (solo con datos suficientes)",
+    "= Orden: primero la gravedad; después la prioridad del actor = 50 % riesgo + 50 % relevancia de Mitchell"
+   ],
+   "inicio": 312.2,
+   "fin": 378.3
+  },
+  {
+   "pregunta": "¿Cómo se calcula el semáforo de riesgo?",
+   "puntos": [
+    "= 35 % riesgo de conflicto + 25 % urgencia + 20 % compromisos vencidos + 20 % tiempo sin contacto",
+    "Cada compromiso vencido vale 25 puntos (máximo 100) · 180 días sin contacto = 100 · ningún contacto = 100",
+    "**Rojo** 60 o más · **Ámbar** de 35 a 59 · **Verde** menos de 35 · solo actores valorados",
+    "Ejemplo · Veeduría: conflicto 75, urgencia 65, 1 compromiso vencido, 12 días sin contacto → ≈ 49 · **ámbar**"
+   ],
+   "inicio": 378.3,
+   "fin": 432.3
+  },
+  {
+   "pregunta": "¿De dónde salen el índice de relacionamiento, las señales y la voz ciudadana?",
+   "puntos": [
+    "= Relacionamiento = 30 % poder + 20 % legitimidad + 25 % interés + 25 % participación − 20 % riesgo − 15 % × (100 − posición)",
+    "**Señales inusuales** · riesgo 70 o más y 60 días sin contacto · 3 o más vencidos · salto brusco de clasificación",
+    "**Pulso de 30 días** y **resumen de la semana** · cuentan los registros por fecha",
+    "**Voz ciudadana** · notas de 1 a 5 de ciudadanos (mínimo 3 por actor) frente al índice de relacionamiento",
+    "**AgentGD** · asistente con un modelo de lenguaje que consulta estos mismos datos para responder"
+   ],
+   "inicio": 432.3,
+   "fin": 514.5
+  }
+ ],
+ "govstake-evaluar": [
+  {
+   "pregunta": "¿De dónde sale el cuestionario y a dónde van mis calificaciones?",
+   "puntos": [
+    "Es la versión digital del instrumento en papel «Liderazgo y Grupos de Interés» del doctorado (Universidad Nacional de Colombia)",
+    "Liderazgo situacional: 12 situaciones de Hersey y Blanchard · cada respuesta suma a un estilo: dirigir, persuadir, participar o delegar",
+    "Ramas del actor: cambian según su tipo (si no tiene propias, las de entidad pública) · taxonomía de Vieira, 2012",
+    "Cada rama: poder, legitimidad, urgencia y frecuencia de 0 a 3, la misma escala del modelo Mitchell",
+    "Se guarda tu encuesta con tus datos (solo los ve el administrador) y te llega la confirmación al correo",
+    "Tus calificaciones **no cambian** la valoración del administrador, ni la matriz ni las alertas: van a «Resultados»",
+    "Puedes editarla cuando pasen 24 horas desde que la guardaste"
+   ],
+   "inicio": 237.6,
+   "fin": 320.8
+  }
+ ],
+ "govstake-fundamentos": [
+  {
+   "pregunta": "¿De dónde salen la escala y los pesos del modelo?",
+   "puntos": [
+    "Fuente: el modelo del doctorado en que se basa GOVStake (Mitchell, Agle y Wood, 1997, y modelo SLX)",
+    "Escala de 4 niveles: nula 0 · baja 1 · media 2 · alta 3 (par, para evitar respuestas «al medio»)",
+    "La base guarda de 0 a 100 y lo traduce: 0–24 nula · 25–49 baja · 50–74 media · 75–100 alta",
+    "= Relevancia = poder × 13/30 + legitimidad × 10/30 + urgencia × 7/30   (resultado de 0 a 3)",
+    "Rangos: nula hasta 0,22 · baja hasta 1,00 · media-baja 1,03–1,47 · media-alta 1,53–1,97 · alta desde 2,00",
+    "Ejemplo · código PLU 3-3-2 → 3 × 0,433 + 3 × 0,333 + 2 × 0,233 = **2,77 · alta**",
+    "Ponderación por apareamiento: si el administrador la usa, sus pesos reemplazan los de referencia y quedan guardados con la valoración"
+   ],
+   "inicio": 135.8,
+   "fin": 262.8
+  }
+ ],
+ "govstake-matriz": [
+  {
+   "pregunta": "¿Cómo se calcula el índice de priorización?",
+   "puntos": [
+    "= Índice = (poder + legitimidad + influencia + interés) ÷ 4",
+    "Los cuatro valores los pone el **administrador** al valorar al actor, de 0 a 100",
+    "**Alta** 75 o más · **Media** de 50 a 74 · **Baja** de 25 a 49 · **Monitoreo** menos de 25",
+    "Ejemplo · Alcaldía de Tunja: 85, 75, 80 y 90 → **82,5 · prioridad alta**",
+    "Sin valoración todo está en cero → monitoreo, y la cobertura lo cuenta como «sin valorar»"
+   ],
+   "inicio": 158.1,
+   "fin": 219.7
+  },
+  {
+   "pregunta": "¿Cómo se ubica cada actor en el mapa?",
+   "puntos": [
+    "Ejes: las dos variables elegidas (por defecto poder × interés), de 0 a 100",
+    "Tamaño de la burbuja: la influencia del actor",
+    "50 o más cuenta como alto · poder e interés altos: **gestionar de cerca**",
+    "Poder alto e interés bajo: **mantener satisfechos** · interés alto y poder bajo: **mantener informados** · ambos bajos: **monitorear**"
+   ],
+   "inicio": 219.7,
+   "fin": 259.7
+  }
+ ],
+ "govstake-mitchell": [
+  {
+   "pregunta": "¿Cómo decide la plataforma el tipo de cada actor?",
+   "puntos": [
+    "Cada atributo (0 a 100) se vuelve un nivel: nula, baja, media o alta",
+    "Un atributo está **presente** si su nivel es baja o más (25 o más)",
+    "0 atributos → no relevante · 1 → **latente** · 2 → **expectante** · 3 → **definitivo**",
+    "Cuáles: solo poder = inactivo · solo legitimidad = discrecional · solo urgencia = demandante · P+L = dominante · P+U = peligroso · L+U = dependiente",
+    "Código PLU = los tres niveles en orden: poder, legitimidad, urgencia"
+   ],
+   "inicio": 133.0,
+   "fin": 194.6
+  },
+  {
+   "pregunta": "¿De dónde sale la expresión de liderazgo y su confianza?",
+   "puntos": [
+    "Entran la **relevancia** (0 a 3) y la **frecuencia** de intentos de influencia (nivel 0 a 3)",
+    "Relevancia 1,985 o más → **delegación**; con frecuencia media o alta → **decisión conjunta**",
+    "De 1,53 a 1,98 → **consulta**; con frecuencia media o alta → decisión conjunta",
+    "De 1,03 a 1,52 → **consulta** · menos de 1,03 → **autocracia**; con frecuencia media o alta → consulta",
+    "= Confianza = 58 + hasta 27 según la distancia a esos umbrales (+5 con frecuencia media o alta), entre 50 % y 90 %",
+    "Ejemplo · Alcaldía de Tunja: 3-3-2, relevancia 2,77, frecuencia baja → **delegación, 85 %**",
+    "Sin valoración no hay recomendación: sería inventar una percepción"
+   ],
+   "inicio": 194.6,
+   "fin": 281.5
+  }
+ ],
+ "govstake-protocolo": [
+  {
+   "pregunta": "¿De dónde salen el protocolo y sus ajustes?",
+   "puntos": [
+    "**Protocolo base**: una ficha fija por tipo de actor (ciudadanía, veedurías, concejo, medios, universidades, entidades públicas…)",
+    "Trae objetivo, nivel de incidencia, canales, frecuencia, formato, requisitos e indicadores",
+    "Riesgo de conflicto 70 o más → gestión **crítica** y frecuencia inmediata y semanal · de 40 a 69 → **media** · menos → normal",
+    "Posición 30 o menos → priorizar el diálogo · 70 o más → actor aliado: co-ejecución",
+    "Prioridad alta en la Matriz (índice 75 o más) → asignar un responsable dedicado",
+    "«Cómo decidir con este actor» = la **expresión de liderazgo** de Mitchell",
+    "Sin valoración → solo el protocolo base, sin ajustes"
+   ],
+   "inicio": 98.9,
+   "fin": 183.2
+  }
+ ],
+ "govstake-relacionamientos": [
+  {
+   "pregunta": "¿Qué cambia en la plataforma cuando registro una interacción?",
+   "puntos": [
+    "La registra el **administrador** justo después del contacto: actor, tipo, fecha, tema y resultado",
+    "La fecha más reciente de cada actor es su **último contacto**",
+    "Último contacto → **semáforo de riesgo**: 20 % del puntaje, llega al máximo a los 180 días",
+    "→ **Qué atender hoy**: definitivo o expectante sin ninguna interacción, o con más de 90 días sin contacto",
+    "→ **Señales inusuales**: riesgo de conflicto de 70 o más y más de 60 días sin contacto",
+    "→ **Resumen de la semana**, **pulso de 30 días** y el **modelo de aprendizaje** de compromisos",
+    "El **índice de relacionamiento** NO se calcula con ellas: sale de la valoración del administrador"
+   ],
+   "inicio": 108.0,
+   "fin": 192.5
+  }
+ ],
+ "govstake-reportes": [
+  {
+   "pregunta": "¿Cómo se arman los reportes y sus recomendaciones?",
+   "puntos": [
+    "Se calcula en el momento con los actores **valorados**; los que no tienen valoración solo se cuentan",
+    "Resumen ejecutivo: conteos por prioridad, por tipo Mitchell y de riesgo de conflicto de 70 o más",
+    "Prioridad alta → gestionar · riesgo 70 o más → desescalar · posición 30 o menos con poder 60 o más → construir confianza",
+    "Índice de relacionamiento menor de 40 → reactivar · influencia 70 o más con participación menor de 40 → incorporar",
+    "Definitivos → atender · peligrosos → contener · dependientes → articular · sin valorar → valorar",
+    "Si ninguna regla se cumple: «Ecosistema saludable»"
+   ],
+   "inicio": 108.5,
+   "fin": 182.5
+  }
+ ],
+ "govstake-resultados": [
+  {
+   "pregunta": "¿Cómo se calculan los resultados de la evaluación?",
+   "puntos": [
+    "Por cada rama: promedio de poder, legitimidad, urgencia y frecuencia de todas las encuestas",
+    "General del actor: promedio de todas las ramas y todas las encuestas",
+    "= Nivel = promedio redondeado (0,5 sube) · relevancia = poder × 13/30 + legitimidad × 10/30 + urgencia × 7/30",
+    "Ejemplo · Presidencia: 2,64 · 2,73 · 1,73 → niveles 3-3-2 → relevancia **2,46 · alta**",
+    "Con eso: código PLU, tipo de Mitchell, rango y liderazgo sugerido, con las mismas reglas de siempre",
+    "Datos demográficos solo con 3 encuestas o más · el usuario nunca ve nombres ni correos",
+    "Es una medición **aparte** de la valoración del administrador: sirve para compararlas"
+   ],
+   "inicio": 115.2,
+   "fin": 195.3
+  }
+ ]
+}

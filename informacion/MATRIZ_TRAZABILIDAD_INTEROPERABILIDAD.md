@@ -52,7 +52,7 @@ Leyenda de estado: ✅ Implementado · ⚠️ Parcial · ❌ Pendiente.
 | R23 | Estimación automática de madurez al crear o modificar entidades y servicios | `app/services/madurez_automatica.py` · `/maturity/methodology`, `/maturity/entity/{id}/estimate`, `/maturity/assessments/generate-all` | Formulario en `components/entidades/` · `EvaluacionMadurez.jsx` | ✅ Implementado |
 | R24 | API pública de solo lectura, sin datos personales | `endpoints/public.py` (`/public/entities`, `/sectors`, `/services`, `/kpis`) | `PAE 2026/ClienteAPI/cliente_api.py` | ✅ Implementado |
 | R25 | Historial mensual de la red, registro de entrenamientos, calidad de datos y seguimiento de recomendaciones | `app/models/ia.py` · `app/services/ia_registro.py` · `/ai/entidad/{id}/acciones/{clave}` | `AnalisisIA.jsx` (simulador, seguimiento, calidad de datos) | ✅ Implementado |
-| R26 | Guía de uso y video tutorial narrado en cada sección (7 videos) | — | `constants/guias.js` · `components/common/GuiaSeccion.jsx` (en `Layout.jsx`) · `public/tutoriales/*.mp4` · `test/guias.test.js` · ver `informacion/TUTORIALES_EN_VIDEO.md` | ✅ Implementado |
+| R26 | Guía de uso y video tutorial narrado en cada sección (7 videos) con «Parte 2 · A fondo» y botón «¿Preguntas?» (11 preguntas con respuesta en video) | — | `constants/guias.js` · `components/common/GuiaSeccion.jsx` y `PreguntasPanel.jsx` (en `Layout.jsx`) · `public/tutoriales/*.mp4` y `preguntas.json` · `test/guias.test.js` y `test/preguntas.test.js` · ver `informacion/TUTORIALES_EN_VIDEO.md` | ✅ Implementado |
 
 ---
 

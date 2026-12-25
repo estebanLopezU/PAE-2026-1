@@ -23,6 +23,7 @@ import FondoVideo from './FondoVideo'
 import { useTema } from '../../contexts/tema'
 import AgentGDChat from '../chatbot/AgentGDChat'
 import GuiaSeccion from '../common/GuiaSeccion'
+import PreguntasPanel from '../common/PreguntasPanel'
 
 export const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -186,6 +187,7 @@ export default function Layout() {
         </main>
       </div>
       <AgentGDChat platform="govstake" />
+      <PreguntasPanel pathname={pathname} />
     </div>
   )
 }

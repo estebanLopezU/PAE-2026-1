@@ -139,7 +139,7 @@ export const GUIAS = {
     que: 'Es la bitácora de cada contacto con un actor: qué se trató, por qué canal y qué resultó.',
     conforma: [
       'Cada interacción: actor, tipo (reunión, consulta, mesa técnica, audiencia pública, oficio, correo, llamada, evento…), fecha, tema y resultado o acuerdo.',
-      'Alimenta el índice de relacionamiento y el «tiempo sin contacto» que usa el semáforo de riesgo del Dashboard.',
+      'Alimenta el «tiempo sin contacto» (semáforo de riesgo, «Qué atender hoy» y señales inusuales del Dashboard) y el resumen de la semana. El índice de relacionamiento no se calcula con estas interacciones, sino con la valoración del administrador.',
     ],
     antes: 'Que existan actores. No hace falta valorarlos.',
     pasos: [

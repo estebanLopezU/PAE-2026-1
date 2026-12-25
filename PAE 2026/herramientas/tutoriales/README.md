@@ -10,7 +10,12 @@ La documentación completa está en `informacion/TUTORIALES_EN_VIDEO.md`.
   en cada paso del guion, narra el texto con la voz neuronal colombiana `es-CO-SalomeNeural`
   (edge-tts), lo muestra como subtítulo, mueve un cursor visible y resalta en naranja lo que
   se está explicando. Al final mezcla las voces con el video (ffmpeg) en un MP4 liviano.
-- `gs_tutoriales.py` y `xr_tutoriales.py`: los guiones de cada video.
+- `gs_tutoriales.py` y `xr_tutoriales.py`: los guiones de cada video. Cada uno tiene dos partes:
+  la primera enseña a usar la sección, y la **«Parte 2 · A fondo»** responde preguntas como «¿de dónde
+  salen las alertas?» o «¿quién las califica?». Cada pregunta se muestra en una pizarra con la regla o la
+  fórmula (`T.pizarra`) y el grabador anota en qué segundo empieza y termina su respuesta.
+- `exportar_preguntas.py`: con esos tiempos genera `public/tutoriales/preguntas.json`, que alimenta el
+  botón «¿Preguntas?» de cada plataforma (cada respuesta reproduce solo su tramo del video).
 - `auditar.py`: auditoría de cada video (duración, pista de video y de audio, volumen y una hoja
   con un cuadro por paso narrado para revisarla a ojo). Además, cada paso del guion exige que
   ciertos textos estén en pantalla (`ver=[...]`): si falta alguno, queda en el informe.
@@ -36,6 +41,9 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
 .venv/Scripts/python xr_tutoriales.py salida [dashboard entidades ...]
 .venv/Scripts/python auditar.py salida govstake-matriz interop-mapa
 # 4. Copiar los MP4 a FrontendGovstacke/public/tutoriales y FrontendInteroperabilidad/public/tutoriales
+#    y generar las preguntas con sus tiempos (siempre después de grabar):
+.venv/Scripts/python exportar_preguntas.py govstake ../../FrontendGovstacke/public/tutoriales/preguntas.json
+.venv/Scripts/python exportar_preguntas.py interop ../../FrontendInteroperabilidad/public/tutoriales/preguntas.json
 ```
 
 No edites archivos de los frontends mientras se graba: el servidor de desarrollo recarga la
