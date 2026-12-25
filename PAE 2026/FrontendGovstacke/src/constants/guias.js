@@ -7,6 +7,7 @@
  *  - pasos:    cómo se usa.
  *  - usuario / admin: qué puede hacer cada rol.
  *  - siguiente: a qué sección conviene ir después.
+ *  - video:    video tutorial narrado (public/tutoriales/<video>.mp4).
  *
  * La palabra clave en casi todas es «valoración»: el administrador califica a
  * cada actor en Actores → «Valorar» (poder, legitimidad, urgencia, interés,
@@ -20,6 +21,7 @@ const VALORACION =
 export const GUIAS = {
   '/dashboard': {
     titulo: 'Dashboard',
+    video: 'govstake-dashboard',
     que: 'Es la vista general: resume en una sola pantalla cómo está la gestión de todos los grupos de interés y qué conviene atender primero.',
     conforma: [
       'Contadores: actores registrados, stakeholders definitivos, interacciones, compromisos pendientes y alertas sin leer.',
@@ -39,6 +41,7 @@ export const GUIAS = {
   },
   '/modelo': {
     titulo: 'Fundamentos',
+    video: 'govstake-fundamentos',
     que: 'Explica la teoría en la que se basa GOVStake 360: el modelo de Mitchell (poder, legitimidad y urgencia) y el doctorado «Liderazgo y grupos de interés» de la Universidad Nacional.',
     conforma: [
       'La escala de cuatro niveles (nula, baja, media, alta) y los 64 casos posibles (código PLU).',
@@ -56,6 +59,7 @@ export const GUIAS = {
   },
   '/actores': {
     titulo: 'Actores',
+    video: 'govstake-actores',
     que: 'Es el registro de todos los grupos de interés (entidades, organizaciones, veedurías, medios, ciudadanía…) y el lugar donde se valoran. Todo lo demás de la plataforma sale de aquí.',
     conforma: [
       'Actores creados a mano y entidades públicas sincronizadas desde Interoperabilidad X-Road.',
@@ -75,6 +79,7 @@ export const GUIAS = {
   },
   '/matriz': {
     titulo: 'Matriz y Mapa',
+    video: 'govstake-matriz',
     que: 'Ordena a los actores según cuánto conviene atenderlos. Muestra dónde se concentran el poder, la legitimidad y la influencia de la red.',
     conforma: [
       'Índice de priorización (0 a 100): promedio de poder, legitimidad, influencia e interés del actor.',
@@ -94,6 +99,7 @@ export const GUIAS = {
   },
   '/mitchell': {
     titulo: 'Mitchell',
+    video: 'govstake-mitchell',
     que: 'Clasifica a cada actor según los tres atributos de Mitchell: poder, legitimidad y urgencia. De ahí sale qué tan relevante es y qué estilo de liderazgo conviene usar con él.',
     conforma: [
       'Tipo de stakeholder: Definitivo (los tres atributos), Expectante (dos: dominante, peligroso o dependiente), Latente (uno: inactivo, discrecional o demandante) o No relevante.',
@@ -112,6 +118,7 @@ export const GUIAS = {
   },
   '/compromisos': {
     titulo: 'Compromisos',
+    video: 'govstake-compromisos',
     que: 'Lleva la cuenta de lo que la entidad acordó con cada actor, con su fecha límite y su estado, para que nada se quede sin cumplir.',
     conforma: [
       'Cada compromiso: actor, qué se acordó, fecha, fecha límite, prioridad y estado (pendiente, en progreso, cumplido o cancelado). Si pasa la fecha límite sin cumplirse, se marca como vencido.',
@@ -128,6 +135,7 @@ export const GUIAS = {
   },
   '/relacionamientos': {
     titulo: 'Relacionamiento',
+    video: 'govstake-relacionamientos',
     que: 'Es la bitácora de cada contacto con un actor: qué se trató, por qué canal y qué resultó.',
     conforma: [
       'Cada interacción: actor, tipo (reunión, consulta, mesa técnica, audiencia pública, oficio, correo, llamada, evento…), fecha, tema y resultado o acuerdo.',
@@ -144,6 +152,7 @@ export const GUIAS = {
   },
   '/alertas': {
     titulo: 'Alertas',
+    video: 'govstake-alertas',
     que: 'Avisa automáticamente qué actores requieren atención, para no tener que revisarlos uno por uno.',
     conforma: [
       'Reglas sobre la valoración: riesgo de conflicto alto (70 o más, crítica) o moderado (50 o más), posición desfavorable, baja participación, alta urgencia, alta frecuencia de intentos de influencia, y actores de mucho poder e influencia.',
@@ -161,6 +170,7 @@ export const GUIAS = {
   },
   '/protocolo': {
     titulo: 'Protocolo',
+    video: 'govstake-protocolo',
     que: 'Dice cómo relacionarse con cada actor: por qué canales, con qué frecuencia y qué cuidar, según su tipo y su valoración.',
     conforma: [
       'Un protocolo base por tipo de actor (ciudadanía, veedurías, concejo, medios, universidades, entidades públicas…).',
@@ -178,6 +188,7 @@ export const GUIAS = {
   },
   '/reportes': {
     titulo: 'Reportes',
+    video: 'govstake-reportes',
     que: 'Reúne la información para tomar decisiones y la deja lista para descargar.',
     conforma: [
       'Reporte ejecutivo: totales, distribución Mitchell, prioridades, índice de relacionamiento y riesgo de conflicto.',
@@ -195,6 +206,7 @@ export const GUIAS = {
   },
   '/evaluacion': {
     titulo: 'Evaluar actores',
+    video: 'govstake-evaluar',
     que: 'Es el cuestionario «Liderazgo y Grupos de Interés»: cualquier persona con cuenta evalúa uno o varios actores, y la plataforma promedia lo que responden todos.',
     conforma: [
       'Paso 1: datos de quien responde (persona natural o jurídica, estudios, cargos, distancia jerárquica).',
@@ -213,6 +225,7 @@ export const GUIAS = {
   },
   '/evaluacion/resultados': {
     titulo: 'Resultados de la evaluación',
+    video: 'govstake-resultados',
     que: 'Muestra el promedio de todas las personas que evaluaron cada actor, con su clasificación de Mitchell.',
     conforma: [
       'Promedio por actor y por rama de poder, legitimidad, urgencia y frecuencia.',

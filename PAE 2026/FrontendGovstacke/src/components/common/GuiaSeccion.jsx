@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp, HelpCircle, ListChecks, Lock, Layers, Shield, User } from 'lucide-react'
+import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp, HelpCircle, ListChecks, Lock, Layers, PlayCircle, Shield, User, X } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { guiaDe } from '../../constants/guias'
 
@@ -18,6 +18,7 @@ export default function GuiaSeccion({ pathname }) {
   const [abierta, setAbierta] = useState(() => {
     try { return !localStorage.getItem(CLAVE(ruta)) } catch { return true }
   })
+  const [verVideo, setVerVideo] = useState(false)
   if (!guia) return null
 
   const cerrar = () => {
@@ -39,7 +40,7 @@ export default function GuiaSeccion({ pathname }) {
         <span className="flex items-center gap-2 text-sm font-bold text-white">
           <HelpCircle className="h-4 w-4 text-[#38bdf8]" aria-hidden="true" />
           ¿Cómo funciona «{guia.titulo}»?
-          {!abierta && <span className="font-normal text-[#a1a1aa]">— ver la guía</span>}
+          {!abierta && <span className="font-normal text-[#a1a1aa]">— ver la guía{guia.video ? ' y el video tutorial' : ''}</span>}
         </span>
         {abierta ? <ChevronUp className="h-4 w-4 text-[#a1a1aa]" /> : <ChevronDown className="h-4 w-4 text-[#a1a1aa]" />}
       </button>
@@ -47,6 +48,34 @@ export default function GuiaSeccion({ pathname }) {
       {abierta && (
         <div id={idCuerpo} className="space-y-4 border-t border-[#38bdf8]/20 px-5 pb-5 pt-4 text-sm">
           <p className="text-[#e4e4e7]">{guia.que}</p>
+
+          {guia.video && (
+            verVideo ? (
+              <div className="overflow-hidden rounded-xl border border-[#38bdf8]/40 bg-black">
+                <div className="flex items-center justify-between px-3 py-2 text-xs text-[#d4d4d8]">
+                  <span>Video tutorial: explicación paso a paso de «{guia.titulo}»</span>
+                  <button type="button" onClick={() => setVerVideo(false)} aria-label="Cerrar video" className="text-[#a1a1aa] hover:text-white">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                <video
+                  src={`/tutoriales/${guia.video}.mp4`}
+                  controls
+                  autoPlay
+                  preload="metadata"
+                  className="aspect-video w-full"
+                  aria-label={`Video tutorial de ${guia.titulo}`}
+                >
+                  Tu navegador no puede reproducir el video.
+                </video>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setVerVideo(true)}
+                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#ef4444] to-[#f97316] px-4 py-2 text-sm font-bold text-white">
+                <PlayCircle className="h-4 w-4" aria-hidden="true" /> Ver video tutorial
+              </button>
+            )
+          )}
 
           <div className="grid gap-4 lg:grid-cols-2">
             <div>

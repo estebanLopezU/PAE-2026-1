@@ -2,3 +2,6 @@
 # El video de fondo de GOVStake (3,4 MB) va como archivo normal: el proyecto de
 # Vercel de GOVStake no descarga objetos LFS y serviria solo el puntero.
 FrontendGovstacke/src/assets/fondo-colombia.mp4 !filter !diff !merge -text
+# Los video tutoriales también van como archivos normales (Vercel no descarga objetos LFS).
+FrontendGovstacke/public/tutoriales/*.mp4 !filter !diff !merge -text
+FrontendInteroperabilidad/public/tutoriales/*.mp4 !filter !diff !merge -text

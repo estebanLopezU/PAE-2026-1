@@ -25,10 +25,11 @@ import {
 import clsx from 'clsx'
 import { useAuth } from '../../contexts/AuthContext'
 import AgentGDChat from '../chatbot/AgentGDChat'
+import GuiaSeccion from '../common/GuiaSeccion'
 import { useTema } from '../../contexts/tema'
 import backgroundVideo from '../../../video/New Project (online-video-cutter.com).mp4'
 
-const navigation = [
+export const navigation = [
   { nameKey: 'navigation.dashboard', href: '/', icon: LayoutDashboard },
   { nameKey: 'navigation.entities', href: '/entidades', icon: Building2 },
   { nameKey: 'navigation.matrix', href: '/matriz', icon: Network },
@@ -193,6 +194,7 @@ export default function Layout({ children, enableVideoBackground = false }) {
         {/* Page content */}
         <main className="flex-1 p-4 lg:p-8">
           <div className="mx-auto max-w-7xl">
+            <GuiaSeccion key={location.pathname} pathname={location.pathname} />
             {children}
           </div>
         </main>
