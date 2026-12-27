@@ -387,7 +387,7 @@ def download_entities_xlsx(
             entity.id,
             entity.name,
             entity.acronym,
-            entity.nit,
+            entity.nit or 'Sin NIT propio',
             entity.department,
             _normalize_xroad_status(entity.xroad_status),
             entity.sector_name,

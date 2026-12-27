@@ -228,3 +228,14 @@ def test_mapa_revisado_tiene_nits_reales_unicos():
     nits = [v["nit"] for v in datos.values() if v.get("nit")]
     assert len(nits) >= 116 and len(nits) == len(set(nits))
     assert all(len(n) == 9 and n.isdigit() for n in nits)
+
+
+def test_entidades_sin_nit_se_listan_y_registrar_exige_nit(entorno):
+    db, cliente = entorno
+    db.query(Entity).filter_by(name="Ecopetrol").one().nit = None
+    db.commit()
+    r = cliente.get("/api/v1/entities/", headers=USUARIO)
+    assert r.status_code == 200
+    assert {e["name"]: e["nit"] for e in r.json()["items"]}["Ecopetrol"] is None
+    r = cliente.post("/api/v1/entities/", headers=ADMIN, json={"name": "Nueva", "sector_id": 1})
+    assert r.status_code == 422

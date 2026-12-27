@@ -6,7 +6,8 @@ from datetime import datetime
 class EntityBase(BaseModel):
     name: str
     acronym: Optional[str] = None
-    nit: str
+    # Puede faltar: dependencias, sedes o entidades repetidas no tienen NIT propio.
+    nit: Optional[str] = None
     sector_id: int
     department: Optional[str] = None
     municipality: Optional[str] = None
@@ -26,7 +27,7 @@ class EntityBase(BaseModel):
 
 
 class EntityCreate(EntityBase):
-    pass
+    nit: str  # al registrar una entidad el NIT sigue siendo obligatorio
 
 
 class EntityUpdate(BaseModel):

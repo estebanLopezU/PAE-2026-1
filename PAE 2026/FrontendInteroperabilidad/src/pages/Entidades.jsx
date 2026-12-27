@@ -268,7 +268,7 @@ export default function Entidades() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-slate-900/40 rounded-xl p-3 border border-slate-800/50">
                     <p className="text-[10px] font-black text-slate-500 uppercase tracking-tighter mb-1">NIT IDENTIFIER</p>
-                    <p className="text-sm font-mono font-bold text-slate-200">{entity.nit}</p>
+                    <p className="text-sm font-mono font-bold text-slate-200">{entity.nit || 'Sin NIT propio'}</p>
                   </div>
                   <div className="bg-slate-900/40 rounded-xl p-3 border border-slate-800/50">
                     <p className="text-[10px] font-black text-slate-500 uppercase tracking-tighter mb-1">TERRITORY</p>
