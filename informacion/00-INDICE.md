@@ -33,6 +33,7 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 | **20** | `PLAN_TRATAMIENTO_DATOS.md` | **Plan de tratamiento de datos y protocolo ético** (Ley 1581): datos, principios, IA y protocolo del piloto |
 | **21** | `PRESENTACION_SOCIALIZACION_GOVSTAKE.pptx` | **Presentación de socialización** (12 diapositivas, con notas del orador) |
 | **22** | `FUENTES_OFICIALES_INTEROPERABILIDAD.md` | **Fuentes oficiales de Interoperabilidad**: FURAG, ITA (portal de transparencia) y datos.gov.co, cómo se conecta cada entidad, la actualización diaria, dónde se ve, qué se implementó y qué falta (AND, MinTIC, entrevistas) |
+| **23** | `CUMPLIMIENTO_PAE_Y_DATOS_PENDIENTES.md` | **Cumplimiento de los dos documentos oficiales del PAE** y lista de los datos que siguen siendo de demostración, con lo que hay que pedir a la AND y al MinTIC, las entrevistas y la validación |
 | **—** | `GOVSTAKE_MITCHELL.md` | Modelo de stakeholders y clasificación de GOVStake 360 |
 | **—** | `ACCESO_API_COMPANERO.md` | Acceso de solo lectura a las API para un tercero |
 | **—** | `PLAN_AGENTGD.md` · `PLAN_TEORIA_GOVSTAKE_360.md` | Planes de trabajo ya ejecutados; se conservan como registro |

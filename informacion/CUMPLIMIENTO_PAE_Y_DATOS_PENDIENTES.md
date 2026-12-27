@@ -1,0 +1,142 @@
+# Cumplimiento del PAE y datos que faltan para dejar de usar datos sintéticos
+
+**Fecha:** 27 de diciembre de 2026
+**Documentos oficiales revisados:**
+- «Práctica Académica Especial» de **Interoperabilidad X-Road** (prof. Martín Alonso Pantoja Ospina, 16 semanas, 3 créditos).
+- «PAE GOVStake 360: sistema inteligente de caracterización y gestión de grupos de interés públicos» (mismo profesor, 03/09/2026).
+
+Leyenda: ✅ cumplido · ⚠️ cumplido con datos de demostración o a medias · ❌ falta.
+
+> **En una frase:** el software que piden los dos documentos está construido y publicado. Lo que falta son **datos de campo**: lo que hay que pedir a la AND y al MinTIC, las entrevistas a responsables de TI y la validación con personas reales. Mientras no lleguen, parte de lo que muestra la plataforma de Interoperabilidad es de demostración.
+
+---
+
+## 1. PAE de Interoperabilidad X-Road
+
+### 1.1 Objetivos
+
+| Lo que pide el documento | Estado | Qué hay hoy | Qué falta |
+|---|---|---|---|
+| **Objetivo general:** mapeo diagnóstico de entidades que han implementado X-Road u otros estándares, evaluando su madurez según el Marco del MinTIC | ⚠️ | Plataforma completa con 124 entidades, mapa, red, madurez en 4 dominios y 4 niveles | Que el estado X-Road y la madurez salgan de fuentes oficiales (ver §3) |
+| **OE1:** caracterizar el ecosistema conectado a Servicios Ciudadanos Digitales **consultando inventarios oficiales de la AND** y analizando nodos activos de X-Road | ❌ datos | La lista de entidades se armó con información pública. El estado «conectada / pendiente» es de demostración | **Derecho de petición a la AND** con el inventario de miembros X-Road y servicios |
+| **OE2:** diagnosticar los dominios técnico y semántico en una muestra de entidades, analizando sus APIs y la calidad de sus datos | ⚠️ | Selector de muestra, analizador de APIs y validador semántico construidos. Evidencias oficiales reales del FURAG (arquitectura, seguridad, datos), del ITA y de datos.gov.co para 118 entidades | Datos reales de las APIs de la muestra (AND y entrevistas) y el autodiagnóstico del MinTIC |
+| **OE3:** matriz de servicios y tablero que represente el flujo de información entre sectores, con brechas y oportunidades | ✅ software · ⚠️ datos | Matriz, dashboard con red por sectores, mapa, análisis de brechas, reporte PDF | Los servicios y las conexiones entre entidades son de demostración hasta tener los datos de la AND |
+
+### 1.2 Cronograma
+
+| Semanas | Actividad del documento | Estado | Detalle |
+|---|---|---|---|
+| 1–4 | Estudiar los dominios del Marco (legal, organizacional, semántico, técnico) | ✅ | `METODOLOGIA_MADUREZ.md`, lineamientos LI.IOP en `madurez_automatica.py` |
+| 1–4 | Revisar el Portal de Datos Abiertos | ✅ | **Conexión real** a datos.gov.co: datasets de cada entidad, actualizados cada día (`FUENTES_OFICIALES_INTEROPERABILIDAD.md`) |
+| 1–4 | **Derecho de petición a la AND y al MinTIC** con el listado de entidades vinculadas a SCD y al nodo central X-Road | ❌ | El generador de derechos de petición existe en la plataforma, pero **las peticiones no se han radicado**. Pendiente de hablar con el profesor |
+| 5–8 | Seleccionar una muestra de entidades de diferentes sectores | ✅ | `sample_selector.py` |
+| 5–8 | **Entrevistar a CIO o líderes de TI de 3 a 5 entidades** | ❌ | No se han hecho entrevistas |
+| 9–12 | Aplicar el Modelo de Madurez del MinTIC (Inicial, Básico, Intermedio, Avanzado) | ⚠️ | El modelo, los niveles y la estimación automática están. **Los puntajes de las 124 evaluaciones son de demostración** (firmados «Auditor Real-Time»). Ahora cada criterio muestra su respaldo oficial (FURAG, ITA, datos.gov.co) |
+| 9–12 | Identificar cuellos de botella | ✅ software · ⚠️ datos | Análisis de brechas y recomendaciones. Salen de las evaluaciones, que hoy son de demostración |
+| 13–16 | Dashboard (el documento dice Power BI o Tableau) geográfico y por sectores con qué entidades «hablan entre sí» y qué servicios ofrecen en la **Carpeta Ciudadana** | ✅ / ⚠️ | Se hizo un tablero web propio (React), que cumple la misma función y está publicado. La red de quién habla con quién es de demostración. **La Carpeta Ciudadana no tiene API pública**: el conector no devuelve datos |
+| 13–16 | Informe de recomendaciones técnicas | ✅ | `INFORME_PRACTICA_ACADEMICA.md`, reporte PDF, Análisis IA, artículo |
+
+---
+
+## 2. PAE de GOVStake 360
+
+| Lo que pide el documento | Estado | Detalle |
+|---|---|---|
+| OE1: caracterizar los grupos de interés (ciudadanía, veedurías, concejos, servidores, empresas, universidades, medios, control, gobierno, cooperación) | ✅ | Tipos de actor y ramas del cuestionario |
+| OE2: modelo de datos, variables y criterios de clasificación | ✅ | `MATRIZ_VARIABLES_GOVSTAKE.md`, 12 variables, Mitchell |
+| OE3: prototipo con registro, mapa poder-legitimidad-influencia, matriz, tablero, compromisos y alertas | ✅ | Todo publicado, incluidas las alertas por cambio |
+| OE4: validar con un caso piloto (**real autorizado o simulado**) evaluando utilidad, claridad, trazabilidad y valor | ⚠️ | El caso piloto es **simulado** (Tunja, 13 actores), lo que el documento permite. El instrumento de validación está en la plataforma. **Falta aplicarlo a por lo menos 5 personas** y anotar los resultados en `INFORME_TECNICO_ACADEMICO_GOVSTAKE.md` §7 |
+| OE5: protocolo de participación e índice de calidad del relacionamiento | ✅ | `PROTOCOLO_E_INDICE_RELACIONAMIENTO.md` |
+| Productos: plataforma, mapa y matriz, alertas, compromisos y tablero, protocolo e índice | ✅ | — |
+| Productos: informe técnico-académico, manual, socialización | ✅ | Informe (§7 a la espera de resultados), manual, presentación de 12 diapositivas |
+| Observación: consentimiento informado, permisos, anonimización y supervisión docente **antes de usar datos reales** | ⚠️ | `PLAN_TRATAMIENTO_DATOS.md` y consentimiento en los formularios. **Falta el aval del profesor al plan** antes de aplicar la validación |
+| Evidencias sugeridas: diseño, prototipo, matriz de variables, manual, caso piloto, informe, presentación | ✅ | Todas existen. El caso piloto es simulado |
+| Firmas y acta del comité | ✅ | Ya resueltas |
+
+En GOVStake los datos de demostración están **permitidos** por el propio documento («datos simulados o un caso institucional autorizado»). Lo único pendiente con personas reales es la validación.
+
+---
+
+## 3. Inventario de datos sintéticos o de demostración
+
+### 3.1 Interoperabilidad
+
+| Dato que muestra la plataforma | ¿De dónde sale hoy? | ¿Es real? | Fuente real que lo reemplaza |
+|---|---|---|---|
+| Lista de 124 entidades, sector, departamento, ubicación | Lista armada con información pública | ✅ Las entidades existen | Confirmarla con el inventario de la AND |
+| **Estado X-Road (conectada / pendiente)** | `scripts/seed_data.py`: **las primeras 77 de la lista quedan «conectadas» y el resto «pendientes»**, por posición en la lista | ❌ | **AND**: listado de miembros X-Road con estado y fecha de vinculación |
+| NIT de cada entidad | `seed_data.py` genera `899999000`, `899999001`… | ❌ | Ya tenemos el NIT real de 118 entidades (del ITA) en `app/data/fuentes_oficiales.json`. **Se puede corregir ya, sin pedir nada** |
+| Servicios de cada entidad (nombre, protocolo, URL) | Aleatorios: «Servicio Consulta DIAN», `https://dian.gov.co/api/v2/endpoint` | ❌ | **AND**: servicios publicados en X-Road por cada entidad |
+| Red de conexiones entre entidades | `scripts/seed_relationships.py`: reglas por sector | ❌ | **AND**: qué entidad consume qué servicio de cuál |
+| Puntaje y nivel de madurez (124 evaluaciones) | Aleatorio: 82–98 si está «conectada», 12–42 si está «pendiente» | ❌ | **MinTIC**: autodiagnóstico del Modelo de Madurez de Interoperabilidad por entidad. Mientras tanto, **entrevistas** |
+| Evidencias oficiales (FURAG, ITA, datasets) | APIs públicas, cada día | ✅ | — |
+| Datasets en datos.gov.co | API pública | ✅ | — |
+| Servicios en la Carpeta Ciudadana | El conector apunta a una API que no es pública: no devuelve datos | ❌ | **AND / MinTIC**: servicios de cada entidad en la Carpeta Ciudadana |
+| Predicción de conexión (Análisis IA) | Modelo entrenado con el estado de demostración | ❌ (por herencia) | Se vuelve a entrenar solo cuando el estado X-Road sea el de la AND |
+| Fecha de vinculación, notas de la ruta de integración | Las registra el administrador | Depende de lo registrado | AND |
+
+**Indicadores afectados mientras falten estos datos:** tasa de conexión (77/124), madurez promedio, brechas, red, mapa por estado, predicción y las secciones correspondientes del PDF. La plataforma ya avisa que la ruta de integración es de demostración y que el puntaje no es una calificación oficial. **Falta avisarlo también en el dashboard y en el PDF** (ver §5).
+
+### 3.2 GOVStake 360
+
+| Dato | ¿Es real? | Comentario |
+|---|---|---|
+| Actores del caso Tunja (13) y sus valoraciones | Simulado | Permitido por el PAE |
+| Respuestas de validación del prototipo | Faltan | Hay que aplicarla a 5 o más personas |
+| Respuestas al cuestionario de actores | Las que se registren | Reales si las responden personas |
+
+---
+
+## 4. Lo que hay que pedir y hacer, en orden
+
+### 4.1 Derecho de petición a la Agencia Nacional Digital (AND)
+**Base legal:** art. 23 de la Constitución, Ley 1755 de 2015 y Ley 1712 de 2014. Plazo de respuesta: **10 días hábiles** para documentos e información. Se radica en el formulario PQRSD de la AND.
+
+Pedir, por entidad (idealmente en Excel o CSV):
+1. Listado de entidades miembro de X-Road Colombia, con NIT, código de miembro, estado (en producción, en pruebas, en trámite) y fecha de vinculación.
+2. Servicios publicados en X-Road por cada entidad: nombre, protocolo (REST o SOAP) y fecha.
+3. Servicios consumidos: qué entidad consume qué servicio y de quién (para la red).
+4. Servicios de cada entidad integrados a la Carpeta Ciudadana Digital.
+5. Si es posible, volumen mensual de transacciones por servicio.
+
+### 4.2 Derecho de petición al MinTIC (Dirección de Gobierno Digital)
+1. Resultados por entidad del autodiagnóstico del **Modelo de Madurez de Interoperabilidad** (nivel y puntaje por dominio), última medición disponible.
+2. Listado de entidades vinculadas a los Servicios Ciudadanos Digitales (si no lo entrega la AND).
+3. Si existen, los resultados del Índice de Gobierno Digital por entidad que no estén en datos abiertos.
+
+**Antes de radicar:** hablar con el profesor sobre si las peticiones se radican a nombre del estudiante o de la Universidad (con un oficio del profesor suelen responder mejor).
+
+### 4.3 Entrevistas a 3–5 responsables de TI
+- Escoger 3 a 5 entidades de sectores distintos con el selector de muestra.
+- Guion corto: protocolos que exponen (REST, SOAP, X-Road), estándares semánticos, retos técnicos y organizacionales, y autoevaluación en los 4 dominios.
+- Consentimiento informado y uso solo académico.
+- Con eso se cargan **evaluaciones reales** de esas entidades, firmadas por quien entrevistó.
+
+### 4.4 Validación de GOVStake 360
+1. Pedir al profesor el aval de `PLAN_TRATAMIENTO_DATOS.md`.
+2. Aplicar el cuestionario de validación de la plataforma a 5 o más personas.
+3. Pasar los resultados reales a `INFORME_TECNICO_ACADEMICO_GOVSTAKE.md` §7 y a `MATRIZ_TRAZABILIDAD_GOVSTAKE.md` G5.
+
+---
+
+## 5. Lo que se puede hacer ya en la plataforma, sin esperar a nadie
+
+| Acción | Efecto |
+|---|---|
+| Reemplazar los NIT inventados por los reales de 118 entidades (ya están en `fuentes_oficiales.json`) | Un dato sintético menos |
+| Agregar un aviso «Estado X-Road y servicios de demostración, pendientes del inventario de la AND» en el dashboard, el mapa y el PDF | Nadie confunde demostración con oficial |
+| Preparar el **importador** del Excel de la AND y del MinTIC (estado, servicios, consumos, madurez), para cargar las respuestas en cuanto lleguen | Al llegar los datos, se cargan en minutos y se borran los de demostración |
+| Redactar los dos derechos de petición y el guion de entrevista | Listos para que el profesor los revise |
+
+Cuando lleguen las respuestas, el orden es: cargar el inventario de la AND (estado, servicios y red), cargar la madurez del MinTIC y las entrevistas, borrar las evaluaciones «Auditor Real-Time», volver a entrenar la predicción y actualizar los documentos y los videos.
+
+---
+
+## 6. Resumen
+
+| | Software | Datos reales |
+|---|---|---|
+| Interoperabilidad | ✅ completo y publicado | ⚠️ Reales: entidades, FURAG, ITA y datos.gov.co. **Faltan** el estado X-Road, los servicios, la red y la Carpeta Ciudadana (AND), la madurez por entidad (MinTIC) y las entrevistas |
+| GOVStake 360 | ✅ completo y publicado | ⚠️ Caso simulado (permitido). **Falta** la validación con 5 o más personas y el aval del plan de datos |
+
+Detalle por requisito en `MATRIZ_TRAZABILIDAD_INTEROPERABILIDAD.md` y `MATRIZ_TRAZABILIDAD_GOVSTAKE.md`. Las fuentes oficiales conectadas están en `FUENTES_OFICIALES_INTEROPERABILIDAD.md`.
