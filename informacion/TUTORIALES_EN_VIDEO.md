@@ -64,7 +64,7 @@ Al final, una tarjeta indica qué video conviene ver después.
 
 | Video | Sección | Duración | Paso a paso | A fondo (preguntas) |
 |---|---|---|---|---|
-| `interop-dashboard` | Ingreso y Dashboard | 4:22 | Acceso, indicadores, sector, red, ruta de integración, PDF | De dónde sale cada indicador (tasa = conectadas ÷ total) · red, ruta de integración y reporte |
+| `interop-dashboard` | Ingreso y Dashboard | 4:20 | Acceso, indicadores, sector, red, ruta de integración, PDF | De dónde sale cada indicador (tasa = conectadas ÷ total) · red, ruta de integración (sin fechas estimadas) y reporte |
 | `interop-entidades` | Entidades | 3:29 | Fichas, búsqueda, filtros; el administrador registra una entidad | De dónde sale cada entidad y quién la actualiza · qué se recalcula solo |
 | `interop-matriz` | Matriz de servicios | 2:11 | Protocolos y filtros | De dónde sale cada servicio y cómo alimenta la madurez |
 | `interop-mapa` | Mapa interactivo | 2:02 | Contadores, colores, «Rastrear entidad» | De dónde salen la ubicación y el color de cada marcador |
@@ -137,7 +137,7 @@ En la primera pasada, la auditoría encontró y permitió corregir estos problem
 | Fechas en formato estadounidense en los formularios | Navegador de grabación en español de Colombia |
 | Al escribir la Parte 2 contra el código se vio que el video y la guía de Relacionamiento decían que las interacciones alimentan el «índice de relacionamiento»; ese índice sale solo de la valoración | Corregidos el video y la guía: las interacciones alimentan el tiempo sin contacto (semáforo, «Qué atender hoy», señales) |
 | En Entidades la narración decía que al registrar una entidad se le asignan servicios, pero en pantalla salían 0 (solo se asignan si queda conectada) | Narración corregida y video regrabado |
-| (27 dic. 2026) La ruta de integración del Dashboard de Interoperabilidad mostraba fechas fijas ya vencidas (T2–T4 2026), y la madurez promedio contaba dos veces a las entidades reevaluadas e ignoraba el filtro por sector | Código corregido (fecha contada desde hoy; última evaluación de cada entidad) y video `interop-dashboard` regrabado con la nueva explicación |
+| (27 dic. 2026) La ruta de integración del Dashboard de Interoperabilidad mostraba fechas fijas ya vencidas (T2–T4 2026), y la madurez promedio contaba dos veces a las entidades reevaluadas e ignoraba el filtro por sector | Madurez corregida (última evaluación de cada entidad). Las fechas estimadas y la «justificación técnica» se **quitaron**: salían de una regla y de un nivel de madurez sin fuente oficial. La tabla muestra solo el estado registrado y las notas del administrador. Video `interop-dashboard` regrabado |
 | (27 dic. 2026) Las alertas por **cambio** de posición, riesgo y clasificación eran un requisito del PAE sin implementar, y faltaba la validación del prototipo | Código nuevo y videos `govstake-alertas` (regrabado) y `govstake-validacion` (nuevo); `govstake-evaluar` y `govstake-resultados` regrabados para enlazar con la validación |
 
 **Resultado de la grabación final:** los 20 videos tienen video y audio y pasaron todas las

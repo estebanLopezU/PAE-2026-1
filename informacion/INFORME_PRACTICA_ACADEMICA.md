@@ -9,13 +9,13 @@
 
 ## RESUMEN EJECUTIVO
 
-El presente estudio constituye un diagnóstico técnico y analítico sobre el estado actual de la interoperabilidad digital en el sector público de Colombia. La investigación se centró en el análisis de 124 entidades oficiales vinculadas a la plataforma X-Road, evaluando su alineación con los marcos técnicos nacionales.
+El presente estudio constituye un diagnóstico técnico y analítico sobre el estado actual de la interoperabilidad digital en el sector público de Colombia. La investigación se centró en el análisis de un listado de trabajo de 124 entidades públicas asociadas a la plataforma X-Road, evaluando su alineación con los marcos técnicos nacionales.
 
 **Resultado principal:** El ecosistema de interoperabilidad nacional presenta actualmente un nivel de madurez promedio de **2.3 / 5.0**, lo que sitúa al país en un nivel de madurez "Básico".
 
 **Logros técnicos:** Se ha desarrollado e implementado una plataforma tecnológica funcional que automatiza la evaluación de madurez institucional. Esta herramienta integra un motor de calificación basado en los lineamientos del Ministerio de Tecnologías de la Información y las Comunicaciones (MinTIC), permitiendo la geolocalización y visualización predictiva del estado de la interoperabilidad en el territorio nacional.
 
-Los hallazgos indican que, a pesar de contar con un marco normativo y técnico robusto, la ejecución práctica enfrenta desafíos significativos, manifestándose brechas marcadas entre los diferentes sectores gubernamentales y las entidades de nivel territorial. Este trabajo consolida, por primera vez, un listado verificado de entidades operativas en los Servicios Ciudadanos Digitales, aportando una base de datos técnica para futuras investigaciones y toma de decisiones en política pública digital.
+Los hallazgos indican que, a pesar de contar con un marco normativo y técnico robusto, la ejecución práctica enfrenta desafíos significativos, manifestándose brechas marcadas entre los diferentes sectores gubernamentales y las entidades de nivel territorial. Este trabajo consolida un listado de trabajo de entidades asociadas a los Servicios Ciudadanos Digitales, construido con información pública institucional. El listado **no ha sido confirmado por una fuente oficial**: es una base de datos técnica para futuras investigaciones, que debe verificarse antes de usarse para decisiones de política pública.
 
 ---
 
@@ -33,7 +33,7 @@ La práctica académica se fundamentó en una metodología científica de carác
 
 ### Fases metodológicas ejecutadas:
 
-1.  **Fase 1: Recolección de Datos Oficiales:** Obtención de información mediante mecanismos de transparencia y acceso a la información pública ante la Agencia Nacional Digital.
+1.  **Fase 1: Recolección de datos públicos:** Construcción del listado de entidades a partir de información pública institucional (portal de datos abiertos, portales de transparencia y documentación técnica de X-Road). La solicitud formal de información a la Agencia Nacional Digital mediante derecho de petición queda como actividad pendiente.
 2.  **Fase 2: Estructuración y Validación:** Cotejo de la información recolectada frente a fuentes de datos abiertos y portales de transparencia institucional.
 3.  **Fase 3: Desarrollo del Instrumento de Medición:** Construcción de un motor de evaluación programático alineado estrictamente con el Modelo de Madurez de Interoperabilidad del MinTIC.
 4.  **Fase 4: Evaluación de Seguridad y Hardening:** Implementación de protocolos de seguridad avanzada (JWT, cifrado bcrypt, aislamiento de infraestructura) para garantizar la integridad de los datos analizados.
@@ -50,7 +50,7 @@ Para garantizar el rigor académico, se identifican las siguientes limitantes en
 
 1.  **Información de carácter público:** El análisis se limita exclusivamente a datos disponibles en portales de transparencia y servicios publicados. No se contempla el acceso a infraestructuras críticas privadas de las entidades.
 2.  **Dinámica del ecosistema:** Dada la naturaleza evolutiva de la transformación digital, los datos reflejan el estado del sistema en la fecha de corte establecida.
-3.  **Representatividad de la muestra:** El estudio se enfoca en las 124 entidades registradas en el nodo central de X-Road. Se reconoce la existencia de un universo mayor de entidades públicas que aún no se han integrado al marco nacional de interoperabilidad.
+3.  **Representatividad de la muestra:** El estudio se enfoca en un listado de trabajo de 124 entidades asociadas a X-Road, no confirmado oficialmente; tampoco está verificado el estado de conexión de cada una. Se reconoce la existencia de un universo mayor de entidades públicas que aún no se han integrado al marco nacional de interoperabilidad.
 4.  **Verificación de disponibilidad:** El sistema valida la existencia y documentación de los servicios, pero no realiza pruebas de carga o estrés sobre la infraestructura operativa real de las entidades.
 
 ---
@@ -83,12 +83,9 @@ La validez de este estudio reposa en el uso de información pública oficial de 
 
 ### Origen de la Información:
 
-1.  **Fuente Primaria:** Respuesta oficial al Derecho de Petición radicado ante la Agencia Nacional Digital (Radicado: AND-2026-0014789).
-    - Fecha de corte: 20 de marzo de 2026.
-    - Entidades analizadas: 124 entidades operativas.
-    - Entidades en fase de conexión: 67 adicionales identificadas.
+1.  **Listado de trabajo:** 124 entidades públicas asociadas a X-Road, construido por el autor con información pública institucional (fecha de corte: 20 de marzo de 2026). **No proviene de una respuesta oficial**: la solicitud formal a la Agencia Nacional Digital (derecho de petición) no se ha realizado, y es la forma de confirmar el listado y el estado de conexión de cada entidad.
 
-2.  **Fuentes Secundarias:**
+2.  **Fuentes consultadas:**
     - Portal de Datos Abiertos de Colombia (datos.gov.co).
     - Portales de Transparencia institucionales (Ley 1712 de 2014).
     - Documentación técnica de X-Road Colombia.
@@ -97,9 +94,9 @@ La validez de este estudio reposa en el uso de información pública oficial de 
 
 ### Análisis de Discrepancia de Datos:
 
-Se identifica una diferencia estadística importante en las cifras públicas: mientras el MinTIC suele reportar 64 entidades (enfocándose en el nivel nacional), el registro oficial del nodo central de X-Road reporta 124 miembros. Este estudio utiliza la muestra ampliada para incluir entidades territoriales, hospitales, EPS y entidades descentralizadas, ofreciendo una visión más integral del ecosistema.
+El listado de trabajo incluye entidades territoriales, hospitales, EPS y entidades descentralizadas, además de las del nivel nacional, para dar una visión más amplia del ecosistema. Su tamaño no debe compararse con cifras oficiales mientras no se confirme con la Agencia Nacional Digital.
 
-**Hallazgo relevante sobre operatividad:** De las 124 entidades registradas, 77 están conectadas y presentan información pública verificable y servicios activos. Las 47 restantes están en proceso de vinculación: aunque registradas administrativamente, todavía no tienen presencia operativa visible en el ecosistema, lo que representa una brecha de implementación del 38 %.
+**Estado de conexión en el listado:** de las 124 entidades, 77 figuran como conectadas y 47 como en proceso de vinculación. Esta clasificación es del conjunto de datos del proyecto y **no está verificada oficialmente**; la brecha del 38 % que resulta de ella es, por tanto, una cifra de trabajo.
 
 ---
 

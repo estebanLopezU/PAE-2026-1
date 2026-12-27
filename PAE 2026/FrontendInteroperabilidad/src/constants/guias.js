@@ -14,7 +14,7 @@ export const GUIAS = {
       'Indicadores: total de entidades, conectadas a X-Road, pendientes (en plan de vinculación), tasa de conexión, servicios activos y madurez promedio.',
       'Flujo por sector: cuántas entidades conectadas y pendientes tiene cada sector.',
       'Red de interconexión X-Road: el grafo de qué entidades intercambian datos entre sí (vista de red, mapa, 3D y recorrido guiado).',
-      'Ruta de integración: las entidades pendientes con su fecha estimada de conexión y su justificación técnica.',
+      'Ruta de integración: las entidades registradas en X-Road que aún no están conectadas, con la nota de avance que registre el administrador (no se estiman fechas: no hay fuente oficial).',
     ],
     antes: 'Nada: se arma con el catálogo de entidades, servicios y evaluaciones de madurez que ya tiene la plataforma.',
     pasos: [

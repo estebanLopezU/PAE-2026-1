@@ -41,7 +41,7 @@ async def dashboard(t):
                lambda: t.resaltar(t.tarjeta("Red de interconexión")), ver=["Red de interconexión"])
     await t.di("Haz clic en una entidad, un sector o el núcleo para ver sus conexiones.",
                lambda: t.clic("button:has-text('Ver en mapa')", espera=2.5), lambda: t.clic("button:has-text('Ver en red')", espera=1))
-    await t.di("Más abajo, la ruta de integración lista las entidades pendientes con su fecha estimada de conexión y la justificación técnica de en qué van.",
+    await t.di("Más abajo, la ruta de integración lista las entidades registradas que aún no están conectadas, con la nota de avance que registre el administrador.",
                lambda: t.resaltar(t.tarjeta("Ruta de Integración")), ver=["Ruta de Integración"])
     await t.arriba()
     await t.di("Y el botón «Exportar reporte plataforma» descarga el informe completo en PDF.",
@@ -209,10 +209,10 @@ async def fondo_dashboard(t):
     await t.pizarra("¿De dónde salen la red, la ruta de integración y el reporte?", [
         ("Red: núcleo → sectores → entidades, según el catálogo · las líneas entre entidades son las relaciones de intercambio registradas",
          "La red dibuja el núcleo, los sectores y las entidades según el catálogo. Las líneas entre entidades son las relaciones de intercambio de datos registradas en la base."),
-        ("Ruta de integración: fecha estimada contada **desde hoy** · nivel 4 → próximo trimestre · 3 → en dos · 2 → en tres · 1 → no antes de un año",
-         "La ruta de integración lista las entidades en proceso. Su fecha estimada se cuenta desde hoy según su nivel de madurez: nivel cuatro, el próximo trimestre; nivel tres, en dos trimestres; nivel dos, en tres; y nivel uno, no antes de un año. Así nunca muestra una fecha ya vencida."),
-        ("La justificación técnica es la nota registrada en la entidad o, si no hay, la etapa que corresponde a su nivel",
-         "La justificación técnica es la nota que tenga registrada la entidad o, si no tiene, la etapa que corresponde a su nivel."),
+        ("Ruta de integración: las entidades con estado **pendiente** en la base, tal como están registradas",
+         "La ruta de integración lista las entidades que en la base tienen estado pendiente, tal como están registradas. Son datos de demostración, sin verificar con una fuente oficial."),
+        ("**No** se estiman fechas de conexión: no hay una fuente oficial que las respalde · la nota la escribe el administrador",
+         "La plataforma no estima fechas de conexión, porque no hay una fuente oficial que las respalde. La columna de notas muestra lo que el administrador registre sobre el avance real de cada entidad."),
         ("El reporte PDF se arma en el navegador con estas mismas cifras",
          "Y el reporte en PDF se arma en el navegador con estas mismas cifras, en el momento en que lo descargas."),
     ])

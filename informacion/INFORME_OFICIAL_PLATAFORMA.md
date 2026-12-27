@@ -192,7 +192,7 @@ Cifras de la API pública de producción, 8 de diciembre de 2026.
 
 **Cómo leer estas cifras**
 
-- **Las 124 entidades son la cifra de referencia** del proyecto: coincide en la plataforma, en el informe académico y en el artículo.
+- **Las 124 entidades son la cifra de referencia** del proyecto: coincide en la plataforma, en el informe académico y en el artículo. Es un **listado de trabajo** construido con información pública; ni el listado ni el estado de conexión de cada entidad (77 conectadas, 47 pendientes) están confirmados por una fuente oficial. Confirmarlos requiere la solicitud formal a la Agencia Nacional Digital, aún pendiente.
 - **Los datos de detalle están por cargar.** En la revisión hecha sobre la copia local, ninguna entidad tenía registrados el responsable de TI ni los canales de contacto, y ningún servicio tenía estándares, documentación ni fecha de prueba.
 - **La madurez registrada sigue al estado de conexión.** Las 77 entidades conectadas figuran en nivel Avanzado y no hay ninguna en Intermedio, lo que muestra que el dato viene de la carga inicial y no de una evaluación individual. La estimación automática da valores más bajos. El administrador puede unificar ambas escalas desde Análisis IA; conviene hacerlo después de cargar los datos de detalle.
 - **Dos escalas de madurez.** El informe académico de mayo de 2026 reporta 2,3 sobre 5 en un modelo de cinco niveles; la plataforma usa hoy cuatro niveles sobre 100 puntos. No son comparables entre sí.

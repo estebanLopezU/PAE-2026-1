@@ -30,7 +30,6 @@ import {
 import RelationshipGraph from '../components/RelationshipGraph'
 import GlassCard from '../components/common/GlassCard'
 import StatusPulse from '../components/common/StatusPulse'
-import { trimestreEstimado } from '../services/ruta'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1')
 const PENDING_PER_PAGE = 8
@@ -159,7 +158,7 @@ export default function Dashboard() {
       {
         title: 'Pendientes',
         value: kpis?.xroad_pending ?? 0,
-        helper: 'En plan de onboarding',
+        helper: 'En proceso de vinculación',
         color: '#FBBF24',
         icon: Clock3
       },
@@ -218,23 +217,14 @@ export default function Dashboard() {
       setSectors(sectorsList.items || sectorsList || [])
       setPendingPage(1)
 
-      const mappedPending = (pendingData.items || []).map((entity) => {
-        const level = entity.maturity_level || 1
-        const status = level >= 3 ? 'En Proceso' : 'Pendiente'
-        const reasonMap = {
-          4: 'En etapa final de certificación técnica',
-          3: 'Ajustes de infraestructura y políticas',
-          2: 'Despliegue de sistemas interoperables en curso',
-          1: 'Formulación y aprobación de proyecto',
-        }
-        return {
-          name: entity.name,
-          dept: entity.department || 'Nacional',
-          status,
-          eta: trimestreEstimado(level),
-          reason: entity.notes || reasonMap[level] || 'Integración X-Road en planificación',
-        }
-      })
+      // Solo datos registrados: no se estiman fechas ni etapas de vinculación,
+      // porque no hay una fuente oficial que las respalde. La nota es la que
+      // escriba el administrador en la entidad.
+      const mappedPending = (pendingData.items || []).map((entity) => ({
+        name: entity.name,
+        dept: entity.department || 'Nacional',
+        notes: entity.notes || '',
+      }))
       setPendingEntities(mappedPending)
     } catch (err) {
       if (err.name !== 'AbortError') {
@@ -416,8 +406,8 @@ export default function Dashboard() {
               <Clock3 className="h-5 w-5 text-amber-500" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-blue-100">Ruta de Integración (Onboarding)</h3>
-              <p className="text-xs text-slate-400">Entidades con proyectos de conexión activos</p>
+              <h3 className="text-xl font-bold text-blue-100">Ruta de Integración</h3>
+              <p className="text-xs text-slate-400">Entidades registradas en X-Road que aún no están conectadas</p>
             </div>
           </div>
           <div className="px-4 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">
@@ -432,8 +422,7 @@ export default function Dashboard() {
                 <th className="pb-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500">Entidad</th>
                 <th className="pb-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500">Dept</th>
                 <th className="pb-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500">Estado</th>
-                <th className="pb-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500" title="Se calcula desde hoy según el nivel de madurez: nivel 4, el próximo trimestre; nivel 3, en dos; nivel 2, en tres; nivel 1, no antes de un año.">Fecha estimada</th>
-                <th className="pb-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500">Justificación Técnica</th>
+                <th className="pb-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500">Notas registradas</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/50">
@@ -442,20 +431,22 @@ export default function Dashboard() {
                   <td className="py-4 font-bold text-slate-200">{row.name}</td>
                   <td className="py-4 text-slate-400 text-sm">{row.dept}</td>
                   <td className="py-4">
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase ${
-                      row.status === 'En Proceso' ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20' : 'bg-slate-700/20 text-slate-400 border border-slate-700/30'
-                    }`}>
-                      <div className={`w-1 h-1 rounded-full ${row.status === 'En Proceso' ? 'bg-amber-500 shadow-[0_0_5px_#f59e0b]' : 'bg-slate-500'}`} />
-                      {row.status}
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                      <div className="w-1 h-1 rounded-full bg-amber-500" />
+                      Pendiente
                     </span>
                   </td>
-                  <td className="py-4 font-mono text-xs text-blue-400">{row.eta}</td>
-                  <td className="py-4 text-slate-400 text-xs max-w-xs truncate">{row.reason}</td>
+                  <td className="py-4 text-slate-400 text-xs max-w-xs truncate">{row.notes || <span className="text-slate-600">Sin notas</span>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+
+        <p className="mt-4 text-xs text-slate-500">
+          El estado «Pendiente» es el registrado en la plataforma (datos de demostración, sin verificar con una fuente oficial).
+          No se estiman fechas de conexión. El administrador puede corregir el estado y registrar en cada entidad una nota con su avance real.
+        </p>
 
         <div className="mt-8 flex items-center justify-between border-t border-slate-800 pt-4">
           <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">

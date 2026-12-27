@@ -57,7 +57,7 @@
     "BackendInteroperabilidad/app/services/predictor.py": "87d2199a8429db4f39d5db154c90cc0d29dd502b"
   },
   "interop-dashboard": {
-    "FrontendInteroperabilidad/src/pages/Dashboard.jsx": "fe35370ed17ed094d736c49905ad7a64ec579ca6",
+    "FrontendInteroperabilidad/src/pages/Dashboard.jsx": "11609237b277437fcdcfb4f0189fb333bf6b0f2f",
     "FrontendInteroperabilidad/src/pages/LoginPage.jsx": "05ba6b87884fa73cd628190af305cad3b77cc2d6",
     "BackendInteroperabilidad/app/api/v1/endpoints/dashboard.py": "32197250747af61e9ab38dd1fa7b93bf7f0e429b"
   },

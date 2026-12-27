@@ -35,19 +35,19 @@
     "Servicios activos = servicios en estado «activo» · Madurez promedio = promedio de la **última** evaluación de cada entidad",
     "El selector de sector repite las mismas cuentas solo con las entidades de ese sector"
    ],
-   "inicio": 144.1,
-   "fin": 204.1
+   "inicio": 150.7,
+   "fin": 206.8
   },
   {
    "pregunta": "¿De dónde salen la red, la ruta de integración y el reporte?",
    "puntos": [
     "Red: núcleo → sectores → entidades, según el catálogo · las líneas entre entidades son las relaciones de intercambio registradas",
-    "Ruta de integración: fecha estimada contada **desde hoy** · nivel 4 → próximo trimestre · 3 → en dos · 2 → en tres · 1 → no antes de un año",
-    "La justificación técnica es la nota registrada en la entidad o, si no hay, la etapa que corresponde a su nivel",
+    "Ruta de integración: las entidades con estado **pendiente** en la base, tal como están registradas",
+    "**No** se estiman fechas de conexión: no hay una fuente oficial que las respalde · la nota la escribe el administrador",
     "El reporte PDF se arma en el navegador con estas mismas cifras"
    ],
-   "inicio": 204.1,
-   "fin": 254.9
+   "inicio": 206.8,
+   "fin": 253.2
   }
  ],
  "interop-entidades": [
