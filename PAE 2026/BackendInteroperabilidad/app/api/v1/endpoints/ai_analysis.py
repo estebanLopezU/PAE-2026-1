@@ -332,6 +332,8 @@ async def train_models(
             "entities_count": len(entities_data),
             "assessments_count": len(assessments_data)
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=500,

@@ -63,7 +63,11 @@ def decode_token(token: str) -> Dict[str, Any]:
 
 
 def decode_refresh_token(token: str) -> Dict[str, Any]:
-    payload = decode_token(token)
+    try:
+        payload = decode_token(token)
+    except JWTError:
+        # Un token mal formado, vencido o con firma falsa es un 401, no un error del servidor.
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh token inválido")
     if payload.get("type") != "refresh":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

@@ -73,6 +73,8 @@ async def get_open_data_stats(current_user: Dict = Depends(get_current_user)):
             "success": True,
             "data": stats
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error obteniendo estadísticas", e))
 
@@ -93,6 +95,8 @@ async def search_open_data(
             "total": len(datasets),
             "data": datasets[:limit]
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error buscando datasets", e))
 
@@ -124,6 +128,8 @@ async def get_datasets_by_sector(
                 for d in datasets
             ]
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error obteniendo datasets", e))
 
@@ -148,6 +154,8 @@ async def sync_open_data(
             }
         else:
             raise HTTPException(status_code=500, detail=result.get("error", "Error desconocido"))
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error en sincronización", e))
 
@@ -189,6 +197,8 @@ async def get_xroad_members_list(
                 for m in members
             ]
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error obteniendo miembros X-Road", e))
 
@@ -213,6 +223,8 @@ async def get_xroad_member_details(
             }
         else:
             raise HTTPException(status_code=404, detail=f"Miembro {member_code} no encontrado")
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error obteniendo detalles", e))
 
@@ -250,6 +262,8 @@ async def get_xroad_services_list(
                 for s in services
             ]
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error obteniendo servicios X-Road", e))
 
@@ -271,6 +285,8 @@ async def check_xroad_service_health(
             "success": True,
             "data": health
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error verificando salud", e))
 
@@ -308,6 +324,8 @@ async def get_xroad_stats(
                 "success": False,
                 "message": "No se pudieron obtener estadísticas"
             }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error obteniendo estadísticas", e))
 
@@ -323,6 +341,8 @@ async def get_xroad_report(current_user: Dict = Depends(get_current_user)):
             "success": True,
             "data": report
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error generando reporte", e))
 
@@ -347,6 +367,8 @@ async def sync_xroad_members(
             }
         else:
             raise HTTPException(status_code=500, detail=result.get("error", "Error desconocido"))
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error en sincronización", e))
 
@@ -390,6 +412,8 @@ async def get_digital_citizen_services(
                 for s in services
             ]
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error obteniendo servicios", e))
 
@@ -413,6 +437,8 @@ async def get_digital_citizen_service_details(
             }
         else:
             raise HTTPException(status_code=404, detail=f"Servicio {service_id} no encontrado")
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error obteniendo detalles", e))
 
@@ -444,6 +470,8 @@ async def get_entity_digital_services(
                 for s in services
             ]
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error obteniendo servicios", e))
 
@@ -479,6 +507,8 @@ async def get_digital_service_stats(
             }
         else:
             raise HTTPException(status_code=404, detail=f"Estadísticas no disponibles para {service_id}")
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error obteniendo estadísticas", e))
 
@@ -494,6 +524,8 @@ async def get_digital_citizen_report(current_user: Dict = Depends(get_current_us
             "success": True,
             "data": report
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error generando reporte", e))
 
@@ -518,6 +550,8 @@ async def sync_digital_citizen_services(
             }
         else:
             raise HTTPException(status_code=500, detail=result.get("error", "Error desconocido"))
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error en sincronización", e))
 
@@ -612,6 +646,8 @@ async def analyze_multiple_apis(
                 "quality_report": quality_report
             }
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error en análisis batch", e))
 
@@ -667,6 +703,8 @@ async def get_api_quality_report(
             "cached": False,
             "data": report
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error generando reporte", e))
 
@@ -817,6 +855,8 @@ async def analyze_gaps(
             "success": True,
             "data": report
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error analizando brechas", e))
 
@@ -837,6 +877,8 @@ async def get_gaps_report(
             "success": True,
             "data": report
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error obteniendo reporte", e))
 
@@ -899,6 +941,8 @@ async def sync_all_sources(
                 }
             }
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error en sincronización general", e))
 
@@ -933,6 +977,8 @@ async def validate_api_semantic(
             "success": True,
             "data": result
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error validando API", e))
 
@@ -957,6 +1003,8 @@ async def get_api_validation_errors(
             "total_errors": len(errors),
             "data": errors
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=_error_interno("Error obteniendo errores", e))
 
@@ -1029,6 +1077,8 @@ async def generate_report(
             "success": True,
             "data": report
         }
+    except HTTPException:
+        raise
     except HTTPException:
         raise
     except Exception as e:

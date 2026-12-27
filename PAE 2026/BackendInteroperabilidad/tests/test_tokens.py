@@ -85,3 +85,10 @@ def test_ip_del_visitante_detras_de_render(monkeypatch):
     assert _ip_cliente(peticion) == "10.0.0.1"      # fuera de Render no se confía en la cabecera
     monkeypatch.setenv("RENDER", "true")
     assert _ip_cliente(peticion) == "203.0.113.7"   # en Render, la IP real que pone Cloudflare
+
+
+def test_refresh_con_token_mal_formado_es_401():
+    cliente = TestClient(app)
+    for malo in ("x", "a.b", "a.b.c"):
+        r = cliente.post("/api/v1/auth/refresh", json={"refresh_token": malo})
+        assert r.status_code == 401, malo

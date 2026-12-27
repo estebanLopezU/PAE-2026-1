@@ -41,6 +41,9 @@ Después de las correcciones se volvió a atacar, buscando lo que suele fallar e
 | 10 | Media | **Enumeración de usuarios por tiempo**: el login con un correo que existe tardaba ~250 ms más | Vulnerable | Con un correo inexistente también se verifica un hash: tardan lo mismo |
 | 11 | Media | **Límite de peticiones detrás del proxy**: en Render todas las peticiones llegan desde el proxy, así que todos los visitantes podían compartir un contador y uno solo bloquear a todos | Probable (no se probó en producción para no bloquear a usuarios reales) | En Render se usa la IP real que pone Cloudflare (`CF-Connecting-IP`); fuera de Render no se confía en cabeceras. La tabla de contadores ya no crece sin límite |
 | 12 | Baja | **Inyección de fórmulas** en los Excel y CSV de Interoperabilidad (un texto que empiece con `=` se abría como fórmula) | Posible (hoy solo el administrador escribe esos textos) | Cada celda que empiece con `=`, `+`, `-` o `@` se guarda como texto |
+| 13 | Media | **Caída con datos mal formados**: `/auth/refresh` con un token mal formado respondía error 500 en producción (ambas plataformas); en Interoperabilidad, un «no encontrado» dentro de los servicios X-Road también terminaba en 500 | Vulnerable (encontrado en producción sin iniciar sesión) | Responde 401 y 404 como corresponde |
+
+Después se hizo un **fuzzing** (enviar datos malformados a todas las rutas: caracteres nulos, recorridos de carpetas, números gigantes, cuerpos de 20 000 caracteres, tipos equivocados): 282 peticiones a Interoperabilidad y 229 a GOVStake, **sin ningún error 500**.
 
 Ataques que **no** funcionaron en la segunda ronda:
 - Leer o borrar la encuesta de otra persona cambiando el número (IDOR): responde 403.
