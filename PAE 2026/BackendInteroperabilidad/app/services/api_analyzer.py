@@ -10,7 +10,43 @@ from datetime import datetime
 from dataclasses import dataclass
 from enum import Enum
 from urllib.parse import urlparse
+import ipaddress
 import re
+import socket
+
+
+# ── Protección contra SSRF ───────────────────────────────────────────────────
+# El analizador visita direcciones que escribe la persona. Sin esta revisión se podía usar
+# el servidor para consultar servicios internos (127.0.0.1, la base de datos, la red del
+# proveedor o su servicio de metadatos). Solo se permiten direcciones públicas en puertos web.
+PUERTOS_PERMITIDOS = {None, 80, 443, 8080, 8443}
+
+
+class DestinoNoPermitido(ValueError):
+    """La dirección apunta a una red interna, a un puerto no web o no existe."""
+
+
+def destino_permitido(url: str) -> bool:
+    try:
+        partes = urlparse(url)
+        puerto = partes.port
+    except ValueError:
+        return False
+    if partes.scheme not in ("http", "https") or not partes.hostname or puerto not in PUERTOS_PERMITIDOS:
+        return False
+    try:
+        direcciones = socket.getaddrinfo(partes.hostname, puerto or (443 if partes.scheme == "https" else 80),
+                                         proto=socket.IPPROTO_TCP)
+    except (socket.gaierror, UnicodeError, OSError):
+        return False
+    # Todas las direcciones a las que resuelve deben ser públicas (no privadas, locales ni reservadas).
+    return bool(direcciones) and all(ipaddress.ip_address(d[4][0].split("%")[0]).is_global for d in direcciones)
+
+
+async def _revisar_destino(request: httpx.Request) -> None:
+    """Se ejecuta antes de cada petición, también en las redirecciones."""
+    if not await asyncio.to_thread(destino_permitido, str(request.url)):
+        raise DestinoNoPermitido(f"Dirección no permitida: {request.url.host}")
 
 
 class APIProtocol(Enum):
@@ -82,7 +118,8 @@ class APIAnalyzer:
         self.client = httpx.AsyncClient(
             timeout=12.0,
             follow_redirects=True,
-            verify=False
+            verify=False,
+            event_hooks={"request": [_revisar_destino]},
         )
 
     def _ensure_client(self):
@@ -91,7 +128,8 @@ class APIAnalyzer:
             self.client = httpx.AsyncClient(
                 timeout=12.0,
                 follow_redirects=True,
-                verify=False
+                verify=False,
+                event_hooks={"request": [_revisar_destino]},
             )
             self._closed = False
 
@@ -121,6 +159,11 @@ class APIAnalyzer:
 
         # Normalizar URL
         base_url = self._normalize_url(base_url)
+        if not await asyncio.to_thread(destino_permitido, base_url):
+            raise DestinoNoPermitido(
+                "Solo se pueden analizar direcciones públicas (http o https, puertos web). "
+                "No se permiten direcciones internas ni locales."
+            )
         
         # Detectar protocolo
         protocol = await self._detect_protocol(base_url)

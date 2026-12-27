@@ -47,7 +47,7 @@ La trazabilidad entre cada requisito del PAE y el código está en `MATRIZ_TRAZA
 | Funciones de las dos plataformas | ✅ Listo | Todos los módulos descritos en las secciones 5 a 7 funcionan en producción |
 | Publicación y despliegue automático | ✅ Listo | Cada cambio aprobado se publica solo |
 | Seguridad básica (acceso, roles, auditoría) | ✅ Listo | Faltan los refuerzos de la sección 9 antes del lanzamiento |
-| Pruebas automáticas | ✅ Listo | 350 pruebas entre las dos plataformas |
+| Pruebas automáticas | ✅ Listo | 355 pruebas entre las dos plataformas |
 | Documentación | ✅ Listo | Manuales de las dos plataformas, informe técnico-académico, diseño, matriz de variables, protocolo e índice, plan de tratamiento de datos, presentación y este informe |
 | Datos de las entidades | 🟡 En curso | Están las 124 entidades y sus servicios; faltan los datos de detalle de cada una |
 | Historial de la red | 🟡 En curso | Se guarda una foto mensual desde diciembre de 2026 |
@@ -229,11 +229,11 @@ Detalle en `SECURITY_HARDENING.md`.
 
 | Qué | Cantidad |
 |---|---|
-| Pruebas del servicio de interoperabilidad | 93 |
+| Pruebas del servicio de interoperabilidad | 98 |
 | Pruebas de la interfaz de interoperabilidad | 72 |
 | Pruebas del servicio de GOVStake 360 | 145 |
 | Pruebas de la interfaz de GOVStake 360 | 40 |
-| **Total** | **350** |
+| **Total** | **355** |
 
 Las pruebas corren en GitHub Actions en cada cambio (`pruebas.yml`) y un segundo flujo revisa que producción responda (`monitoreo.yml`). El Portal de Entrada no tiene pruebas automáticas.
 

@@ -73,12 +73,24 @@ app.include_router(api_router, prefix="/api/v1")
 _request_log = defaultdict(deque)
 
 
+def _ip_cliente(request: Request) -> str:
+    """IP real del visitante. En Render todas las peticiones llegan desde su proxy (Cloudflare),
+    así que se usa la cabecera que Cloudflare pone con la IP de origen; fuera de Render no se
+    confía en cabeceras, porque cualquiera podría inventarlas para saltarse el límite."""
+    import os
+    if os.environ.get("RENDER"):
+        ip = request.headers.get("cf-connecting-ip") or request.headers.get("true-client-ip")
+        if ip:
+            return ip.strip()
+    return request.client.host if request.client else "unknown"
+
+
 @app.middleware("http")
 async def rate_limit_middleware(request: Request, call_next):
     settings = get_settings()
     limit = settings.RATE_LIMIT_PER_MINUTE
     if request.url.path.startswith("/api/"):
-        ip = request.client.host if request.client else "unknown"
+        ip = _ip_cliente(request)
         now = datetime.utcnow()
         window = now - timedelta(minutes=1)
         q = _request_log[ip]
@@ -88,6 +100,9 @@ async def rate_limit_middleware(request: Request, call_next):
             # Una excepcion lanzada dentro de un middleware termina en 500: se responde directamente.
             return JSONResponse(status_code=429, content={"detail": "Rate limit excedido"})
         q.append(now)
+        if len(_request_log) > 5000:  # evita que la tabla crezca sin límite con muchas IP distintas
+            for clave in [k for k, v in _request_log.items() if not v or v[-1] < window]:
+                _request_log.pop(clave, None)
     return await call_next(request)
 
 

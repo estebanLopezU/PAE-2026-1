@@ -86,6 +86,16 @@ def registrar_auditoria(db, usuario: str, accion: str, detalle: str = None, ip: 
         db.rollback()
 
 
+_HASH_FICTICIO: Optional[str] = None
+
+
+def _verificar_ficticio(password: str) -> None:
+    global _HASH_FICTICIO
+    if _HASH_FICTICIO is None:
+        _HASH_FICTICIO = get_password_hash("hash-ficticio-para-igualar-tiempos")
+    verify_password(password or "", _HASH_FICTICIO)
+
+
 def autenticar_db(db, email: str, password: str):
     """Valida credenciales contra la tabla usuarios (hash bcrypt).
 
@@ -98,6 +108,9 @@ def autenticar_db(db, email: str, password: str):
 
     user = db.query(Usuario).filter(Usuario.email == email.strip().lower()).first()
     if not user or not user.activo:
+        # Se verifica igual contra un hash ficticio: así un correo que no existe tarda lo mismo
+        # que uno que sí, y no se puede averiguar qué correos tienen cuenta midiendo el tiempo.
+        _verificar_ficticio(password)
         return None
 
     now = datetime.now(timezone.utc)

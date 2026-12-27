@@ -13,7 +13,7 @@ Este documento tiene dos partes: el **resultado de la prueba de seguridad** (§1
 | Frente | Qué se probó | Resultado |
 |---|---|---|
 | Código y dependencias | Secretos en el repositorio y en el historial, librerías con vulnerabilidades conocidas (npm audit, pip-audit) | Sin secretos. **Librerías vulnerables encontradas y actualizadas** |
-| Docker local | Acceso sin sesión a las 184 operaciones de las dos API, tokens falsificados, vencidos y «alg none», rol usuario intentando modificar, inyección SQL, CORS, cabeceras, errores | **2 fallas altas y 2 medias encontradas y corregidas** |
+| Docker local | Acceso sin sesión a las 184 operaciones de las dos API, tokens falsificados, vencidos y «alg none», rol usuario intentando modificar, inyección SQL, CORS, cabeceras, errores; en la segunda ronda, SSRF, IDOR, enumeración de usuarios, inyección de fórmulas y en el asistente de IA | **3 fallas altas y 7 medias o bajas encontradas y corregidas** (§2 y §2b) |
 | Producción | Cabeceras, HTTPS y TLS, CORS, archivos expuestos, secretos en el JavaScript, mapas de código, API sin sesión, datos personales en la API pública | Bien protegida. **Faltaban cabeceras en los 3 frontends**: agregadas |
 
 Lo que resistió desde el principio: firma de token falsificada, token vencido, token «alg none», inyección SQL en los buscadores, CORS desde un sitio ajeno, recorrido de rutas (`../../.env`), archivos `.env` y `.git` (no expuestos), TLS 1.0 y 1.1 (rechazados; solo TLS 1.3), límite de peticiones por minuto (se activó solo durante la prueba), bloqueo de cuenta tras 5 intentos fallidos durante 15 minutos, y la API pública sin correos ni teléfonos.
@@ -30,12 +30,34 @@ Lo que resistió desde el principio: firma de token falsificada, token vencido, 
 | 6 | Media | En Docker, la página principal de GOVStake salía **sin ninguna cabecera de seguridad** (en nginx, un `add_header` dentro de una `location` anula los del servidor) | `nginx.conf` | Cabeceras en `nginx-seguridad.conf`, incluido en el servidor y en cada `location` |
 | 7 | Baja | La documentación interactiva de las API (`/api/docs`, `/openapi.json`) es pública en producción: muestra el mapa de rutas | Los dos backends | Se dejó encendida porque los documentos del PAE la enlazan; se puede apagar con `API_DOCS_PUBLICAS=false` en Render. Todas las rutas siguen exigiendo token |
 
+### 2b. Segunda ronda: ataque como lo haría un atacante
+
+Después de las correcciones se volvió a atacar, buscando lo que suele fallar en sistemas reales. Los ataques que cambian datos o cargan el servidor se hicieron en Docker (mismo código que producción); en producción, solo reconocimiento sin sesión.
+
+| # | Gravedad | Ataque | Resultado | Corrección |
+|---|---|---|---|---|
+| 8 | **Alta** | **SSRF** (falsificación de peticiones del servidor): el analizador de APIs (`POST /interop/api-analysis/analyze`) visitaba cualquier dirección que escribiera un usuario con rol básico | **Vulnerable**: el servidor consultó sus propios servicios internos (`127.0.0.1:8000`, 9 rutas descubiertas) y permitía saber qué puertos internos estaban abiertos. En Render podía apuntar a la red del proveedor | Solo direcciones públicas en puertos web (80, 443, 8080, 8443); se revisa cada salto, también las redirecciones. Bloquea también trucos como `0x7f000001` o dominios que apuntan a `127.0.0.1` |
+| 9 | Media | **Filtración de errores internos**: 27 respuestas de error devolvían el texto de la excepción (rutas, librerías, consultas) | Vulnerable | Mensaje general al usuario; el detalle queda solo en el registro del servidor |
+| 10 | Media | **Enumeración de usuarios por tiempo**: el login con un correo que existe tardaba ~250 ms más | Vulnerable | Con un correo inexistente también se verifica un hash: tardan lo mismo |
+| 11 | Media | **Límite de peticiones detrás del proxy**: en Render todas las peticiones llegan desde el proxy, así que todos los visitantes podían compartir un contador y uno solo bloquear a todos | Probable (no se probó en producción para no bloquear a usuarios reales) | En Render se usa la IP real que pone Cloudflare (`CF-Connecting-IP`); fuera de Render no se confía en cabeceras. La tabla de contadores ya no crece sin límite |
+| 12 | Baja | **Inyección de fórmulas** en los Excel y CSV de Interoperabilidad (un texto que empiece con `=` se abría como fórmula) | Posible (hoy solo el administrador escribe esos textos) | Cada celda que empiece con `=`, `+`, `-` o `@` se guarda como texto |
+
+Ataques que **no** funcionaron en la segunda ronda:
+- Leer o borrar la encuesta de otra persona cambiando el número (IDOR): responde 403.
+- Asignarse como dueño de una encuesta ajena: el dueño sale del token.
+- Inyectar instrucciones de «sistema» en el historial del asistente de IA: solo se aceptan turnos de usuario y asistente.
+- Sacar correos o teléfonos con el asistente: sus herramientas solo leen datos públicos.
+- XSS: ninguna página inserta HTML sin escapar.
+- Pedir listas enormes: el máximo es 200 por página.
+- Mensajes distintos en el login según exista o no el correo: siempre «Credenciales inválidas».
+
 ## 3. Riesgos aceptados (sin corrección por ahora)
 
 | Riesgo | Por qué se acepta | Mitigación |
 |---|---|---|
 | `python-jose` y `ecdsa` tienen avisos sin versión corregida | Afectan firmas ECDSA; las plataformas firman con HS256 | Migrar a `PyJWT` en una próxima versión |
 | Un token de acceso robado sirve hasta que vence (2 horas), aunque se desactive al usuario | Los tokens no se consultan contra la base en cada petición | Vida corta del token; ver protocolo de incidentes (§9) |
+| Tras 5 intentos fallidos la cuenta responde «bloqueada» (423), lo que confirma que existe, y un atacante puede bloquear una cuenta 15 minutos a propósito | El bloqueo protege contra la fuerza bruta, que es más grave | Límite de peticiones por IP; vigilar la auditoría de accesos |
 | No hay doble factor (MFA) para administradores | Fuera del alcance del prototipo | Contraseñas largas y bloqueo por intentos (§5) |
 | La CSP del Docker permite `'unsafe-inline'` y `'unsafe-eval'` en scripts | Lo exigen las librerías de mapas y 3D | El resto de la CSP es restrictiva (`frame-ancestors`, `object-src`, `base-uri`) |
 | Render y Neon gestionan la red, los respaldos y el cifrado en reposo | Servicios administrados | Revisar su configuración en cada semestre |
@@ -118,4 +140,5 @@ Reglas de toda prueba: los ataques solo en Docker local; en producción, solo pr
 - Prueba en Docker: script de ataques simulados (no forma parte del repositorio; se describe en §10).
 - Correcciones: `app/security.py` (ambos backends), `app/api/v1/endpoints/ai_analysis.py`, `app/main.py` y `app/config.py` (`API_DOCS_PUBLICAS`), `requirements.txt`, `package.json`, `vercel.json` (3 frontends), `nginx.conf` y `nginx-seguridad.conf`, `docker-compose.override.yml`.
 - Actualizaciones: `.github/dependabot.yml`, `version.vite.js` y `AvisoActualizacion.jsx` (3 frontends).
-- Pruebas nuevas: `tests/test_tokens.py` (ambos backends), `src/test/avisoActualizacion.test.jsx` (2 frontends).
+- Segunda ronda: `services/api_analyzer.py` (SSRF), `endpoints/interoperability.py` y `ai_analysis.py` (errores), `endpoints/reports.py` (fórmulas), `security.py` (tiempos del login), `main.py` (IP real).
+- Pruebas nuevas: `tests/test_tokens.py` (ambos backends; en Interoperabilidad también SSRF, fórmulas, tiempos del login e IP real), `src/test/avisoActualizacion.test.jsx` (2 frontends).

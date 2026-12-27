@@ -16,6 +16,13 @@ from ....config import get_settings
 from ....services.agentgd import chat_completion
 
 
+def _error_interno(mensaje: str, exc: Exception) -> str:
+    """Registra el detalle en el servidor y devuelve al usuario solo un mensaje general."""
+    import logging
+    logging.getLogger("interoperabilidad").error("%s: %r", mensaje, exc)
+    return f"{mensaje}. Inténtalo de nuevo más tarde."
+
+
 router = APIRouter()
 
 
@@ -328,7 +335,7 @@ async def train_models(
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=f"Error training models: {str(e)}"
+            detail=_error_interno("Error training models", e)
         )
 
 

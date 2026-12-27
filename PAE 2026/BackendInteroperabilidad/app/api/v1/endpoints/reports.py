@@ -18,6 +18,27 @@ from ....models.maturity import MaturityAssessment
 from ....models.sector import Sector
 from ....services.consultas import ultima_evaluacion_por_entidad
 
+def _celda_segura(valor):
+    """Evita que Excel interprete un texto como fórmula (inyección de fórmulas en CSV/Excel)."""
+    if isinstance(valor, str) and valor[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + valor
+    return valor
+
+
+class _EscritorSeguro:
+    """Envuelve csv.writer y limpia cada celda con _celda_segura."""
+
+    def __init__(self, escritor):
+        self._escritor = escritor
+
+    def writerow(self, fila):
+        return self._escritor.writerow([_celda_segura(v) for v in fila])
+
+    def writerows(self, filas):
+        for fila in filas:
+            self.writerow(fila)
+
+
 router = APIRouter()
 
 
@@ -209,7 +230,7 @@ def _build_excel_response(
     worksheet.append([])  # row 3
     worksheet.append(headers)  # row 4
     for row in rows:
-        worksheet.append(row)
+        worksheet.append([_celda_segura(v) for v in row])
 
     _apply_data_sheet_style(worksheet, headers, len(rows))
 
@@ -225,7 +246,7 @@ def _build_excel_response(
         ws.append([])
         ws.append(local_headers)
         for row in local_rows:
-            ws.append(row)
+            ws.append([_celda_segura(v) for v in row])
 
         _apply_data_sheet_style(ws, local_headers, len(local_rows))
 
@@ -290,7 +311,7 @@ def download_entities_csv(
         return "Sin Conexion"
     
     output = io.StringIO()
-    writer = csv.writer(output, delimiter=';')
+    writer = _EscritorSeguro(csv.writer(output, delimiter=';'))
     
     # Encabezado del reporte
     writer.writerow(['X-ROAD COLOMBIA - REPORTE DE ENTIDADES'])
@@ -515,7 +536,7 @@ def download_services_csv(
     ).filter(Service.status == "active").all()
     
     output = io.StringIO()
-    writer = csv.writer(output, delimiter=';')
+    writer = _EscritorSeguro(csv.writer(output, delimiter=';'))
     
     # Encabezado
     writer.writerow(['X-ROAD COLOMBIA - REPORTE DE SERVICIOS'])
@@ -632,7 +653,7 @@ def download_maturity_csv(
     
     # Create CSV in memory
     output = io.StringIO()
-    writer = csv.writer(output)
+    writer = _EscritorSeguro(csv.writer(output))
     
     # Write header
     writer.writerow([
