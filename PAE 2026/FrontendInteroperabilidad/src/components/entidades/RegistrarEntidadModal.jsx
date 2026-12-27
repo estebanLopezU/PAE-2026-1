@@ -13,7 +13,7 @@ const etiqueta = 'block text-[10px] font-black uppercase tracking-widest text-sl
 export function validarEntidad(datos) {
   const nit = (datos.nit || '').trim()
   if (!(datos.name || '').trim()) return 'Escribe el nombre de la entidad.'
-  if (!/^\d{6,12}(-\d)?$/.test(nit)) return 'El NIT debe tener entre 6 y 12 dígitos, con dígito de verificación opcional (por ejemplo 899999001-7).'
+  if (!/^\d{9}(-\d)?$/.test(nit.replace(/\./g, ''))) return 'El NIT debe tener 9 dígitos, con dígito de verificación opcional (por ejemplo 899999001-7).'
   if (!datos.sector_id) return 'Selecciona el sector de la entidad.'
   return null
 }
@@ -157,6 +157,7 @@ export default function RegistrarEntidadModal({ abierto, sectores, onCerrar, onR
                 <label htmlFor="entidad-nit" className={etiqueta}>NIT *</label>
                 <input id="entidad-nit" className={campo} value={datos.nit} onChange={cambiar('nit')}
                   placeholder="899999001-7" inputMode="numeric" maxLength={14} />
+                <p className="mt-1 text-[11px] text-slate-500">Debe ser el NIT real: se verifica en el ITA (Procuraduría) y el SECOP II.</p>
               </div>
               <div>
                 <label htmlFor="entidad-sigla" className={etiqueta}>Sigla</label>

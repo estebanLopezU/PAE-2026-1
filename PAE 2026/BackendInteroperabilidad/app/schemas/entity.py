@@ -60,6 +60,7 @@ class Entity(EntityBase):
     sector_name: Optional[str] = None
     services_count: Optional[int] = 0
     maturity_level: Optional[int] = None
+    nit_verificado: Optional[dict] = None  # nombre y fuente oficial con que se confirmó el NIT al registrar
 
     class Config:
         from_attributes = True

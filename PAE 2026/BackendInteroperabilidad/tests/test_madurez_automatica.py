@@ -296,3 +296,26 @@ def test_la_red_entrega_ubicacion_de_cada_entidad_para_el_mapa(cliente):
     nodos = cliente.get("/api/v1/relationships/graph", headers=ADMIN).json()["nodes"]
     nodo = next(n for n in nodos if n["name"] == "Hospital del Mapa")
     assert (nodo["department"], nodo["latitude"], nodo["longitude"], nodo["xroad_status"]) == ("Antioquia", 6.25, -75.56, "pending")
+
+
+def test_registrar_exige_un_nit_real(cliente, monkeypatch):
+    from app.services import fuentes_oficiales
+    datos = {"name": "Entidad Inventada", "nit": "123456789", "sector_id": 1}
+    monkeypatch.setattr(fuentes_oficiales, "verificar_nit", lambda nit: None)
+    r = cliente.post("/api/v1/entities/", json=datos, headers=ADMIN)
+    assert r.status_code == 400 and "fuentes oficiales" in r.json()["detail"]
+
+    def caida(nit):
+        raise RuntimeError("sin internet")
+    monkeypatch.setattr(fuentes_oficiales, "verificar_nit", caida)
+    assert cliente.post("/api/v1/entities/", json=datos, headers=ADMIN).status_code == 503
+
+    assert cliente.post("/api/v1/entities/", json={**datos, "nit": "12"}, headers=ADMIN).status_code == 400
+
+
+def test_registrar_limpia_el_nit_y_muestra_la_fuente(cliente):
+    r = cliente.post("/api/v1/entities/", headers=ADMIN,
+                     json={"name": "Entidad Real", "nit": "899.999.090-2", "sector_id": 1})
+    assert r.status_code == 201, r.text
+    assert r.json()["nit"] == "899999090"
+    assert r.json()["nit_verificado"]["fuente"] == "ITA - Procuraduría"

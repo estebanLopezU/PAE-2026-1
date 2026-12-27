@@ -66,6 +66,9 @@ En GOVStake los datos de demostración están **permitidos** por el propio docum
 | Lista de 124 entidades, sector, departamento, ubicación | Lista armada con información pública | ✅ Las entidades existen, pero **4 están repetidas** con otro nombre (DNP, Contraloría, Procuraduría, Fiscalía) y «Alcaldía de San Andrés» no existe | Confirmarla con el inventario de la AND y depurar las repetidas |
 | **Estado X-Road (conectada / pendiente)** | `scripts/seed_data.py`: **las primeras 77 de la lista quedan «conectadas» y el resto «pendientes»**, por posición en la lista | ❌ | **AND**: listado de miembros X-Road con estado y fecha de vinculación |
 | NIT de cada entidad | **Corregido (27 dic. 2026):** NIT reales de 116 entidades, del ITA y SECOP II | ✅ | Las 8 restantes no tienen NIT propio (dependencias, una sede, una alcaldía que no existe) o están repetidas |
+| Ubicación de cada entidad en el mapa | **Corregido (27 dic. 2026):** dirección y coordenadas oficiales de 116 entidades, del Directorio Georreferenciado del MinTIC (`kqut-4h4r`), actualizadas cada 24 h | ✅ | Las 8 que no están en el directorio conservan la ubicación anterior (aproximada) |
+| Ubicación de los endpoints en el mapa | Antes: alrededor de la entidad con un desplazamiento al azar. **Ahora:** en la sede oficial de la entidad | ⚠️ | Los servicios siguen siendo de demostración hasta tener el inventario de la AND |
+| Entidades nuevas registradas por el administrador | **Desde el 27 dic. 2026** el NIT se verifica en el ITA y el SECOP II; si no existe, no se deja registrar | ✅ | — |
 | Servicios de cada entidad (nombre, protocolo, URL) | Aleatorios: «Servicio Consulta DIAN», `https://dian.gov.co/api/v2/endpoint` | ❌ | **AND**: servicios publicados en X-Road por cada entidad |
 | Red de conexiones entre entidades | `scripts/seed_relationships.py`: reglas por sector | ❌ | **AND**: qué entidad consume qué servicio de cuál |
 | Puntaje y nivel de madurez (124 evaluaciones) | Aleatorio: 82–98 si está «conectada», 12–42 si está «pendiente» | ❌ | **MinTIC**: autodiagnóstico del Modelo de Madurez de Interoperabilidad por entidad. Mientras tanto, **entrevistas** |
@@ -124,6 +127,7 @@ Pedir, por entidad (idealmente en Excel o CSV):
 | Acción | Efecto |
 |---|---|
 | ~~Reemplazar los NIT inventados por los reales~~ **Hecho:** 116 entidades con NIT real | Un dato sintético menos |
+| ~~Ubicación oficial en el mapa~~ **Hecho:** 116 entidades con dirección y coordenadas del MinTIC | Otro dato sintético menos |
 | Agregar un aviso «Estado X-Road y servicios de demostración, pendientes del inventario de la AND» en el dashboard, el mapa y el PDF | Nadie confunde demostración con oficial |
 | Preparar el **importador** del Excel de la AND y del MinTIC (estado, servicios, consumos, madurez), para cargar las respuestas en cuanto lleguen | Al llegar los datos, se cargan en minutos y se borran los de demostración |
 | Redactar los dos derechos de petición y el guion de entrevista | Listos para que el profesor los revise |

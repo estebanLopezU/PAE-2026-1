@@ -13,6 +13,8 @@ from ....security import require_admin, get_current_user
 from ....models.service import Service
 from ....services.madurez_automatica import reevaluar_si_automatica
 from .services import crear_servicios_base
+from ....services import fuentes_oficiales
+from ....config import get_settings
 
 router = APIRouter()
 
@@ -92,11 +94,21 @@ def create_entity(
     db: Session = Depends(get_db),
     current_user: Dict[str, Any] = Depends(require_admin),
 ):
-    """Create a new entity"""
-    # Check if NIT already exists
+    """Registra una entidad. El NIT debe ser el de una entidad pública real."""
+    entity.nit = fuentes_oficiales.limpiar_nit(entity.nit)
+    if len(entity.nit) != 9:
+        raise HTTPException(status_code=400, detail="El NIT debe tener 9 dígitos (sin el dígito de verificación).")
     existing = db.query(Entity).filter(Entity.nit == entity.nit).first()
     if existing:
-        raise HTTPException(status_code=400, detail="NIT already exists")
+        raise HTTPException(status_code=400, detail=f"Ese NIT ya está registrado ({existing.name}).")
+
+    # El NIT se confirma en fuentes oficiales para no registrar entidades inventadas.
+    try:
+        oficial = fuentes_oficiales.verificar_nit(entity.nit)
+    except Exception:
+        raise HTTPException(status_code=503, detail="No se pudo verificar el NIT en las fuentes oficiales (ITA y SECOP II). Inténtalo de nuevo en unos minutos.")
+    if oficial is None:
+        raise HTTPException(status_code=400, detail="Ese NIT no aparece en las fuentes oficiales (ITA de la Procuraduría ni SECOP II). Revisa que sea el NIT real de la entidad.")
     
     # Verify sector exists
     sector = db.query(Sector).filter(Sector.id == entity.sector_id).first()
@@ -126,7 +138,13 @@ def create_entity(
     db_entity.sector_name = sector.name
     db_entity.services_count = servicios_creados
     db_entity.maturity_level = evaluacion.overall_level if evaluacion else None
-    
+    db_entity.nit_verificado = oficial
+
+    # Busca enseguida sus evidencias oficiales y su ubicación, sin esperar la actualización de cada 24 h.
+    if get_settings().FUENTES_SYNC_HORAS > 0:
+        from ....database import SessionLocal
+        fuentes_oficiales.sincronizar_en_segundo_plano(SessionLocal, "registro de entidad")
+
     return db_entity
 
 
@@ -143,6 +161,20 @@ def update_entity(
         raise HTTPException(status_code=404, detail="Entity not found")
     
     update_data = entity.model_dump(exclude_unset=True)
+    if update_data.get("nit") and fuentes_oficiales.limpiar_nit(update_data["nit"]) != db_entity.nit:
+        nuevo = fuentes_oficiales.limpiar_nit(update_data["nit"])
+        if len(nuevo) != 9:
+            raise HTTPException(status_code=400, detail="El NIT debe tener 9 dígitos (sin el dígito de verificación).")
+        otra = db.query(Entity).filter(Entity.nit == nuevo, Entity.id != db_entity.id).first()
+        if otra:
+            raise HTTPException(status_code=400, detail=f"Ese NIT ya está registrado ({otra.name}).")
+        try:
+            oficial = fuentes_oficiales.verificar_nit(nuevo)
+        except Exception:
+            raise HTTPException(status_code=503, detail="No se pudo verificar el NIT en las fuentes oficiales. Inténtalo de nuevo en unos minutos.")
+        if oficial is None:
+            raise HTTPException(status_code=400, detail="Ese NIT no aparece en las fuentes oficiales (ITA ni SECOP II).")
+        update_data["nit"] = nuevo
     for field, value in update_data.items():
         setattr(db_entity, field, value)
     

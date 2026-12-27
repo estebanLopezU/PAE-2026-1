@@ -352,6 +352,24 @@ systems requires an institutional agreement; the analyzers operate on real
 network responses when an endpoint is provided. This asymmetry is treated as
 a threat to validity in Section~\ref{sec:eval:threats}.
 
+\paragraph{Official evidence sources.} Five public APIs of the national open
+data portal (Socrata) are queried automatically every 24~hours, with no manual
+upload, and each record keeps the link to the original source for
+verification: the \emph{FURAG} results of the Digital Government policy and its
+sub-indices, including digital citizen services, published by the Civil
+Service Department~\cite{furag}; the \emph{Transparency and Access to
+Information Index} (ITA) of the Attorney General's Office~\cite{ita}; the
+\emph{catalog of datasets} each entity publishes~\cite{socrata}; the
+\emph{Georeferenced Directory of Public Entities} of MinTIC, which places each
+entity at its official address on the map~\cite{georef}; and the
+\emph{SECOP~II} procurement registry, used together with the ITA to confirm that
+the tax identifier (NIT) of a newly registered entity belongs to a real public
+body~\cite{secop}. Entities are linked to FURAG and the directory by their
+SIGEP code and to the ITA by their NIT; the mapping of the 124 entities was
+reviewed manually (FURAG 118, ITA 120, open data 103, official location 116).
+This evidence is displayed beside the assessment as an external
+cross-check and does not alter the computed score.
+
 \paragraph{Analytics, visualization, and reporting.} Two analytical layers
 sit on the evidence. The descriptive one aggregates by sector, department,
 X-Road state, and protocol. The inferential one is a \emph{connection
@@ -728,6 +746,27 @@ PostgreSQL Global Development Group: PostgreSQL 15 Documentation.
 \bibitem{react}
 Meta Open Source: React --- A JavaScript Library for Building User Interfaces.
 \url{https://react.dev} (2024), accessed September 2026
+
+\bibitem{furag}
+Departamento Administrativo de la Funci\'on P\'ublica: Resultados FURAG
+(MIPG). \url{https://www.datos.gov.co/d/daed-z4fw}, accessed December 2026
+
+\bibitem{ita}
+Procuradur\'ia General de la Naci\'on: \'Indice de Transparencia y Acceso a la
+Informaci\'on (ITA). \url{https://www.datos.gov.co/d/im79-n45d}, accessed
+December 2026
+
+\bibitem{socrata}
+MinTIC: Portal de Datos Abiertos, catalog API.
+\url{https://api.us.socrata.com/api/catalog/v1}, accessed December 2026
+
+\bibitem{georef}
+MinTIC: Directorio Georreferenciado de Entidades P\'ublicas de Colombia.
+\url{https://www.datos.gov.co/d/kqut-4h4r}, accessed December 2026
+
+\bibitem{secop}
+Colombia Compra Eficiente: SECOP~II --- Procesos de Contrataci\'on.
+\url{https://www.datos.gov.co/d/p6dx-8zbt}, accessed December 2026
 
 \bibitem{sklearn}
 Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel,

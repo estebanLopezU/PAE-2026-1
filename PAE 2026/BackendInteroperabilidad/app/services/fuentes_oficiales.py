@@ -39,6 +39,8 @@ SODA = "https://www.datos.gov.co/resource"
 CATALOGO = "https://api.us.socrata.com/api/catalog/v1"
 DATASET_FURAG = "daed-z4fw"
 DATASET_ITA = "im79-n45d"
+DATASET_UBICACION = "kqut-4h4r"   # Directorio Georreferenciado de Entidades Públicas (MinTIC)
+DATASET_SECOP = "p6dx-8zbt"       # SECOP II - Procesos de Contratación (para confirmar NIT)
 AGENTE = {"User-Agent": "PAE-Interoperabilidad/1.0 (plataforma academica)"}
 MAPA = Path(__file__).resolve().parents[1] / "data" / "fuentes_oficiales.json"
 
@@ -149,6 +151,14 @@ def codigo_normal(codigo: str) -> str:
 def _numero(valor) -> Optional[float]:
     try:
         return round(float(str(valor).replace(",", ".")), 2)
+    except (TypeError, ValueError):
+        return None
+
+
+def _coordenada(valor) -> Optional[float]:
+    """Coordenada con precisión completa (redondear a 2 decimales la movería ~1 km)."""
+    try:
+        return float(str(valor).replace(",", "."))
     except (TypeError, ValueError):
         return None
 
@@ -286,7 +296,77 @@ def _mapa_revisado() -> Dict[str, Dict[str, Any]]:
         return {}
 
 
-def emparejar_automatico(nombre: str) -> Dict[str, Any]:
+def limpiar_nit(nit: Optional[str]) -> str:
+    """Solo los 9 dígitos del NIT, sin puntos, guiones ni dígito de verificación."""
+    digitos = re.sub(r"\D", "", nit or "")
+    return digitos[:9] if len(digitos) == 10 else digitos
+
+
+def verificar_nit(nit: str) -> Optional[Dict[str, str]]:
+    """Busca el NIT en fuentes oficiales (ITA de la Procuraduría y SECOP II).
+    Devuelve {"nombre", "fuente"} si existe una entidad pública con ese NIT, o None si no existe.
+    Lanza una excepción si las fuentes no responden."""
+    nit = limpiar_nit(nit)
+    if not re.fullmatch(r"\d{9}", nit):
+        return None
+    filas = _soda(DATASET_ITA, f"SELECT sujeto_obligado WHERE numero_documento='{nit}' LIMIT 1")
+    if filas and filas[0].get("sujeto_obligado"):
+        return {"nombre": filas[0]["sujeto_obligado"], "fuente": "ITA - Procuraduría"}
+    filas = _soda(DATASET_SECOP, f"SELECT entidad WHERE nit_entidad='{nit}' LIMIT 1")
+    if filas and filas[0].get("entidad"):
+        return {"nombre": filas[0]["entidad"], "fuente": "SECOP II"}
+    return None
+
+
+def consultar_ubicaciones(codigos: List[str]) -> Dict[str, Dict[str, Any]]:
+    """Dirección y coordenadas oficiales de cada entidad, por código SIGEP."""
+    resultado: Dict[str, Dict[str, Any]] = {}
+    variantes = sorted({v for c in codigos for v in variantes_codigo(c)} | {c.lstrip("0").zfill(4) for c in codigos})
+    for grupo in _trozos(variantes):
+        for fila in _soda(DATASET_UBICACION, (
+            "SELECT c_digo_entidad_sigep, nombre_entidad, latitud_entidad, longitud_entidad, "
+            "direcci_n_entidad, municipio, departamento "
+            f"WHERE c_digo_entidad_sigep in({_lista_sql(grupo)}) LIMIT 1000"
+        )):
+            lat, lon = _coordenada(fila.get("latitud_entidad")), _coordenada(fila.get("longitud_entidad"))
+            # Solo coordenadas dentro de Colombia (descarta registros vacíos o invertidos)
+            if lat is None or lon is None or not (-5 <= lat <= 14 and -82 <= lon <= -66):
+                continue
+            resultado[codigo_normal(fila.get("c_digo_entidad_sigep"))] = {
+                "latitud": lat, "longitud": lon, "direccion": fila.get("direcci_n_entidad"),
+                "municipio": fila.get("municipio"), "departamento": fila.get("departamento"),
+                "nombre": fila.get("nombre_entidad"),
+            }
+    return resultado
+
+
+def aplicar_ubicaciones(db: Session, corr: Dict[int, Any]) -> int:
+    """Pone a cada entidad (y a sus servicios) en su ubicación oficial. Devuelve cuántas se ubicaron."""
+    from ..models.service import Service
+    codigos = sorted({f.codigo_sigep for f in corr.values() if f.codigo_sigep})
+    if not codigos:
+        return 0
+    ubicaciones = consultar_ubicaciones(codigos)
+    total = 0
+    for entity_id, f in corr.items():
+        u = ubicaciones.get(codigo_normal(f.codigo_sigep)) if f.codigo_sigep else None
+        entidad = db.get(Entity, entity_id) if u else None
+        if entidad is None:
+            continue
+        entidad.latitude, entidad.longitude = u["latitud"], u["longitud"]
+        entidad.address = (u["direccion"] or entidad.address or "")[:255] or None
+        entidad.municipality = (u["municipio"] or entidad.municipality or "")[:100] or None
+        if u["departamento"]:
+            entidad.department = u["departamento"][:100]
+        # Los servicios se publican desde la sede de la entidad: no se inventa otra ubicación.
+        for s in db.query(Service).filter(Service.entity_id == entity_id).all():
+            s.latitude, s.longitude = u["latitud"], u["longitud"]
+        total += 1
+    db.commit()
+    return total
+
+
+def emparejar_automatico(nombre: str, nit: Optional[str] = None) -> Dict[str, Any]:
     """Para una entidad nueva: busca su nombre exacto (normalizado) en el FURAG y en datos.gov.co."""
     objetivo = normalizar(nombre)
     if not objetivo:
@@ -301,10 +381,16 @@ def emparejar_automatico(nombre: str) -> Dict[str, Any]:
         if normalizar(fila.get("entidad")) == objetivo:
             pares["codigo_sigep"] = fila.get("c_digo_sigep")
             break
-    filas = _soda(DATASET_ITA, (
-        "SELECT numero_documento, sujeto_obligado WHERE upper(sujeto_obligado) like "
-        f"'%{palabra}%' GROUP BY numero_documento, sujeto_obligado LIMIT 500"
-    ))
+    nit_limpio = limpiar_nit(nit)
+    if re.fullmatch(r"\d{9}", nit_limpio) and _soda(DATASET_ITA, (
+            f"SELECT numero_documento WHERE numero_documento='{nit_limpio}' LIMIT 1")):
+        pares["nit_ita"] = nit_limpio  # el NIT es la llave más confiable; el nombre queda de respaldo
+        filas = []
+    else:
+        filas = _soda(DATASET_ITA, (
+            "SELECT numero_documento, sujeto_obligado WHERE upper(sujeto_obligado) like "
+            f"'%{palabra}%' GROUP BY numero_documento, sujeto_obligado LIMIT 500"
+        ))
     for fila in filas:
         if normalizar(fila.get("sujeto_obligado")) == objetivo:
             pares["nit_ita"] = fila.get("numero_documento")
@@ -340,7 +426,7 @@ def asegurar_correspondencias(db: Session, en_linea: bool = True) -> int:
             if not en_linea:
                 continue
             try:
-                pares, origen = emparejar_automatico(entidad.name), "automatico"
+                pares, origen = emparejar_automatico(entidad.name, entidad.nit), "automatico"
             except Exception:
                 continue
         db.add(FuenteEntidad(entity_id=entidad.id, codigo_sigep=pares.get("codigo_sigep"),
@@ -453,6 +539,13 @@ def sincronizar(db: Session, disparada_por: str = "automática") -> Dict[str, An
         except Exception as exc:
             db.rollback()
             resumen["errores"].append(f"ITA: {exc}")
+
+        # Ubicación oficial (Directorio Georreferenciado del MinTIC)
+        try:
+            resumen["ubicaciones"] = aplicar_ubicaciones(db, corr)
+        except Exception as exc:
+            db.rollback()
+            resumen["errores"].append(f"ubicación: {exc}")
 
         # datos.gov.co
         fallos = 0
@@ -591,6 +684,22 @@ def _toca(db: Session, horas: int) -> bool:
         return True
     fin = exitosa.fin if exitosa.fin.tzinfo else exitosa.fin.replace(tzinfo=timezone.utc)
     return datetime.now(timezone.utc) - fin >= timedelta(hours=horas)
+
+
+def sincronizar_en_segundo_plano(sesion_factory, disparada_por: str) -> threading.Thread:
+    """Lanza una actualización sin hacer esperar a quien la pidió (por ejemplo, al registrar una entidad)."""
+    def tarea():
+        db = sesion_factory()
+        try:
+            sincronizar(db, disparada_por=disparada_por)
+        except Exception as exc:  # nunca tumba el servidor
+            print(f"⚠️  Fuentes oficiales: {exc}")
+        finally:
+            db.close()
+
+    hilo = threading.Thread(target=tarea, name="fuentes-oficiales-registro", daemon=True)
+    hilo.start()
+    return hilo
 
 
 def iniciar_actualizacion_automatica(sesion_factory, horas: int, espera_inicial: int = 30) -> Optional[threading.Thread]:

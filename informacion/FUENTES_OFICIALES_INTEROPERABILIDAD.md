@@ -1,18 +1,20 @@
 # Fuentes oficiales de la plataforma de Interoperabilidad
 
-**Qué es:** la plataforma consulta sola tres fuentes oficiales públicas y muestra, al lado de la evaluación de madurez de cada entidad, lo que esas fuentes dicen de ella, con el enlace al registro original para verificarlo.
+**Qué es:** la plataforma consulta sola cinco fuentes oficiales públicas. Tres muestran, al lado de la evaluación de madurez de cada entidad, lo que dicen de ella (con el enlace al registro original); una la ubica en el mapa en su dirección oficial y otra confirma que el NIT de una entidad nueva es real.
 
 **Fecha:** 27 de diciembre de 2026.
 
 ---
 
-## 1. Las tres fuentes
+## 1. Las cinco fuentes
 
 | Fuente | Quién la publica | Qué mide | API pública |
 |---|---|---|---|
 | **FURAG** | Departamento Administrativo de la Función Pública | Puntaje de 0 a 100 de cada entidad en la Política de Gobierno Digital (MIPG) y sus subíndices. Vigencias 2022 a 2025 | `https://www.datos.gov.co/resource/daed-z4fw.json` · ficha: https://www.datos.gov.co/d/daed-z4fw |
 | **ITA** (portal de transparencia) | Procuraduría General de la Nación | Índice de Transparencia y Acceso a la Información: cumplimiento de la sección de transparencia del sitio web de cada entidad (Ley 1712 de 2014). Periodos 2019 a 2026 | `https://www.datos.gov.co/resource/im79-n45d.json` · ficha: https://www.datos.gov.co/d/im79-n45d |
 | **Catálogo de datos.gov.co** | MinTIC (Portal de Datos Abiertos del Estado) | Conjuntos de datos que publica cada entidad y su fecha de actualización | `https://api.us.socrata.com/api/catalog/v1` |
+| **Directorio Georreferenciado de Entidades Públicas** | MinTIC | Dirección, municipio, latitud y longitud oficiales de 7.333 entidades públicas (por código SIGEP). Se usa para poner cada entidad y sus servicios en el mapa | `https://www.datos.gov.co/resource/kqut-4h4r.json` · ficha: https://www.datos.gov.co/d/kqut-4h4r |
+| **SECOP II - Procesos de Contratación** | Agencia Nacional de Contratación Pública (Colombia Compra Eficiente) | NIT y nombre de las entidades que contratan. Junto con el ITA, confirma que el NIT de una entidad nueva es real | `https://www.datos.gov.co/resource/p6dx-8zbt.json` · ficha: https://www.datos.gov.co/d/p6dx-8zbt |
 
 Subíndices del FURAG que se usan: Política de Gobierno Digital (POL07), Gobernanza (I11), Arquitectura (I13), Seguridad y privacidad de la información (I14), **Servicios ciudadanos digitales (I15, donde está la interoperabilidad)**, Cultura y apropiación (I16), Estado abierto (I18), Decisiones basadas en datos (I19) y Seguridad Digital (POL08).
 
@@ -30,11 +32,16 @@ Resultado de la correspondencia:
 | ITA | 120 | Museo Nacional, Biblioteca Nacional, U. Nacional Sede Manizales y «Alcaldía de San Andrés» (Ecopetrol y ETB sí reportan al ITA; el Metro aparece como «Empresa de Transporte Masivo del Valle de Aburrá») |
 | datos.gov.co | 103 a 107 | Entidades sin datasets atribuidos a su nombre (por ejemplo, Cali publica datasets sin atribución) |
 
-**Entidades nuevas:** cuando el administrador registra una entidad que no está en la correspondencia revisada, la plataforma busca su nombre exacto en las tres fuentes y la empareja sola (queda marcada como `automatico`). Si el nombre no coincide exactamente, no la empareja: prefiere no mostrar evidencia a mostrar la de otra entidad.
+| Ubicación oficial (Directorio Georreferenciado) | 116 | Ecopetrol, ETB, U. Francisco de Paula, U. Nacional Sede Manizales, Biblioteca Nacional, Museo Nacional y «Alcaldía de San Andrés» (no están en el directorio): conservan la ubicación anterior, sin inventar una nueva |
+
+**Entidades nuevas:** al registrar una entidad pasa lo siguiente, sin intervención manual:
+1. **El NIT se verifica** en el ITA y, si no está, en el SECOP II. Si el NIT no aparece en ninguna fuente oficial, la plataforma no deja registrarla (así no se registran entidades inventadas). Si las fuentes no responden, pide intentarlo más tarde. Lo mismo pasa si el administrador cambia el NIT de una entidad.
+2. **Se buscan de inmediato** sus evidencias (FURAG, ITA, datos.gov.co) y su ubicación oficial, en segundo plano, sin esperar la actualización de cada 24 horas.
+3. En el ITA se busca **primero por el NIT** (la llave más confiable) y solo si no está, por el nombre exacto. En el FURAG y datos.gov.co se busca por el nombre exacto; si no coincide, no la empareja: prefiere no mostrar evidencia a mostrar la de otra entidad (queda marcada como `automatico`).
 
 ## 3. Actualización automática
 
-- El backend vuelve a consultar las tres fuentes **cada 24 horas** (variable `FUENTES_SYNC_HORAS`; 0 la desactiva). Al arrancar, si la última consulta tiene más de 24 horas, consulta de inmediato.
+- El backend vuelve a consultar las fuentes (evidencias y ubicación) **cada 24 horas** (variable `FUENTES_SYNC_HORAS`; 0 la desactiva). Al arrancar, si la última consulta tiene más de 24 horas, consulta de inmediato.
 - Cuando Función Pública publica una vigencia nueva del FURAG, la Procuraduría un periodo nuevo del ITA o una entidad un dataset nuevo, aparece en la siguiente consulta, sin cargar nada a mano. La plataforma toma siempre la vigencia o el periodo más reciente.
 - El administrador puede pulsar **«Actualizar ahora»** en la Evaluación de madurez. Queda registrado en la auditoría.
 - Si una fuente no responde, se conservan los datos anteriores y la consulta queda como «parcial» o «error» en la tabla `sincronizaciones_fuentes`.

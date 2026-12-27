@@ -37,3 +37,10 @@ describe('mensajeDeErrorAlRegistrar', () => {
     expect(mensajeDeErrorAlRegistrar(new Error('red'))).toMatch(/No se pudo/)
   })
 })
+
+describe('NIT real', () => {
+  it('exige 9 dígitos y acepta puntos o dígito de verificación', () => {
+    expect(validarEntidad({ ...valida, nit: '899.999.001-7' })).toBeNull()
+    expect(validarEntidad({ ...valida, nit: '12345678' })).toMatch(/9 dígitos/)
+  })
+})

@@ -57,6 +57,10 @@ def falsa_api(url, params):
             return [{"numero_documento": n, "p": "2026"} for n in {f["numero_documento"] for f in ITA}
                     if f"'{n}'" in consulta]
         return [f for f in ITA if f"'{f['numero_documento']}'" in consulta]
+    if fo.DATASET_UBICACION in url:
+        return [{"c_digo_entidad_sigep": "0018", "latitud_entidad": "4.5964", "longitud_entidad": "-74.0770",
+                 "direcci_n_entidad": "KR 8 # 7 - 26", "municipio": "Bogotá D.C.", "departamento": "Bogotá D.C."}] \
+            if "'0018'" in consulta else []
     if url == fo.CATALOGO:
         return CATALOGO if params.get("attribution", "").startswith("Departamento Administrativo de la Presidencia") else {"resultSetSize": 0, "results": []}
     raise AssertionError(f"URL inesperada {url}")
@@ -114,6 +118,11 @@ def test_la_sincronizacion_guarda_las_tres_fuentes(entorno):
     assert "daed-z4fw" in furag.url_verificacion
     datos = db.query(EvidenciaOficial).filter_by(fuente="datos_abiertos").one()
     assert datos.puntaje == 2
+    # Queda en su ubicación oficial del Directorio Georreferenciado del MinTIC.
+    assert r["ubicaciones"] == 1
+    presidencia = db.query(Entity).join(FuenteEntidad, FuenteEntidad.entity_id == Entity.id).filter(
+        FuenteEntidad.codigo_sigep.isnot(None)).first()
+    assert (presidencia.latitude, presidencia.longitude, presidencia.address) == (4.5964, -74.077, "KR 8 # 7 - 26")
 
 
 def test_una_entidad_que_no_esta_en_las_fuentes_no_tiene_evidencia(entorno):
@@ -239,3 +248,46 @@ def test_entidades_sin_nit_se_listan_y_registrar_exige_nit(entorno):
     assert {e["name"]: e["nit"] for e in r.json()["items"]}["Ecopetrol"] is None
     r = cliente.post("/api/v1/entities/", headers=ADMIN, json={"name": "Nueva", "sector_id": 1})
     assert r.status_code == 422
+
+
+# --- NIT real, ubicación oficial y búsqueda en el ITA por NIT ---
+
+@pytest.mark.verificacion_real
+def test_verificar_nit_usa_ita_y_luego_secop(monkeypatch):
+    consultas = []
+
+    def falso(dataset, consulta):
+        consultas.append(dataset)
+        if dataset == fo.DATASET_ITA:
+            return [{"sujeto_obligado": "MINISTERIO X"}] if "899999090" in consulta else []
+        return [{"entidad": "ALCALDIA Y"}] if "800000001" in consulta else []
+
+    monkeypatch.setattr(fo, "_soda", falso)
+    assert fo.verificar_nit("899.999.090-2") == {"nombre": "MINISTERIO X", "fuente": "ITA - Procuraduría"}
+    assert fo.verificar_nit("800000001") == {"nombre": "ALCALDIA Y", "fuente": "SECOP II"}
+    assert fo.verificar_nit("123456789") is None       # no existe en ninguna fuente
+    assert fo.verificar_nit("12") is None              # formato inválido: ni se consulta
+    assert fo.limpiar_nit("899.999.090-2") == "899999090"
+
+
+def test_ubicaciones_solo_dentro_de_colombia(monkeypatch):
+    monkeypatch.setattr(fo, "_soda", lambda d, q: [
+        {"c_digo_entidad_sigep": "0004", "latitud_entidad": "4.5943", "longitud_entidad": "-74.0757",
+         "direcci_n_entidad": "KR 8 # 6C - 38", "municipio": "Bogotá D.C.", "departamento": "Bogotá D.C."},
+        {"c_digo_entidad_sigep": "0099", "latitud_entidad": "-74.07", "longitud_entidad": "4.59"},  # invertida
+        {"c_digo_entidad_sigep": "0100", "latitud_entidad": ""},
+    ])
+    u = fo.consultar_ubicaciones(["00004", "00099", "00100"])
+    assert list(u) == [fo.codigo_normal("0004")]
+    assert u[fo.codigo_normal("00004")]["direccion"] == "KR 8 # 6C - 38"
+
+
+def test_emparejar_busca_el_ita_primero_por_nit(monkeypatch):
+    def falso(dataset, consulta):
+        if dataset == fo.DATASET_ITA and "numero_documento='899999090'" in consulta:
+            return [{"numero_documento": "899999090"}]
+        return []
+    monkeypatch.setattr(fo, "_soda", falso)
+    monkeypatch.setattr(fo, "obtener_json", lambda url, params: {"results": []})
+    pares = fo.emparejar_automatico("Nombre escrito distinto", "899999090")
+    assert pares["nit_ita"] == "899999090"
