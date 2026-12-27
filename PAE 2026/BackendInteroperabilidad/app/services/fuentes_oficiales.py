@@ -215,19 +215,29 @@ def consultar_furag(codigos: List[str]) -> Dict[str, Dict[str, Any]]:
 
 
 def consultar_ita(nits: List[str]) -> Dict[str, Dict[str, Any]]:
-    """Ultimo periodo del ITA para cada NIT."""
+    """Ultimo periodo del ITA de cada NIT (no todas las entidades reportan en el mismo periodo)."""
     if not nits:
         return {}
-    periodo = _soda(DATASET_ITA, "SELECT max(periodo_medicion) AS p")[0]["p"]
     resultado: Dict[str, Dict[str, Any]] = {}
     for grupo in _trozos(nits):
+        ultimos = {f.get("numero_documento"): f.get("p") for f in _soda(DATASET_ITA, (
+            "SELECT numero_documento, max(periodo_medicion) AS p "
+            f"WHERE numero_documento in({_lista_sql(grupo)}) GROUP BY numero_documento"
+        )) if f.get("numero_documento") and f.get("p")}
+        if not ultimos:
+            continue
+        donde = " OR ".join(f"(numero_documento='{n}' AND periodo_medicion='{p}')"
+                            for n, p in ultimos.items() if n.isdigit() and str(p).isdigit())
         filas = _soda(DATASET_ITA, (
-            "SELECT numero_documento, sujeto_obligado, categoria, puntaje_categoria, indicador_autodiagnostico, "
-            "indicador_auditoria, fecha_reporte_autodiagnostico, fecha_reporte_auditoria "
-            f"WHERE periodo_medicion='{periodo}' AND numero_documento in({_lista_sql(grupo)}) LIMIT 50000"
+            "SELECT numero_documento, sujeto_obligado, periodo_medicion, categoria, puntaje_categoria, "
+            "indicador_autodiagnostico, indicador_auditoria, fecha_reporte_autodiagnostico, fecha_reporte_auditoria "
+            f"WHERE {donde} LIMIT 50000"
         ))
         for fila in filas:
             nit = fila.get("numero_documento")
+            periodo = ultimos.get(nit)
+            if periodo is None or str(fila.get("periodo_medicion", periodo)) != str(periodo):
+                continue
             dato = resultado.setdefault(nit, {"entidad": fila.get("sujeto_obligado"), "periodo": periodo,
                                               "autodiagnostico": None, "auditoria": None, "fecha": None,
                                               "categorias": {}})
@@ -315,8 +325,15 @@ def asegurar_correspondencias(db: Session, en_linea: bool = True) -> int:
     revisado = _mapa_revisado()
     ya = {f.entity_id for f in db.query(FuenteEntidad.entity_id).all()}
     nuevas = 0
+    existentes = {f.entity_id: f for f in db.query(FuenteEntidad).filter(FuenteEntidad.origen == "revisado").all()}
     for entidad in db.query(Entity).filter(Entity.is_active.isnot(False)).all():
         if entidad.id in ya:
+            # Si la correspondencia revisada cambio (por ejemplo, un NIT corregido), se actualiza.
+            fila, pares = existentes.get(entidad.id), revisado.get(entidad.name)
+            if fila is not None and pares is not None:
+                fila.codigo_sigep = pares.get("codigo_sigep")
+                fila.nit_ita = pares.get("nit_ita")
+                fila.atribuciones = json.dumps(pares.get("atribuciones_datos_abiertos") or [], ensure_ascii=False)
             continue
         origen, pares = "revisado", revisado.get(entidad.name)
         if pares is None:
@@ -333,6 +350,39 @@ def asegurar_correspondencias(db: Session, en_linea: bool = True) -> int:
         nuevas += 1
     db.commit()
     return nuevas
+
+
+def nits_reales() -> Dict[str, Optional[str]]:
+    """Nombre de entidad -> NIT real (sin digito de verificacion) de la correspondencia revisada."""
+    return {nombre: pares.get("nit") for nombre, pares in _mapa_revisado().items() if "nit" in pares}
+
+
+def corregir_nits(db: Session) -> int:
+    """Reemplaza los NIT de demostracion (899999000, 899999001...) por los reales.
+
+    Solo toca entidades de la lista revisada cuyo NIT tenga la forma de los de demostracion y no sea
+    ya el real, asi que respeta los NIT que el administrador haya escrito a mano. Devuelve cuantas cambiaron.
+    """
+    reales = nits_reales()
+    if not reales:
+        return 0
+    patron = re.compile(r"^899999\d{3}$")
+    entidades = db.query(Entity).filter(Entity.name.in_(list(reales))).all()
+    cambiar = [e for e in entidades if e.nit != reales[e.name] and (e.nit is None or patron.match(e.nit))]
+    if not cambiar:
+        return 0
+    # Primero se liberan los NIT (los de demostracion pueden coincidir con uno real, p. ej. 899999011 del DNP).
+    for e in cambiar:
+        e.nit = None
+    db.flush()
+    ocupados = {n for (n,) in db.query(Entity.nit).filter(Entity.nit.isnot(None)).all()}
+    for e in cambiar:
+        nit = reales[e.name]
+        if nit and nit not in ocupados:
+            e.nit = nit
+            ocupados.add(nit)
+    db.commit()
+    return len(cambiar)
 
 
 # ── sincronizacion ───────────────────────────────────────────────────────────

@@ -47,7 +47,7 @@ La trazabilidad entre cada requisito del PAE y el código está en `MATRIZ_TRAZA
 | Funciones de las dos plataformas | ✅ Listo | Todos los módulos descritos en las secciones 5 a 7 funcionan en producción |
 | Publicación y despliegue automático | ✅ Listo | Cada cambio aprobado se publica solo |
 | Seguridad básica (acceso, roles, auditoría) | ✅ Listo | Faltan los refuerzos de la sección 9 antes del lanzamiento |
-| Pruebas automáticas | ✅ Listo | 334 pruebas entre las dos plataformas |
+| Pruebas automáticas | ✅ Listo | 336 pruebas entre las dos plataformas |
 | Documentación | ✅ Listo | Manuales de las dos plataformas, informe técnico-académico, diseño, matriz de variables, protocolo e índice, plan de tratamiento de datos, presentación y este informe |
 | Datos de las entidades | 🟡 En curso | Están las 124 entidades y sus servicios; faltan los datos de detalle de cada una |
 | Historial de la red | 🟡 En curso | Se guarda una foto mensual desde diciembre de 2026 |
@@ -108,7 +108,7 @@ Al crear o modificar una entidad o un servicio, la plataforma calcula una estima
 
 ### Evidencias oficiales (FURAG, ITA y datos.gov.co)
 
-La plataforma consulta sola, cada 24 horas, tres fuentes oficiales con API pública: el **FURAG** de Función Pública (puntaje de Gobierno Digital y sus subíndices, entre ellos servicios ciudadanos digitales), el **ITA** de la Procuraduría (transparencia del portal web de cada entidad) y el **catálogo de datos.gov.co** (datasets publicados). En la base actual encuentra el FURAG de 118 de las 124 entidades, el ITA de 118 y datasets de unas 105. Cada dato se muestra con el enlace al registro original. El puntaje de madurez no se calcula con ellas: se muestran al lado, criterio por criterio. El detalle está en `FUENTES_OFICIALES_INTEROPERABILIDAD.md`.
+La plataforma consulta sola, cada 24 horas, tres fuentes oficiales con API pública: el **FURAG** de Función Pública (puntaje de Gobierno Digital y sus subíndices, entre ellos servicios ciudadanos digitales), el **ITA** de la Procuraduría (transparencia del portal web de cada entidad) y el **catálogo de datos.gov.co** (datasets publicados). En la base actual encuentra el FURAG de 118 de las 124 entidades, el ITA de 120 y datasets de unas 105. Los NIT de las entidades son los reales (116; las otras 8 no tienen NIT propio o están repetidas). Cada dato se muestra con el enlace al registro original. El puntaje de madurez no se calcula con ellas: se muestran al lado, criterio por criterio. El detalle está en `FUENTES_OFICIALES_INTEROPERABILIDAD.md`.
 
 ### Informe PDF de la plataforma
 
@@ -229,11 +229,11 @@ Detalle en `SECURITY_HARDENING.md`.
 
 | Qué | Cantidad |
 |---|---|
-| Pruebas del servicio de interoperabilidad | 87 |
+| Pruebas del servicio de interoperabilidad | 89 |
 | Pruebas de la interfaz de interoperabilidad | 68 |
 | Pruebas del servicio de GOVStake 360 | 143 |
 | Pruebas de la interfaz de GOVStake 360 | 36 |
-| **Total** | **334** |
+| **Total** | **336** |
 
 Las pruebas corren en GitHub Actions en cada cambio (`pruebas.yml`) y un segundo flujo revisa que producción responda (`monitoreo.yml`). El Portal de Entrada no tiene pruebas automáticas.
 

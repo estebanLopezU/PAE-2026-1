@@ -108,6 +108,22 @@ def _preparar_base_de_datos():
         except Exception:
             pass
     _seed_usuarios()
+    _corregir_nits()
+
+
+def _corregir_nits():
+    """Pone el NIT real a las entidades que aún tienen el NIT de demostración."""
+    try:
+        from .services.fuentes_oficiales import corregir_nits
+        db = SessionLocal()
+        try:
+            cambiadas = corregir_nits(db)
+            if cambiadas:
+                print(f"✅ NIT reales aplicados a {cambiadas} entidades")
+        finally:
+            db.close()
+    except Exception as exc:  # no debe impedir que arranque el servicio
+        print(f"⚠️ No se pudieron corregir los NIT: {exc}")
 
 
 def _seed_usuarios():

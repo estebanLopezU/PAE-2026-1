@@ -178,12 +178,15 @@ def seed_everything():
         ("ETB", "ETB", "MinTIC", 4.605, -74.076, "Bogotá D.C.")
     ]
 
+    from app.services.fuentes_oficiales import nits_reales
+    reales = nits_reales()  # NIT reales (ITA de la Procuraduría y SECOP II); None si no tiene NIT propio
+
     added_entities = []
     print(f"🚀 Seeding {len(raw_entities)} entities...")
     for i, (name, acronym, s_name, lat, lon, dept) in enumerate(raw_entities):
         status = "connected" if i < 77 else "pending"
         ent = Entity(
-            name=name, acronym=acronym, nit=f"899999{i:03d}",
+            name=name, acronym=acronym, nit=reales.get(name),
             sector_id=sector_map.get(s_name, sector_map["Interior"]),
             department=dept, xroad_status=status, latitude=lat, longitude=lon
         )

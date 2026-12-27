@@ -54,7 +54,8 @@ def falsa_api(url, params):
         return [f for f in FURAG if f"'{f['c_digo_sigep']}'" in consulta]
     if fo.DATASET_ITA in url:
         if "max(periodo_medicion)" in consulta:
-            return [{"p": "2026"}]
+            return [{"numero_documento": n, "p": "2026"} for n in {f["numero_documento"] for f in ITA}
+                    if f"'{n}'" in consulta]
         return [f for f in ITA if f"'{f['numero_documento']}'" in consulta]
     if url == fo.CATALOGO:
         return CATALOGO if params.get("attribution", "").startswith("Departamento Administrativo de la Presidencia") else {"resultSetSize": 0, "results": []}
@@ -196,3 +197,34 @@ def test_el_mapa_revisado_no_tiene_entidades_repetidas_con_codigos_distintos():
     entidades = mapa["entidades"]
     assert len(entidades) == 124
     assert sum(1 for v in entidades.values() if v["codigo_sigep"]) >= 110
+
+
+def test_corregir_nits_reemplaza_los_de_demostracion(monkeypatch, tmp_path):
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(bind=engine)
+    db = sessionmaker(bind=engine)()
+    db.add(Sector(name="Interior", code="INT"))
+    db.commit()
+    # El NIT de demostración del primero coincide con el real del segundo: debe liberarse antes.
+    db.add_all([Entity(name="A", nit="899999011", sector_id=1), Entity(name="B", nit="899999001", sector_id=1),
+                Entity(name="B repetida", nit="899999002", sector_id=1), Entity(name="Sin NIT", nit="899999003", sector_id=1),
+                Entity(name="Editada", nit="123456789", sector_id=1), Entity(name="Nueva", nit="899999004", sector_id=1)])
+    db.commit()
+    mapa = tmp_path / "mapa.json"
+    mapa.write_text('{"entidades": {"A": {"nit": "860062187"}, "B": {"nit": "899999011"}, "B repetida": {"nit": null},'
+                    ' "Sin NIT": {"nit": null}, "Editada": {"nit": "800000000"}}}', encoding="utf-8")
+    monkeypatch.setattr(fo, "MAPA", mapa)
+    assert fo.corregir_nits(db) == 4
+    nits = {e.name: e.nit for e in db.query(Entity).all()}
+    assert nits == {"A": "860062187", "B": "899999011", "B repetida": None, "Sin NIT": None,
+                    "Editada": "123456789",  # escrita a mano: no se toca
+                    "Nueva": "899999004"}    # no está en la lista revisada
+    assert fo.corregir_nits(db) == 0         # idempotente
+
+
+def test_mapa_revisado_tiene_nits_reales_unicos():
+    import json
+    datos = json.loads(fo.MAPA.read_text(encoding="utf-8"))["entidades"]
+    nits = [v["nit"] for v in datos.values() if v.get("nit")]
+    assert len(nits) >= 116 and len(nits) == len(set(nits))
+    assert all(len(n) == 9 and n.isdigit() for n in nits)

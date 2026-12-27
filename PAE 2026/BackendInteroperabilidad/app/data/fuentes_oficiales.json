@@ -1,869 +1,1002 @@
 {
- "_nota": "Correspondencia revisada a mano entre las entidades de la plataforma y sus registros oficiales: código SIGEP (FURAG, Función Pública), NIT (ITA, Procuraduría) y nombre con que publican en datos.gov.co. null = la entidad no aparece en esa fuente. Las entidades nuevas se emparejan solas por nombre exacto.",
- "entidades": {
-  "Presidencia de la República": {
-   "codigo_sigep": "00018",
-   "nit_ita": "899999083",
-   "atribuciones_datos_abiertos": [
-    "Departamento Administrativo de la Presidencia de La República - DAPRE, Bogotá D.C."
-   ]
-  },
-  "Ministerio de Hacienda": {
-   "codigo_sigep": "00004",
-   "nit_ita": "899999090",
-   "atribuciones_datos_abiertos": [
-    "Ministerio de Hacienda y Crédito Público - MinHacienda, Bogotá D.C."
-   ]
-  },
-  "Ministerio de Salud": {
-   "codigo_sigep": "08006",
-   "nit_ita": "900474727",
-   "atribuciones_datos_abiertos": [
-    "Ministerio de Salud y Protección Social - MinSalud, Bogotá D.C.",
-    "Ministerio de salud y protección social"
-   ]
-  },
-  "Ministerio de Justicia": {
-   "codigo_sigep": "08005",
-   "nit_ita": "900457461",
-   "atribuciones_datos_abiertos": [
-    "Ministerio de Justicia y del Derecho",
-    "Ministerio de Justicia y del derecho - MinJusticia, Bogotá D.C."
-   ]
-  },
-  "Ministerio de TIC": {
-   "codigo_sigep": "00012",
-   "nit_ita": "899999053",
-   "atribuciones_datos_abiertos": [
-    "Ministerio de Tecnologias de la Información y las Comunicaciones",
-    "Ministerio de Tecnologías de la Información y las Comunicaciones",
-    "Ministerio de Tecnologías de la Información y las Comunicaciones - MinTIC, Bogotá D.C."
-   ]
-  },
-  "Ministerio del Interior": {
-   "codigo_sigep": "08008",
-   "nit_ita": "830114475",
-   "atribuciones_datos_abiertos": [
-    "Ministerio del Interior - MinInterior, Bogotá D.C."
-   ]
-  },
-  "Ministerio de Educación": {
-   "codigo_sigep": "00011",
-   "nit_ita": "899999001",
-   "atribuciones_datos_abiertos": [
-    "Ministerio de Educación Nacional",
-    "Ministerio de Educación Nacional - MinEducación, Bogotá D.C."
-   ]
-  },
-  "Ministerio de Transporte": {
-   "codigo_sigep": "00013",
-   "nit_ita": "899999055",
-   "atribuciones_datos_abiertos": [
-    "Ministerio de Transporte - MinTransporte, Bogotá D.C."
-   ]
-  },
-  "Ministerio de Defensa": {
-   "codigo_sigep": "00005",
-   "nit_ita": "899999003",
-   "atribuciones_datos_abiertos": [
-    "Ministerio de Defensa Nacional - MinDefensa, Bogotá D.C."
-   ]
-  },
-  "Ministerio de Ambiente": {
-   "codigo_sigep": "08003",
-   "nit_ita": "8301153951",
-   "atribuciones_datos_abiertos": [
-    "Ministerio de Ambiente y Desarrollo Sostenible - MinAmbiente, Bogotá D.C."
-   ]
-  },
-  "Ministerio de Agricultura": {
-   "codigo_sigep": "00006",
-   "nit_ita": "899999028",
-   "atribuciones_datos_abiertos": [
-    "Ministerio de Agricultura y Desarrollo Rural - MADR",
-    "Ministerio de Agricultura y Desarrollo Rural - MinAgricultura, Bogotá D.C."
-   ]
-  },
-  "Ministerio de Vivienda": {
-   "codigo_sigep": "08004",
-   "nit_ita": "900463725",
-   "atribuciones_datos_abiertos": [
-    "Ministerio de Vivienda, Ciudad y Territorio - MinVivienda, Bogotá D.C."
-   ]
-  },
-  "Ministerio del Trabajo": {
-   "codigo_sigep": "08007",
-   "nit_ita": "830115226",
-   "atribuciones_datos_abiertos": [
-    "Ministerio del Trabajo - MinTrabajo, Bogotá D.C."
-   ]
-  },
-  "Ministerio de Cultura": {
-   "codigo_sigep": "00016",
-   "nit_ita": "830034348",
-   "atribuciones_datos_abiertos": [
-    "Ministerio de las Culturas, las Artes y los Saberes - MinCultura, Bogotá D.C."
-   ]
-  },
-  "Ministerio de Minas y Energía": {
-   "codigo_sigep": "00009",
-   "nit_ita": "899999022",
-   "atribuciones_datos_abiertos": [
-    "Ministerio de Minas y Energía - MinEnergía, Bogotá D.C."
-   ]
-  },
-  "Ministerio de Comercio": {
-   "codigo_sigep": "05203",
-   "nit_ita": "830115297",
-   "atribuciones_datos_abiertos": [
-    "Ministerio de Comercio, Industria y Turismo - MinCIT, Bogotá D.C."
-   ]
-  },
-  "Agencia Nacional Digital": {
-   "codigo_sigep": "08309",
-   "nit_ita": "901144049",
-   "atribuciones_datos_abiertos": [
-    "Corporación Agencia Nacional de Gobierno Digital - AND, Bogotá D.C."
-   ]
-  },
-  "Registraduría Nacional": {
-   "codigo_sigep": "05396",
-   "nit_ita": "899999040",
-   "atribuciones_datos_abiertos": [
-    "Registraduría Nacional del Estado Civil, Bogotá D.C."
-   ]
-  },
-  "DIAN": {
-   "codigo_sigep": "00870",
-   "nit_ita": "800197268",
-   "atribuciones_datos_abiertos": [
-    "Unidad Administrativa Especial Dirección de Impuestos y Aduanas Nacionales - DIAN, Bogotá D.C."
-   ]
-  },
-  "SENA": {
-   "codigo_sigep": "00347",
-   "nit_ita": "899999034",
-   "atribuciones_datos_abiertos": [
-    "Servicio Nacional de Aprendizaje - SENA, Bogotá D.C."
-   ]
-  },
-  "ICBF": {
-   "codigo_sigep": "00296",
-   "nit_ita": "899999239",
-   "atribuciones_datos_abiertos": [
-    "Instituto Colombiano de Bienestar Familiar - ICBF, Bogotá D.C."
-   ]
-  },
-  "DNP": {
-   "codigo_sigep": "00021",
-   "nit_ita": "899999011",
-   "atribuciones_datos_abiertos": [
-    "Departamento Nacional de Planeación - DNP, Bogotá D.C."
-   ]
-  },
-  "DANE": {
-   "codigo_sigep": "00020",
-   "nit_ita": "899999027",
-   "atribuciones_datos_abiertos": [
-    "Departamento Administrativo Nacional de Estadística - DANE"
-   ]
-  },
-  "INVIMA": {
-   "codigo_sigep": "00234",
-   "nit_ita": "830000167",
-   "atribuciones_datos_abiertos": [
-    "Instituto Nacional de Vigilancia de Medicamentos y Alimentos - INVIMA, Bogotá D.C."
-   ]
-  },
-  "ADRES": {
-   "codigo_sigep": "08176",
-   "nit_ita": "901037916",
-   "atribuciones_datos_abiertos": [
-    "Administradora de los Recursos del Sistema General de Seguridad Social en Salud",
-    "Administradora de los Recursos del Sistema General de Seguridad Social en Salud - ADRES, Bogotá D.C."
-   ]
-  },
-  "Superintendencia Financiera": {
-   "codigo_sigep": "06344",
-   "nit_ita": "899999057",
-   "atribuciones_datos_abiertos": [
-    "Superintendencia Financiera de Colombia - SUPERFINANCIERA, Bogotá D.C."
-   ]
-  },
-  "Superintendencia de Salud": {
-   "codigo_sigep": "00029",
-   "nit_ita": "86006218",
-   "atribuciones_datos_abiertos": [
-    "Superintendencia Nacional de Salud - SUPERSALUD, Bogotá D.C."
-   ]
-  },
-  "Superintendencia Industria": {
-   "codigo_sigep": "00031",
-   "nit_ita": "800176089",
-   "atribuciones_datos_abiertos": [
-    "Superintendencia De Industria Y Comercio - SIC, Bogotá D.C.",
-    "Superintendencia de Industria y Comercio",
-    "Superintendencia de Industria y Comercio - SIC, Bogotá D.C."
-   ]
-  },
-  "Superintendencia Sociedades": {
-   "codigo_sigep": "00030",
-   "nit_ita": "899999086",
-   "atribuciones_datos_abiertos": [
-    "Superintendencia de Sociedades - SUPERSOCIEDAdeS, Bogotá D.C."
-   ]
-  },
-  "Fiscalía General": {
-   "codigo_sigep": "06194",
-   "nit_ita": "800152783",
-   "atribuciones_datos_abiertos": [
-    "Fiscalía General de la Nación",
-    "Fiscalía General de la Nación, Bogotá D.C."
-   ]
-  },
-  "Contraloría General": {
-   "codigo_sigep": "00896",
-   "nit_ita": "899999067",
-   "atribuciones_datos_abiertos": [
-    "Contraloría General de la República, Bogotá D.C."
-   ]
-  },
-  "Procuraduría General": {
-   "codigo_sigep": "00878",
-   "nit_ita": "899999119",
-   "atribuciones_datos_abiertos": [
-    "Procuraduría General de la Nación - PGN, Bogotá D.C."
-   ]
-  },
-  "Defensoría del Pueblo": {
-   "codigo_sigep": "05794",
-   "nit_ita": "800186061",
-   "atribuciones_datos_abiertos": [
-    "Defensoría del Pueblo, Bogotá D.C."
-   ]
-  },
-  "Policía Nacional": {
-   "codigo_sigep": "08016",
-   "nit_ita": "800141397",
-   "atribuciones_datos_abiertos": [
-    "Dirección General de la Policía Nacional - DIPON, Bogotá D.C."
-   ]
-  },
-  "Ecopetrol": {
-   "codigo_sigep": null,
-   "nit_ita": "899999068",
-   "atribuciones_datos_abiertos": [
-    "ECOPETROL S.A.",
-    "Ecopetrol, Bogotá D.C."
-   ]
-  },
-  "ICETEX": {
-   "codigo_sigep": "00669",
-   "nit_ita": "899999035",
-   "atribuciones_datos_abiertos": [
-    "Instituto Colombiano de Crédito Educativo y Estudios Técnicos en el Exterior",
-    "Instituto Colombiano de Crédito Educativo y Estudios Técnicos en el Exterior - ICETEX, Bogotá D.C."
-   ]
-  },
-  "ICFES": {
-   "codigo_sigep": "00312",
-   "nit_ita": "860024301",
-   "atribuciones_datos_abiertos": [
-    "Instituto Colombiano para la Evaluación de la Educación - ICFES, Bogotá D.C."
-   ]
-  },
-  "Colpensiones": {
-   "codigo_sigep": "08000",
-   "nit_ita": "900336004",
-   "atribuciones_datos_abiertos": [
-    "Administradora Colombiana de Pensiones - COLPENSIONES, Bogotá D.C."
-   ]
-  },
-  "UGPP": {
-   "codigo_sigep": "08002",
-   "nit_ita": "900373913",
-   "atribuciones_datos_abiertos": [
-    "Unidad Administrativa Especial de Gestión Pensional y Contribuciones Parafiscales de la Protección Social - UGPP, Bogotá D.C."
-   ]
-  },
-  "ANI": {
-   "codigo_sigep": "05202",
-   "nit_ita": "830125996",
-   "atribuciones_datos_abiertos": [
-    "Agencia Nacional de Infraestructura - ANI, Bogotá D.C."
-   ]
-  },
-  "ANM": {
-   "codigo_sigep": "08024",
-   "nit_ita": "900500018",
-   "atribuciones_datos_abiertos": [
-    "Agencia Nacional de Minería - ANM, Bogotá D.C."
-   ]
-  },
-  "ANT": {
-   "codigo_sigep": "08116",
-   "nit_ita": "900948953",
-   "atribuciones_datos_abiertos": [
-    "Agencia Nacional de Tierras - ANT, Bogotá D.C."
-   ]
-  },
-  "Aerocivil": {
-   "codigo_sigep": "05937",
-   "nit_ita": "899999059",
-   "atribuciones_datos_abiertos": [
-    "Unidad Administrativa Especial de Aeronáutica Civil - AEROCIVIL, Bogotá D.C.",
-    "Unidad Administrativa Especial de Aeronáutica Civil - Aerocivil"
-   ]
-  },
-  "Transmilenio": {
-   "codigo_sigep": "04212",
-   "nit_ita": "830063506",
-   "atribuciones_datos_abiertos": []
-  },
-  "Universidad Nacional": {
-   "codigo_sigep": "00356",
-   "nit_ita": "8999990633",
-   "atribuciones_datos_abiertos": [
-    "Universidad Nacional de Colombia, Bogotá D.C."
-   ]
-  },
-  "Alcaldía Medellín": {
-   "codigo_sigep": "00426",
-   "nit_ita": "890905211",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Medellín, Antioquia"
-   ]
-  },
-  "Gobernación Antioquia": {
-   "codigo_sigep": "04391",
-   "nit_ita": "890900286",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Antioquia",
-    "Gobernación de Antioquia, Antioquia"
-   ]
-  },
-  "EPM": {
-   "codigo_sigep": "04256",
-   "nit_ita": "890904996",
-   "atribuciones_datos_abiertos": [
-    "Empresas Públicas de Medellín"
-   ]
-  },
-  "Metro Medellín": {
-   "codigo_sigep": "04231",
-   "nit_ita": null,
-   "atribuciones_datos_abiertos": []
-  },
-  "UdeAntioquia": {
-   "codigo_sigep": "06228",
-   "nit_ita": "890980040",
-   "atribuciones_datos_abiertos": []
-  },
-  "Alcaldía Cali": {
-   "codigo_sigep": "00485",
-   "nit_ita": "890399011",
-   "atribuciones_datos_abiertos": []
-  },
-  "Gobernación Valle": {
-   "codigo_sigep": "04420",
-   "nit_ita": "890399029",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Valle del Cauca, Valle del Cauca",
-    "Gobernación del Valle del Cauca"
-   ]
-  },
-  "Alcaldía Barranquilla": {
-   "codigo_sigep": "00039",
-   "nit_ita": "890102018",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía Distrital de Barranquilla, Atlántico"
-   ]
-  },
-  "Gobernación Atlántico": {
-   "codigo_sigep": "04402",
-   "nit_ita": "890102006",
-   "atribuciones_datos_abiertos": [
-    "Gobernación del Atlántico, Atlántico"
-   ]
-  },
-  "Alcaldía Cartagena": {
-   "codigo_sigep": "00339",
-   "nit_ita": "890480184",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía Distrital de Cartagena de Indias, Bolivar"
-   ]
-  },
-  "Gobernación Bolívar": {
-   "codigo_sigep": "04392",
-   "nit_ita": "890480059",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Bolívar, Bolívar"
-   ]
-  },
-  "Alcaldía Bucaramanga": {
-   "codigo_sigep": "00152",
-   "nit_ita": "8902012220",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Bucaramanga, Santander"
-   ]
-  },
-  "Gobernación Santander": {
-   "codigo_sigep": "04418",
-   "nit_ita": "890201235",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Santander, Santander"
-   ]
-  },
-  "Alcaldía Pasto": {
-   "codigo_sigep": "00477",
-   "nit_ita": "891280000",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Pasto, Nariño"
-   ]
-  },
-  "Gobernación Nariño": {
-   "codigo_sigep": "04398",
-   "nit_ita": "800103923",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Nariño",
-    "Gobernación de Nariño, Nariño"
-   ]
-  },
-  "Alcaldía Pereira": {
-   "codigo_sigep": "00445",
-   "nit_ita": "891480030",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Pereira, Risaralda"
-   ]
-  },
-  "Gobernación Risaralda": {
-   "codigo_sigep": "04417",
-   "nit_ita": "891480085",
-   "atribuciones_datos_abiertos": [
-    "Gobernacion de Risaralda",
-    "Gobernación de Risaralda, Risaralda"
-   ]
-  },
-  "Alcaldía Manizales": {
-   "codigo_sigep": "00423",
-   "nit_ita": "890801053",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Manizales, Caldas"
-   ]
-  },
-  "Gobernación Caldas": {
-   "codigo_sigep": "04394",
-   "nit_ita": "890801052",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Caldas, Caldas"
-   ]
-  },
-  "Alcaldía Armenia": {
-   "codigo_sigep": "04834",
-   "nit_ita": "890000464",
-   "atribuciones_datos_abiertos": [
-    "ALCALDIA DE ARMENIA",
-    "Alcaldía de Armenia, Quindío"
-   ]
-  },
-  "Gobernación Quindío": {
-   "codigo_sigep": "04416",
-   "nit_ita": "890001639",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Quindío, Quindío"
-   ]
-  },
-  "Alcaldía Ibagué": {
-   "codigo_sigep": "00407",
-   "nit_ita": "800113389",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Ibagué, Tolima"
-   ]
-  },
-  "Gobernación Tolima": {
-   "codigo_sigep": "04419",
-   "nit_ita": "8001136727",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Tolima, Tolima",
-    "Gobernación del Tolima"
-   ]
-  },
-  "Alcaldía Neiva": {
-   "codigo_sigep": "00804",
-   "nit_ita": "891180009",
-   "atribuciones_datos_abiertos": [
-    "Alcaldia de Neiva",
-    "Alcaldía de Neiva, Huila"
-   ]
-  },
-  "Gobernación Huila": {
-   "codigo_sigep": "04411",
-   "nit_ita": "800103913",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Huila, Huila"
-   ]
-  },
-  "Alcaldía Villavicencio": {
-   "codigo_sigep": "01267",
-   "nit_ita": "892099324",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Villavicencio, Meta"
-   ]
-  },
-  "Gobernación Meta": {
-   "codigo_sigep": "04413",
-   "nit_ita": "892000148",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Meta, Meta"
-   ]
-  },
-  "Alcaldía Santa Marta": {
-   "codigo_sigep": "00043",
-   "nit_ita": "891780009",
-   "atribuciones_datos_abiertos": []
-  },
-  "Gobernación Magdalena": {
-   "codigo_sigep": "04412",
-   "nit_ita": "800103920",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Magdalena, Magdalena"
-   ]
-  },
-  "Alcaldía Valledupar": {
-   "codigo_sigep": "00504",
-   "nit_ita": "8000989118",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Valledupar, Cesar"
-   ]
-  },
-  "Gobernación Cesar": {
-   "codigo_sigep": "04406",
-   "nit_ita": "892399999",
-   "atribuciones_datos_abiertos": [
-    "Gobernación del Cesar, Cesar"
-   ]
-  },
-  "Alcaldía Riohacha": {
-   "codigo_sigep": "00464",
-   "nit_ita": "892115007",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía Distrital de Riohacha, La Guajira"
-   ]
-  },
-  "Gobernación Guajira": {
-   "codigo_sigep": "04397",
-   "nit_ita": "892115015",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de La Guajira, La Guajira"
-   ]
-  },
-  "Alcaldía Sincelejo": {
-   "codigo_sigep": "01126",
-   "nit_ita": "800104062",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Sincelejo, Sucre"
-   ]
-  },
-  "Gobernación Sucre": {
-   "codigo_sigep": "04399",
-   "nit_ita": "892280021",
-   "atribuciones_datos_abiertos": [
-    "Gobernacion de Sucre",
-    "Gobernación de Sucre",
-    "Gobernación de Sucre, Sucre"
-   ]
-  },
-  "Alcaldía Montería": {
-   "codigo_sigep": "00431",
-   "nit_ita": "800096734",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Montería, Córdoba"
-   ]
-  },
-  "Gobernación Córdoba": {
-   "codigo_sigep": "04395",
-   "nit_ita": "800103935",
-   "atribuciones_datos_abiertos": []
-  },
-  "Alcaldía Tunja": {
-   "codigo_sigep": "01210",
-   "nit_ita": "891800846",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Tunja, Boyacá"
-   ]
-  },
-  "Gobernación Boyacá": {
-   "codigo_sigep": "04393",
-   "nit_ita": "891800498",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Boyacá",
-    "Gobernación de Boyacá, Boyacá"
-   ]
-  },
-  "Alcaldía Yopal": {
-   "codigo_sigep": "00510",
-   "nit_ita": "8918550177",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Yopal, Casanare"
-   ]
-  },
-  "Gobernación Casanare": {
-   "codigo_sigep": "04404",
-   "nit_ita": "892099216",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Casanare, Casanare"
-   ]
-  },
-  "Alcaldía Quibdó": {
-   "codigo_sigep": "00948",
-   "nit_ita": "891680011",
-   "atribuciones_datos_abiertos": []
-  },
-  "Gobernación Chocó": {
-   "codigo_sigep": "04408",
-   "nit_ita": "8916800103",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Chocó, Chocó"
-   ]
-  },
-  "Alcaldía Cúcuta": {
-   "codigo_sigep": "01033",
-   "nit_ita": "890501434",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de San José de Cucuta, Norte de Santander",
-    "Alcaldía de San José de Cúcuta, Norte de Santander"
-   ]
-  },
-  "Gobernación NSantander": {
-   "codigo_sigep": "04414",
-   "nit_ita": "800103927",
-   "atribuciones_datos_abiertos": [
-    "Gobernación de Norte De Santander, Norte de Santa",
-    "Gobernación de Norte de Santander, Norte de Santander"
-   ]
-  },
-  "Alcaldía Popayán": {
-   "codigo_sigep": "00450",
-   "nit_ita": "891580006",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Popayán, Cauca"
-   ]
-  },
-  "Gobernación Cauca": {
-   "codigo_sigep": "04405",
-   "nit_ita": "891580016",
-   "atribuciones_datos_abiertos": []
-  },
-  "Alcaldía Florencia": {
-   "codigo_sigep": "00579",
-   "nit_ita": "800095728",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Florencia",
-    "Alcaldía de Florencia, Caquetá"
-   ]
-  },
-  "Alcaldía Arauca": {
-   "codigo_sigep": "00100",
-   "nit_ita": "800102504",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Arauca, Arauca"
-   ]
-  },
-  "Alcaldía Leticia": {
-   "codigo_sigep": "00722",
-   "nit_ita": "899999302",
-   "atribuciones_datos_abiertos": [
-    "Alcaldía de Leticia, Amazonas"
-   ]
-  },
-  "Alcaldía Mocoa": {
-   "codigo_sigep": "08068",
-   "nit_ita": "800102891",
-   "atribuciones_datos_abiertos": []
-  },
-  "Alcaldía San Andrés": {
-   "codigo_sigep": null,
-   "nit_ita": null,
-   "atribuciones_datos_abiertos": []
-  },
-  "U. Nacional Sede Manizales": {
-   "codigo_sigep": null,
-   "nit_ita": null,
-   "atribuciones_datos_abiertos": []
-  },
-  "U. del Cauca": {
-   "codigo_sigep": "00355",
-   "nit_ita": "8915003192",
-   "atribuciones_datos_abiertos": [
-    "Universidad del Cauca, Cauca"
-   ]
-  },
-  "U. de Nariño": {
-   "codigo_sigep": "06234",
-   "nit_ita": "800118954",
-   "atribuciones_datos_abiertos": [
-    "Universidad de Nariño"
-   ]
-  },
-  "U. del Tolima": {
-   "codigo_sigep": "06241",
-   "nit_ita": "8907006407",
-   "atribuciones_datos_abiertos": [
-    "Universidad del Tolima",
-    "Universidad del Tolima, Tolima"
-   ]
-  },
-  "U. Tecnológica de Pereira": {
-   "codigo_sigep": "00364",
-   "nit_ita": "891480035",
-   "atribuciones_datos_abiertos": [
-    "Universidad Tecnológica de Pereira, Risaralda"
-   ]
-  },
-  "U. de Córdoba": {
-   "codigo_sigep": "00357",
-   "nit_ita": "8910800313",
-   "atribuciones_datos_abiertos": [
-    "Universidad de Córdoba, Córdoba"
-   ]
-  },
-  "U. del Quindío": {
-   "codigo_sigep": "06240",
-   "nit_ita": "890000432",
-   "atribuciones_datos_abiertos": [
-    "Universidad del Quindio",
-    "Universidad del Quindío, Quindío"
-   ]
-  },
-  "U. Surcolombiana": {
-   "codigo_sigep": "00361",
-   "nit_ita": "8911800842",
-   "atribuciones_datos_abiertos": []
-  },
-  "U. Francisco de Paula": {
-   "codigo_sigep": "06244",
-   "nit_ita": "8905006226",
-   "atribuciones_datos_abiertos": [
-    "Universidad Francisco de Paula Santander, Norte de Santander"
-   ]
-  },
-  "U. del Magdalena": {
-   "codigo_sigep": "06238",
-   "nit_ita": "891780111",
-   "atribuciones_datos_abiertos": [
-    "Universidad del Magdalena, Magdalena"
-   ]
-  },
-  "U. de Sucre": {
-   "codigo_sigep": "06236",
-   "nit_ita": "892200323",
-   "atribuciones_datos_abiertos": [
-    "Universidad de Sucre",
-    "Universidad de Sucre, Sucre"
-   ]
-  },
-  "U. de la Guajira": {
-   "codigo_sigep": "06232",
-   "nit_ita": "892115029",
-   "atribuciones_datos_abiertos": [
-    "Universidad de La Guajira, La Guajira"
-   ]
-  },
-  "U. del Chocó": {
-   "codigo_sigep": "00362",
-   "nit_ita": null,
-   "atribuciones_datos_abiertos": []
-  },
-  "U. de los Llanos": {
-   "codigo_sigep": "00360",
-   "nit_ita": "892000757",
-   "atribuciones_datos_abiertos": [
-    "Universidad de los Llanos, Meta"
-   ]
-  },
-  "U. de Cartagena": {
-   "codigo_sigep": "06229",
-   "nit_ita": "890480123",
-   "atribuciones_datos_abiertos": [
-    "Universidad de Cartagena, Bolívar"
-   ]
-  },
-  "IDEAM": {
-   "codigo_sigep": "05295",
-   "nit_ita": "830000602",
-   "atribuciones_datos_abiertos": [
-    "Instituto de Hidrología, Meteorología y Estudios Ambientales - IDEAM, Bogotá D.C."
-   ]
-  },
-  "Humboldt": {
-   "codigo_sigep": "06396",
-   "nit_ita": "820000142",
-   "atribuciones_datos_abiertos": []
-  },
-  "ANLA": {
-   "codigo_sigep": "08020",
-   "nit_ita": "900467239",
-   "atribuciones_datos_abiertos": [
-    "Autoridad Nacional de Licencias Ambientales - ANLA, Bogotá D.C."
-   ]
-  },
-  "DNP - Planeación": {
-   "codigo_sigep": "00021",
-   "nit_ita": "899999011",
-   "atribuciones_datos_abiertos": [
-    "Departamento Nacional de Planeación - DNP, Bogotá D.C."
-   ]
-  },
-  "CGR - Contraloría": {
-   "codigo_sigep": "00896",
-   "nit_ita": "899999067",
-   "atribuciones_datos_abiertos": [
-    "Contraloría General de la República, Bogotá D.C."
-   ]
-  },
-  "PGN - Procuraduría": {
-   "codigo_sigep": "00878",
-   "nit_ita": "899999119",
-   "atribuciones_datos_abiertos": [
-    "Procuraduría General de la Nación - PGN, Bogotá D.C."
-   ]
-  },
-  "FGN - Fiscalía": {
-   "codigo_sigep": "06194",
-   "nit_ita": "800152783",
-   "atribuciones_datos_abiertos": [
-    "Fiscalía General de la Nación",
-    "Fiscalía General de la Nación, Bogotá D.C."
-   ]
-  },
-  "Archivo General": {
-   "codigo_sigep": "00917",
-   "nit_ita": "800128835",
-   "atribuciones_datos_abiertos": [
-    "Archivo General de la Nación - AGN, Bogotá D.C."
-   ]
-  },
-  "Biblioteca Nacional": {
-   "codigo_sigep": null,
-   "nit_ita": null,
-   "atribuciones_datos_abiertos": []
-  },
-  "Museo Nacional": {
-   "codigo_sigep": null,
-   "nit_ita": null,
-   "atribuciones_datos_abiertos": []
-  },
-  "RTVC": {
-   "codigo_sigep": "06342",
-   "nit_ita": "900002583",
-   "atribuciones_datos_abiertos": [
-    "Sociedad de Radio Televisión Nacional de Colombia - RTVC, Bogotá D.C."
-   ]
-  },
-  "ETB": {
-   "codigo_sigep": null,
-   "nit_ita": "899999115",
-   "atribuciones_datos_abiertos": []
-  }
- }
+  "_nota": "Correspondencia revisada a mano entre las entidades de la plataforma y sus registros oficiales: código SIGEP (FURAG, Función Pública), NIT (ITA, Procuraduría) y nombre con que publican en datos.gov.co. null = la entidad no aparece en esa fuente. Las entidades nuevas se emparejan solas por nombre exacto.",
+  "entidades": {
+    "Presidencia de la República": {
+      "codigo_sigep": "00018",
+      "nit_ita": "899999083",
+      "atribuciones_datos_abiertos": [
+        "Departamento Administrativo de la Presidencia de La República - DAPRE, Bogotá D.C."
+      ],
+      "nit": "899999083"
+    },
+    "Ministerio de Hacienda": {
+      "codigo_sigep": "00004",
+      "nit_ita": "899999090",
+      "atribuciones_datos_abiertos": [
+        "Ministerio de Hacienda y Crédito Público - MinHacienda, Bogotá D.C."
+      ],
+      "nit": "899999090"
+    },
+    "Ministerio de Salud": {
+      "codigo_sigep": "08006",
+      "nit_ita": "900474727",
+      "atribuciones_datos_abiertos": [
+        "Ministerio de Salud y Protección Social - MinSalud, Bogotá D.C.",
+        "Ministerio de salud y protección social"
+      ],
+      "nit": "900474727"
+    },
+    "Ministerio de Justicia": {
+      "codigo_sigep": "08005",
+      "nit_ita": "900457461",
+      "atribuciones_datos_abiertos": [
+        "Ministerio de Justicia y del Derecho",
+        "Ministerio de Justicia y del derecho - MinJusticia, Bogotá D.C."
+      ],
+      "nit": "900457461"
+    },
+    "Ministerio de TIC": {
+      "codigo_sigep": "00012",
+      "nit_ita": "899999053",
+      "atribuciones_datos_abiertos": [
+        "Ministerio de Tecnologias de la Información y las Comunicaciones",
+        "Ministerio de Tecnologías de la Información y las Comunicaciones",
+        "Ministerio de Tecnologías de la Información y las Comunicaciones - MinTIC, Bogotá D.C."
+      ],
+      "nit": "899999053"
+    },
+    "Ministerio del Interior": {
+      "codigo_sigep": "08008",
+      "nit_ita": "830114475",
+      "atribuciones_datos_abiertos": [
+        "Ministerio del Interior - MinInterior, Bogotá D.C."
+      ],
+      "nit": "830114475"
+    },
+    "Ministerio de Educación": {
+      "codigo_sigep": "00011",
+      "nit_ita": "899999001",
+      "atribuciones_datos_abiertos": [
+        "Ministerio de Educación Nacional",
+        "Ministerio de Educación Nacional - MinEducación, Bogotá D.C."
+      ],
+      "nit": "899999001"
+    },
+    "Ministerio de Transporte": {
+      "codigo_sigep": "00013",
+      "nit_ita": "899999055",
+      "atribuciones_datos_abiertos": [
+        "Ministerio de Transporte - MinTransporte, Bogotá D.C."
+      ],
+      "nit": "899999055"
+    },
+    "Ministerio de Defensa": {
+      "codigo_sigep": "00005",
+      "nit_ita": "899999003",
+      "atribuciones_datos_abiertos": [
+        "Ministerio de Defensa Nacional - MinDefensa, Bogotá D.C."
+      ],
+      "nit": "899999003"
+    },
+    "Ministerio de Ambiente": {
+      "codigo_sigep": "08003",
+      "nit_ita": "8301153951",
+      "atribuciones_datos_abiertos": [
+        "Ministerio de Ambiente y Desarrollo Sostenible - MinAmbiente, Bogotá D.C."
+      ],
+      "nit": "830115395"
+    },
+    "Ministerio de Agricultura": {
+      "codigo_sigep": "00006",
+      "nit_ita": "899999028",
+      "atribuciones_datos_abiertos": [
+        "Ministerio de Agricultura y Desarrollo Rural - MADR",
+        "Ministerio de Agricultura y Desarrollo Rural - MinAgricultura, Bogotá D.C."
+      ],
+      "nit": "899999028"
+    },
+    "Ministerio de Vivienda": {
+      "codigo_sigep": "08004",
+      "nit_ita": "900463725",
+      "atribuciones_datos_abiertos": [
+        "Ministerio de Vivienda, Ciudad y Territorio - MinVivienda, Bogotá D.C."
+      ],
+      "nit": "900463725"
+    },
+    "Ministerio del Trabajo": {
+      "codigo_sigep": "08007",
+      "nit_ita": "830115226",
+      "atribuciones_datos_abiertos": [
+        "Ministerio del Trabajo - MinTrabajo, Bogotá D.C."
+      ],
+      "nit": "830115226"
+    },
+    "Ministerio de Cultura": {
+      "codigo_sigep": "00016",
+      "nit_ita": "830034348",
+      "atribuciones_datos_abiertos": [
+        "Ministerio de las Culturas, las Artes y los Saberes - MinCultura, Bogotá D.C."
+      ],
+      "nit": "830034348"
+    },
+    "Ministerio de Minas y Energía": {
+      "codigo_sigep": "00009",
+      "nit_ita": "899999022",
+      "atribuciones_datos_abiertos": [
+        "Ministerio de Minas y Energía - MinEnergía, Bogotá D.C."
+      ],
+      "nit": "899999022"
+    },
+    "Ministerio de Comercio": {
+      "codigo_sigep": "05203",
+      "nit_ita": "830115297",
+      "atribuciones_datos_abiertos": [
+        "Ministerio de Comercio, Industria y Turismo - MinCIT, Bogotá D.C."
+      ],
+      "nit": "830115297"
+    },
+    "Agencia Nacional Digital": {
+      "codigo_sigep": "08309",
+      "nit_ita": "901144049",
+      "atribuciones_datos_abiertos": [
+        "Corporación Agencia Nacional de Gobierno Digital - AND, Bogotá D.C."
+      ],
+      "nit": "901144049"
+    },
+    "Registraduría Nacional": {
+      "codigo_sigep": "05396",
+      "nit_ita": "899999040",
+      "atribuciones_datos_abiertos": [
+        "Registraduría Nacional del Estado Civil, Bogotá D.C."
+      ],
+      "nit": "899999040"
+    },
+    "DIAN": {
+      "codigo_sigep": "00870",
+      "nit_ita": "800197268",
+      "atribuciones_datos_abiertos": [
+        "Unidad Administrativa Especial Dirección de Impuestos y Aduanas Nacionales - DIAN, Bogotá D.C."
+      ],
+      "nit": "800197268"
+    },
+    "SENA": {
+      "codigo_sigep": "00347",
+      "nit_ita": "899999034",
+      "atribuciones_datos_abiertos": [
+        "Servicio Nacional de Aprendizaje - SENA, Bogotá D.C."
+      ],
+      "nit": "899999034"
+    },
+    "ICBF": {
+      "codigo_sigep": "00296",
+      "nit_ita": "899999239",
+      "atribuciones_datos_abiertos": [
+        "Instituto Colombiano de Bienestar Familiar - ICBF, Bogotá D.C."
+      ],
+      "nit": "899999239"
+    },
+    "DNP": {
+      "codigo_sigep": "00021",
+      "nit_ita": "899999011",
+      "atribuciones_datos_abiertos": [
+        "Departamento Nacional de Planeación - DNP, Bogotá D.C."
+      ],
+      "nit": "899999011"
+    },
+    "DANE": {
+      "codigo_sigep": "00020",
+      "nit_ita": "899999027",
+      "atribuciones_datos_abiertos": [
+        "Departamento Administrativo Nacional de Estadística - DANE"
+      ],
+      "nit": "899999027"
+    },
+    "INVIMA": {
+      "codigo_sigep": "00234",
+      "nit_ita": "830000167",
+      "atribuciones_datos_abiertos": [
+        "Instituto Nacional de Vigilancia de Medicamentos y Alimentos - INVIMA, Bogotá D.C."
+      ],
+      "nit": "830000167"
+    },
+    "ADRES": {
+      "codigo_sigep": "08176",
+      "nit_ita": "901037916",
+      "atribuciones_datos_abiertos": [
+        "Administradora de los Recursos del Sistema General de Seguridad Social en Salud",
+        "Administradora de los Recursos del Sistema General de Seguridad Social en Salud - ADRES, Bogotá D.C."
+      ],
+      "nit": "901037916"
+    },
+    "Superintendencia Financiera": {
+      "codigo_sigep": "06344",
+      "nit_ita": "899999057",
+      "atribuciones_datos_abiertos": [
+        "Superintendencia Financiera de Colombia - SUPERFINANCIERA, Bogotá D.C."
+      ],
+      "nit": "899999057"
+    },
+    "Superintendencia de Salud": {
+      "codigo_sigep": "00029",
+      "nit_ita": "86006218",
+      "atribuciones_datos_abiertos": [
+        "Superintendencia Nacional de Salud - SUPERSALUD, Bogotá D.C."
+      ],
+      "nit": "860062187"
+    },
+    "Superintendencia Industria": {
+      "codigo_sigep": "00031",
+      "nit_ita": "800176089",
+      "atribuciones_datos_abiertos": [
+        "Superintendencia De Industria Y Comercio - SIC, Bogotá D.C.",
+        "Superintendencia de Industria y Comercio",
+        "Superintendencia de Industria y Comercio - SIC, Bogotá D.C."
+      ],
+      "nit": "800176089"
+    },
+    "Superintendencia Sociedades": {
+      "codigo_sigep": "00030",
+      "nit_ita": "899999086",
+      "atribuciones_datos_abiertos": [
+        "Superintendencia de Sociedades - SUPERSOCIEDAdeS, Bogotá D.C."
+      ],
+      "nit": "899999086"
+    },
+    "Fiscalía General": {
+      "codigo_sigep": "06194",
+      "nit_ita": "800152783",
+      "atribuciones_datos_abiertos": [
+        "Fiscalía General de la Nación",
+        "Fiscalía General de la Nación, Bogotá D.C."
+      ],
+      "nit": "800152783"
+    },
+    "Contraloría General": {
+      "codigo_sigep": "00896",
+      "nit_ita": "899999067",
+      "atribuciones_datos_abiertos": [
+        "Contraloría General de la República, Bogotá D.C."
+      ],
+      "nit": "899999067"
+    },
+    "Procuraduría General": {
+      "codigo_sigep": "00878",
+      "nit_ita": "899999119",
+      "atribuciones_datos_abiertos": [
+        "Procuraduría General de la Nación - PGN, Bogotá D.C."
+      ],
+      "nit": "899999119"
+    },
+    "Defensoría del Pueblo": {
+      "codigo_sigep": "05794",
+      "nit_ita": "800186061",
+      "atribuciones_datos_abiertos": [
+        "Defensoría del Pueblo, Bogotá D.C."
+      ],
+      "nit": "800186061"
+    },
+    "Policía Nacional": {
+      "codigo_sigep": "08016",
+      "nit_ita": "800141397",
+      "atribuciones_datos_abiertos": [
+        "Dirección General de la Policía Nacional - DIPON, Bogotá D.C."
+      ],
+      "nit": "800141397"
+    },
+    "Ecopetrol": {
+      "codigo_sigep": null,
+      "nit_ita": "899999068",
+      "atribuciones_datos_abiertos": [
+        "ECOPETROL S.A.",
+        "Ecopetrol, Bogotá D.C."
+      ],
+      "nit": "899999068"
+    },
+    "ICETEX": {
+      "codigo_sigep": "00669",
+      "nit_ita": "899999035",
+      "atribuciones_datos_abiertos": [
+        "Instituto Colombiano de Crédito Educativo y Estudios Técnicos en el Exterior",
+        "Instituto Colombiano de Crédito Educativo y Estudios Técnicos en el Exterior - ICETEX, Bogotá D.C."
+      ],
+      "nit": "899999035"
+    },
+    "ICFES": {
+      "codigo_sigep": "00312",
+      "nit_ita": "860024301",
+      "atribuciones_datos_abiertos": [
+        "Instituto Colombiano para la Evaluación de la Educación - ICFES, Bogotá D.C."
+      ],
+      "nit": "860024301"
+    },
+    "Colpensiones": {
+      "codigo_sigep": "08000",
+      "nit_ita": "900336004",
+      "atribuciones_datos_abiertos": [
+        "Administradora Colombiana de Pensiones - COLPENSIONES, Bogotá D.C."
+      ],
+      "nit": "900336004"
+    },
+    "UGPP": {
+      "codigo_sigep": "08002",
+      "nit_ita": "900373913",
+      "atribuciones_datos_abiertos": [
+        "Unidad Administrativa Especial de Gestión Pensional y Contribuciones Parafiscales de la Protección Social - UGPP, Bogotá D.C."
+      ],
+      "nit": "900373913"
+    },
+    "ANI": {
+      "codigo_sigep": "05202",
+      "nit_ita": "830125996",
+      "atribuciones_datos_abiertos": [
+        "Agencia Nacional de Infraestructura - ANI, Bogotá D.C."
+      ],
+      "nit": "830125996"
+    },
+    "ANM": {
+      "codigo_sigep": "08024",
+      "nit_ita": "900500018",
+      "atribuciones_datos_abiertos": [
+        "Agencia Nacional de Minería - ANM, Bogotá D.C."
+      ],
+      "nit": "900500018"
+    },
+    "ANT": {
+      "codigo_sigep": "08116",
+      "nit_ita": "900948953",
+      "atribuciones_datos_abiertos": [
+        "Agencia Nacional de Tierras - ANT, Bogotá D.C."
+      ],
+      "nit": "900948953"
+    },
+    "Aerocivil": {
+      "codigo_sigep": "05937",
+      "nit_ita": "899999059",
+      "atribuciones_datos_abiertos": [
+        "Unidad Administrativa Especial de Aeronáutica Civil - AEROCIVIL, Bogotá D.C.",
+        "Unidad Administrativa Especial de Aeronáutica Civil - Aerocivil"
+      ],
+      "nit": "899999059"
+    },
+    "Transmilenio": {
+      "codigo_sigep": "04212",
+      "nit_ita": "830063506",
+      "atribuciones_datos_abiertos": [],
+      "nit": "830063506"
+    },
+    "Universidad Nacional": {
+      "codigo_sigep": "00356",
+      "nit_ita": "8999990633",
+      "atribuciones_datos_abiertos": [
+        "Universidad Nacional de Colombia, Bogotá D.C."
+      ],
+      "nit": "899999063"
+    },
+    "Alcaldía Medellín": {
+      "codigo_sigep": "00426",
+      "nit_ita": "890905211",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Medellín, Antioquia"
+      ],
+      "nit": "890905211"
+    },
+    "Gobernación Antioquia": {
+      "codigo_sigep": "04391",
+      "nit_ita": "890900286",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Antioquia",
+        "Gobernación de Antioquia, Antioquia"
+      ],
+      "nit": "890900286"
+    },
+    "EPM": {
+      "codigo_sigep": "04256",
+      "nit_ita": "890904996",
+      "atribuciones_datos_abiertos": [
+        "Empresas Públicas de Medellín"
+      ],
+      "nit": "890904996"
+    },
+    "Metro Medellín": {
+      "codigo_sigep": "04231",
+      "nit_ita": "890923668",
+      "atribuciones_datos_abiertos": [],
+      "nit": "890923668"
+    },
+    "UdeAntioquia": {
+      "codigo_sigep": "06228",
+      "nit_ita": "890980040",
+      "atribuciones_datos_abiertos": [],
+      "nit": "890980040"
+    },
+    "Alcaldía Cali": {
+      "codigo_sigep": "00485",
+      "nit_ita": "890399011",
+      "atribuciones_datos_abiertos": [],
+      "nit": "890399011"
+    },
+    "Gobernación Valle": {
+      "codigo_sigep": "04420",
+      "nit_ita": "890399029",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Valle del Cauca, Valle del Cauca",
+        "Gobernación del Valle del Cauca"
+      ],
+      "nit": "890399029"
+    },
+    "Alcaldía Barranquilla": {
+      "codigo_sigep": "00039",
+      "nit_ita": "890102018",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía Distrital de Barranquilla, Atlántico"
+      ],
+      "nit": "890102018"
+    },
+    "Gobernación Atlántico": {
+      "codigo_sigep": "04402",
+      "nit_ita": "890102006",
+      "atribuciones_datos_abiertos": [
+        "Gobernación del Atlántico, Atlántico"
+      ],
+      "nit": "890102006"
+    },
+    "Alcaldía Cartagena": {
+      "codigo_sigep": "00339",
+      "nit_ita": "890480184",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía Distrital de Cartagena de Indias, Bolivar"
+      ],
+      "nit": "890480184"
+    },
+    "Gobernación Bolívar": {
+      "codigo_sigep": "04392",
+      "nit_ita": "890480059",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Bolívar, Bolívar"
+      ],
+      "nit": "890480059"
+    },
+    "Alcaldía Bucaramanga": {
+      "codigo_sigep": "00152",
+      "nit_ita": "8902012220",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Bucaramanga, Santander"
+      ],
+      "nit": "890201222"
+    },
+    "Gobernación Santander": {
+      "codigo_sigep": "04418",
+      "nit_ita": "890201235",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Santander, Santander"
+      ],
+      "nit": "890201235"
+    },
+    "Alcaldía Pasto": {
+      "codigo_sigep": "00477",
+      "nit_ita": "891280000",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Pasto, Nariño"
+      ],
+      "nit": "891280000"
+    },
+    "Gobernación Nariño": {
+      "codigo_sigep": "04398",
+      "nit_ita": "800103923",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Nariño",
+        "Gobernación de Nariño, Nariño"
+      ],
+      "nit": "800103923"
+    },
+    "Alcaldía Pereira": {
+      "codigo_sigep": "00445",
+      "nit_ita": "891480030",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Pereira, Risaralda"
+      ],
+      "nit": "891480030"
+    },
+    "Gobernación Risaralda": {
+      "codigo_sigep": "04417",
+      "nit_ita": "891480085",
+      "atribuciones_datos_abiertos": [
+        "Gobernacion de Risaralda",
+        "Gobernación de Risaralda, Risaralda"
+      ],
+      "nit": "891480085"
+    },
+    "Alcaldía Manizales": {
+      "codigo_sigep": "00423",
+      "nit_ita": "890801053",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Manizales, Caldas"
+      ],
+      "nit": "890801053"
+    },
+    "Gobernación Caldas": {
+      "codigo_sigep": "04394",
+      "nit_ita": "890801052",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Caldas, Caldas"
+      ],
+      "nit": "890801052"
+    },
+    "Alcaldía Armenia": {
+      "codigo_sigep": "04834",
+      "nit_ita": "890000464",
+      "atribuciones_datos_abiertos": [
+        "ALCALDIA DE ARMENIA",
+        "Alcaldía de Armenia, Quindío"
+      ],
+      "nit": "890000464"
+    },
+    "Gobernación Quindío": {
+      "codigo_sigep": "04416",
+      "nit_ita": "890001639",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Quindío, Quindío"
+      ],
+      "nit": "890001639"
+    },
+    "Alcaldía Ibagué": {
+      "codigo_sigep": "00407",
+      "nit_ita": "800113389",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Ibagué, Tolima"
+      ],
+      "nit": "800113389"
+    },
+    "Gobernación Tolima": {
+      "codigo_sigep": "04419",
+      "nit_ita": "8001136727",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Tolima, Tolima",
+        "Gobernación del Tolima"
+      ],
+      "nit": "800113672"
+    },
+    "Alcaldía Neiva": {
+      "codigo_sigep": "00804",
+      "nit_ita": "891180009",
+      "atribuciones_datos_abiertos": [
+        "Alcaldia de Neiva",
+        "Alcaldía de Neiva, Huila"
+      ],
+      "nit": "891180009"
+    },
+    "Gobernación Huila": {
+      "codigo_sigep": "04411",
+      "nit_ita": "800103913",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Huila, Huila"
+      ],
+      "nit": "800103913"
+    },
+    "Alcaldía Villavicencio": {
+      "codigo_sigep": "01267",
+      "nit_ita": "892099324",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Villavicencio, Meta"
+      ],
+      "nit": "892099324"
+    },
+    "Gobernación Meta": {
+      "codigo_sigep": "04413",
+      "nit_ita": "892000148",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Meta, Meta"
+      ],
+      "nit": "892000148"
+    },
+    "Alcaldía Santa Marta": {
+      "codigo_sigep": "00043",
+      "nit_ita": "891780009",
+      "atribuciones_datos_abiertos": [],
+      "nit": "891780009"
+    },
+    "Gobernación Magdalena": {
+      "codigo_sigep": "04412",
+      "nit_ita": "800103920",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Magdalena, Magdalena"
+      ],
+      "nit": "800103920"
+    },
+    "Alcaldía Valledupar": {
+      "codigo_sigep": "00504",
+      "nit_ita": "8000989118",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Valledupar, Cesar"
+      ],
+      "nit": "800098911"
+    },
+    "Gobernación Cesar": {
+      "codigo_sigep": "04406",
+      "nit_ita": "892399999",
+      "atribuciones_datos_abiertos": [
+        "Gobernación del Cesar, Cesar"
+      ],
+      "nit": "892399999"
+    },
+    "Alcaldía Riohacha": {
+      "codigo_sigep": "00464",
+      "nit_ita": "892115007",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía Distrital de Riohacha, La Guajira"
+      ],
+      "nit": "892115007"
+    },
+    "Gobernación Guajira": {
+      "codigo_sigep": "04397",
+      "nit_ita": "892115015",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de La Guajira, La Guajira"
+      ],
+      "nit": "892115015"
+    },
+    "Alcaldía Sincelejo": {
+      "codigo_sigep": "01126",
+      "nit_ita": "800104062",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Sincelejo, Sucre"
+      ],
+      "nit": "800104062"
+    },
+    "Gobernación Sucre": {
+      "codigo_sigep": "04399",
+      "nit_ita": "892280021",
+      "atribuciones_datos_abiertos": [
+        "Gobernacion de Sucre",
+        "Gobernación de Sucre",
+        "Gobernación de Sucre, Sucre"
+      ],
+      "nit": "892280021"
+    },
+    "Alcaldía Montería": {
+      "codigo_sigep": "00431",
+      "nit_ita": "800096734",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Montería, Córdoba"
+      ],
+      "nit": "800096734"
+    },
+    "Gobernación Córdoba": {
+      "codigo_sigep": "04395",
+      "nit_ita": "800103935",
+      "atribuciones_datos_abiertos": [],
+      "nit": "800103935"
+    },
+    "Alcaldía Tunja": {
+      "codigo_sigep": "01210",
+      "nit_ita": "891800846",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Tunja, Boyacá"
+      ],
+      "nit": "891800846"
+    },
+    "Gobernación Boyacá": {
+      "codigo_sigep": "04393",
+      "nit_ita": "891800498",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Boyacá",
+        "Gobernación de Boyacá, Boyacá"
+      ],
+      "nit": "891800498"
+    },
+    "Alcaldía Yopal": {
+      "codigo_sigep": "00510",
+      "nit_ita": "8918550177",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Yopal, Casanare"
+      ],
+      "nit": "891855017"
+    },
+    "Gobernación Casanare": {
+      "codigo_sigep": "04404",
+      "nit_ita": "892099216",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Casanare, Casanare"
+      ],
+      "nit": "892099216"
+    },
+    "Alcaldía Quibdó": {
+      "codigo_sigep": "00948",
+      "nit_ita": "891680011",
+      "atribuciones_datos_abiertos": [],
+      "nit": "891680011"
+    },
+    "Gobernación Chocó": {
+      "codigo_sigep": "04408",
+      "nit_ita": "8916800103",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Chocó, Chocó"
+      ],
+      "nit": "891680010"
+    },
+    "Alcaldía Cúcuta": {
+      "codigo_sigep": "01033",
+      "nit_ita": "890501434",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de San José de Cucuta, Norte de Santander",
+        "Alcaldía de San José de Cúcuta, Norte de Santander"
+      ],
+      "nit": "890501434"
+    },
+    "Gobernación NSantander": {
+      "codigo_sigep": "04414",
+      "nit_ita": "800103927",
+      "atribuciones_datos_abiertos": [
+        "Gobernación de Norte De Santander, Norte de Santa",
+        "Gobernación de Norte de Santander, Norte de Santander"
+      ],
+      "nit": "800103927"
+    },
+    "Alcaldía Popayán": {
+      "codigo_sigep": "00450",
+      "nit_ita": "891580006",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Popayán, Cauca"
+      ],
+      "nit": "891580006"
+    },
+    "Gobernación Cauca": {
+      "codigo_sigep": "04405",
+      "nit_ita": "891580016",
+      "atribuciones_datos_abiertos": [],
+      "nit": "891580016"
+    },
+    "Alcaldía Florencia": {
+      "codigo_sigep": "00579",
+      "nit_ita": "800095728",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Florencia",
+        "Alcaldía de Florencia, Caquetá"
+      ],
+      "nit": "800095728"
+    },
+    "Alcaldía Arauca": {
+      "codigo_sigep": "00100",
+      "nit_ita": "800102504",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Arauca, Arauca"
+      ],
+      "nit": "800102504"
+    },
+    "Alcaldía Leticia": {
+      "codigo_sigep": "00722",
+      "nit_ita": "899999302",
+      "atribuciones_datos_abiertos": [
+        "Alcaldía de Leticia, Amazonas"
+      ],
+      "nit": "899999302"
+    },
+    "Alcaldía Mocoa": {
+      "codigo_sigep": "08068",
+      "nit_ita": "800102891",
+      "atribuciones_datos_abiertos": [],
+      "nit": "800102891"
+    },
+    "Alcaldía San Andrés": {
+      "codigo_sigep": null,
+      "nit_ita": null,
+      "atribuciones_datos_abiertos": [],
+      "nit": null,
+      "nit_nota": "San Andrés no tiene alcaldía: el departamento lo administra la Gobernación de San Andrés."
+    },
+    "U. Nacional Sede Manizales": {
+      "codigo_sigep": null,
+      "nit_ita": null,
+      "atribuciones_datos_abiertos": [],
+      "nit": null,
+      "nit_nota": "Sede de la Universidad Nacional: no tiene NIT propio (usa el 899999063 de la Universidad Nacional)."
+    },
+    "U. del Cauca": {
+      "codigo_sigep": "00355",
+      "nit_ita": "8915003192",
+      "atribuciones_datos_abiertos": [
+        "Universidad del Cauca, Cauca"
+      ],
+      "nit": "891500319"
+    },
+    "U. de Nariño": {
+      "codigo_sigep": "06234",
+      "nit_ita": "800118954",
+      "atribuciones_datos_abiertos": [
+        "Universidad de Nariño"
+      ],
+      "nit": "800118954"
+    },
+    "U. del Tolima": {
+      "codigo_sigep": "06241",
+      "nit_ita": "8907006407",
+      "atribuciones_datos_abiertos": [
+        "Universidad del Tolima",
+        "Universidad del Tolima, Tolima"
+      ],
+      "nit": "890700640"
+    },
+    "U. Tecnológica de Pereira": {
+      "codigo_sigep": "00364",
+      "nit_ita": "891480035",
+      "atribuciones_datos_abiertos": [
+        "Universidad Tecnológica de Pereira, Risaralda"
+      ],
+      "nit": "891480035"
+    },
+    "U. de Córdoba": {
+      "codigo_sigep": "00357",
+      "nit_ita": "8910800313",
+      "atribuciones_datos_abiertos": [
+        "Universidad de Córdoba, Córdoba"
+      ],
+      "nit": "891080031"
+    },
+    "U. del Quindío": {
+      "codigo_sigep": "06240",
+      "nit_ita": "890000432",
+      "atribuciones_datos_abiertos": [
+        "Universidad del Quindio",
+        "Universidad del Quindío, Quindío"
+      ],
+      "nit": "890000432"
+    },
+    "U. Surcolombiana": {
+      "codigo_sigep": "00361",
+      "nit_ita": "8911800842",
+      "atribuciones_datos_abiertos": [],
+      "nit": "891180084"
+    },
+    "U. Francisco de Paula": {
+      "codigo_sigep": "06244",
+      "nit_ita": "8905006226",
+      "atribuciones_datos_abiertos": [
+        "Universidad Francisco de Paula Santander, Norte de Santander"
+      ],
+      "nit": "890500622"
+    },
+    "U. del Magdalena": {
+      "codigo_sigep": "06238",
+      "nit_ita": "891780111",
+      "atribuciones_datos_abiertos": [
+        "Universidad del Magdalena, Magdalena"
+      ],
+      "nit": "891780111"
+    },
+    "U. de Sucre": {
+      "codigo_sigep": "06236",
+      "nit_ita": "892200323",
+      "atribuciones_datos_abiertos": [
+        "Universidad de Sucre",
+        "Universidad de Sucre, Sucre"
+      ],
+      "nit": "892200323"
+    },
+    "U. de la Guajira": {
+      "codigo_sigep": "06232",
+      "nit_ita": "892115029",
+      "atribuciones_datos_abiertos": [
+        "Universidad de La Guajira, La Guajira"
+      ],
+      "nit": "892115029"
+    },
+    "U. del Chocó": {
+      "codigo_sigep": "00362",
+      "nit_ita": "891680089",
+      "atribuciones_datos_abiertos": [],
+      "nit": "891680089"
+    },
+    "U. de los Llanos": {
+      "codigo_sigep": "00360",
+      "nit_ita": "892000757",
+      "atribuciones_datos_abiertos": [
+        "Universidad de los Llanos, Meta"
+      ],
+      "nit": "892000757"
+    },
+    "U. de Cartagena": {
+      "codigo_sigep": "06229",
+      "nit_ita": "890480123",
+      "atribuciones_datos_abiertos": [
+        "Universidad de Cartagena, Bolívar"
+      ],
+      "nit": "890480123"
+    },
+    "IDEAM": {
+      "codigo_sigep": "05295",
+      "nit_ita": "830000602",
+      "atribuciones_datos_abiertos": [
+        "Instituto de Hidrología, Meteorología y Estudios Ambientales - IDEAM, Bogotá D.C."
+      ],
+      "nit": "830000602"
+    },
+    "Humboldt": {
+      "codigo_sigep": "06396",
+      "nit_ita": "820000142",
+      "atribuciones_datos_abiertos": [],
+      "nit": "820000142"
+    },
+    "ANLA": {
+      "codigo_sigep": "08020",
+      "nit_ita": "900467239",
+      "atribuciones_datos_abiertos": [
+        "Autoridad Nacional de Licencias Ambientales - ANLA, Bogotá D.C."
+      ],
+      "nit": "900467239"
+    },
+    "DNP - Planeación": {
+      "codigo_sigep": "00021",
+      "nit_ita": "899999011",
+      "atribuciones_datos_abiertos": [
+        "Departamento Nacional de Planeación - DNP, Bogotá D.C."
+      ],
+      "nit": null,
+      "nit_nota": "Entidad repetida: es la misma que «DNP» (NIT 899999011)."
+    },
+    "CGR - Contraloría": {
+      "codigo_sigep": "00896",
+      "nit_ita": "899999067",
+      "atribuciones_datos_abiertos": [
+        "Contraloría General de la República, Bogotá D.C."
+      ],
+      "nit": null,
+      "nit_nota": "Entidad repetida: es la misma que «Contraloría General» (NIT 899999067)."
+    },
+    "PGN - Procuraduría": {
+      "codigo_sigep": "00878",
+      "nit_ita": "899999119",
+      "atribuciones_datos_abiertos": [
+        "Procuraduría General de la Nación - PGN, Bogotá D.C."
+      ],
+      "nit": null,
+      "nit_nota": "Entidad repetida: es la misma que «Procuraduría General» (NIT 899999119)."
+    },
+    "FGN - Fiscalía": {
+      "codigo_sigep": "06194",
+      "nit_ita": "800152783",
+      "atribuciones_datos_abiertos": [
+        "Fiscalía General de la Nación",
+        "Fiscalía General de la Nación, Bogotá D.C."
+      ],
+      "nit": null,
+      "nit_nota": "Entidad repetida: es la misma que «Fiscalía General» (NIT 800152783)."
+    },
+    "Archivo General": {
+      "codigo_sigep": "00917",
+      "nit_ita": "800128835",
+      "atribuciones_datos_abiertos": [
+        "Archivo General de la Nación - AGN, Bogotá D.C."
+      ],
+      "nit": "800128835"
+    },
+    "Biblioteca Nacional": {
+      "codigo_sigep": null,
+      "nit_ita": null,
+      "atribuciones_datos_abiertos": [],
+      "nit": null,
+      "nit_nota": "Dependencia del Ministerio de las Culturas: no tiene NIT propio."
+    },
+    "Museo Nacional": {
+      "codigo_sigep": null,
+      "nit_ita": null,
+      "atribuciones_datos_abiertos": [],
+      "nit": null,
+      "nit_nota": "Dependencia del Ministerio de las Culturas: no tiene NIT propio."
+    },
+    "RTVC": {
+      "codigo_sigep": "06342",
+      "nit_ita": "900002583",
+      "atribuciones_datos_abiertos": [
+        "Sociedad de Radio Televisión Nacional de Colombia - RTVC, Bogotá D.C."
+      ],
+      "nit": "900002583"
+    },
+    "ETB": {
+      "codigo_sigep": null,
+      "nit_ita": "899999115",
+      "atribuciones_datos_abiertos": [],
+      "nit": "899999115"
+    }
+  },
+  "_nota_nit": "«nit» es el NIT real sin dígito de verificación, tomado del ITA de la Procuraduría (dataset im79-n45d) y confirmado en SECOP II (p6dx-8zbt) cuando el ITA lo trae incompleto o no lo trae. null = la entidad no tiene NIT propio o está repetida."
 }

@@ -27,7 +27,7 @@ Resultado de la correspondencia:
 | Fuente | Entidades encontradas (de 124) | Las que no aparecen |
 |---|---|---|
 | FURAG | 118 | Ecopetrol, ETB, Museo Nacional y Biblioteca Nacional (dependen de otras entidades o no reportan al FURAG), U. Nacional Sede Manizales (es una sede, no una entidad) y «Alcaldía de San Andrés» (San Andrés no tiene alcaldía) |
-| ITA | 118 | Museo Nacional, Biblioteca Nacional, U. Nacional Sede Manizales, «Alcaldía de San Andrés», Metro de Medellín y U. Tecnológica del Chocó (Ecopetrol y ETB sí reportan al ITA) |
+| ITA | 120 | Museo Nacional, Biblioteca Nacional, U. Nacional Sede Manizales y «Alcaldía de San Andrés» (Ecopetrol y ETB sí reportan al ITA; el Metro aparece como «Empresa de Transporte Masivo del Valle de Aburrá») |
 | datos.gov.co | 103 a 107 | Entidades sin datasets atribuidos a su nombre (por ejemplo, Cali publica datasets sin atribución) |
 
 **Entidades nuevas:** cuando el administrador registra una entidad que no está en la correspondencia revisada, la plataforma busca su nombre exacto en las tres fuentes y la empareja sola (queda marcada como `automatico`). Si el nombre no coincide exactamente, no la empareja: prefiere no mostrar evidencia a mostrar la de otra entidad.
@@ -74,7 +74,16 @@ Resultado de la correspondencia:
 | Sección del PDF | `src/services/informePdf.js` (`capituloFuentes`) · `pdfExportService.js` |
 | Pruebas (sin salir a internet) | `tests/test_fuentes_oficiales.py` (8) · `src/test/fuentesOficiales.test.jsx` (5) |
 
-Se probó también una consulta real contra las tres APIs: FURAG de 118 entidades, ITA de 118 y datasets de 103, en unos 3 minutos.
+Se probó también una consulta real contra las tres APIs: FURAG de 118 entidades, ITA de 118 y datasets de 103, en unos 3 minutos. Después se agregaron el Metro de Medellín y la U. Tecnológica del Chocó al ITA (120). Del ITA se toma el **último periodo de cada entidad**: no todas reportan en el mismo año (la U. Tecnológica del Chocó tiene 2025 como último).
+
+## 5b. NIT reales de las entidades
+
+Los NIT de las entidades eran de demostración (`899999000`, `899999001`…). Ahora son los reales, sin dígito de verificación, en el campo `nit` de `app/data/fuentes_oficiales.json`:
+
+- **116 de las 124** tienen NIT real, tomado del ITA de la Procuraduría. Cuando el ITA lo trae con el dígito de verificación pegado (12 casos) se comprobó ese dígito con el algoritmo de la DIAN y se quitó. El de la Superintendencia de Salud (cortado en el ITA), el del Metro y el de la U. Tecnológica del Chocó se confirmaron en SECOP II (dataset `p6dx-8zbt`).
+- **8 quedan sin NIT** por una razón concreta: Biblioteca Nacional y Museo Nacional son dependencias del Ministerio de las Culturas; U. Nacional Sede Manizales es una sede (usa el NIT de la Universidad Nacional); San Andrés no tiene alcaldía; y DNP, Contraloría, Procuraduría y Fiscalía están **repetidas** en la lista con otro nombre («DNP - Planeación», «CGR - Contraloría», «PGN - Procuraduría», «FGN - Fiscalía»).
+- Al arrancar, el backend cambia los NIT de demostración por los reales (`corregir_nits`). No toca los NIT escritos a mano por el administrador ni los de entidades que no están en la lista revisada.
+- **GOVStake 360** copia el NIT en cada sincronización con Interoperabilidad (cada 24 horas o con el botón del administrador), así que sus actores de tipo entidad pública reciben los NIT reales sin perder valoraciones.
 
 ## 6. Lo que estas fuentes NO dicen (y lo que falta)
 
