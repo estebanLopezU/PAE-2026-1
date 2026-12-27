@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.cuestionario import instrumento as ins
 from app.database import Base, get_db
 from app.main import app
-from app.models import Actor, EncuestaStakeholder
+from app.models import Actor, EncuestaStakeholder, EncuestaActor
 from app.security import get_current_user
 
 ADMIN = {"email": "admin@prueba.co", "role": "admin", "name": "Admin"}
@@ -168,3 +168,15 @@ def test_se_pueden_evaluar_varios_actores_en_una_encuesta(api):
 def test_la_clave_de_liderazgo_asigna_un_estilo_distinto_a_cada_alternativa():
     for s in ins.SITUACIONES_LIDERAZGO:
         assert sorted(s["estilos"].values()) == ["E1", "E2", "E3", "E4"], s["numero"]
+
+
+def test_solo_quien_respondio_o_el_admin_puede_borrar_la_encuesta(api):
+    eid = api.post("/api/v1/encuestas", json=_encuesta(api.ids["presidencia"])).json()["id"]
+    api.como(LUIS)
+    assert api.delete(f"/api/v1/encuestas/{eid}").status_code == 403
+    api.como(ANA)
+    assert api.delete(f"/api/v1/encuestas/{eid}").status_code == 204
+    assert api.get("/api/v1/encuestas/mias").json()["items"] == []
+    s = api.sesion()
+    assert s.query(EncuestaActor).count() == 0  # sus evaluaciones también se borran
+    s.close()

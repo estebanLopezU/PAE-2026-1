@@ -156,7 +156,8 @@ export const GUIAS = {
     que: 'Avisa automáticamente qué actores requieren atención, para no tener que revisarlos uno por uno.',
     conforma: [
       'Reglas sobre la valoración: riesgo de conflicto alto (70 o más, crítica) o moderado (50 o más), posición desfavorable, baja participación, alta urgencia, alta frecuencia de intentos de influencia, y actores de mucho poder e influencia.',
-      'Compromisos vencidos o próximos a vencer.',
+      'Cambios entre una valoración y la siguiente: posición que empeora o mejora 20 puntos o más, riesgo de conflicto que sube 20 puntos o más, y cambio de clasificación de Mitchell (por ejemplo, de definitivo a expectante).',
+      'Compromisos vencidos que siguen abiertos (los que están por vencer aparecen en «Qué atender hoy» del Dashboard).',
       'Niveles: crítica, advertencia e información.',
     ],
     antes: `${VALORACION} Las alertas se generan solas al guardar una valoración; el botón «Revisar ahora» evalúa de nuevo a todos los actores valorados.`,
@@ -219,7 +220,7 @@ export const GUIAS = {
       'Califica todas las ramas de cada actor que agregues.',
       'Al guardar, confirma. Podrás editar tu encuesta cuando pasen 24 horas.',
     ],
-    usuario: 'Responde el cuestionario (es lo único que el rol usuario puede guardar) y edita sus propias encuestas.',
+    usuario: 'Responde el cuestionario y edita o borra sus propias encuestas (junto con «Validar la plataforma», es lo único que el rol usuario puede guardar).',
     admin: 'También puede responderlo.',
     siguiente: { ruta: '/evaluacion/resultados', texto: 'Ver los resultados' },
   },
@@ -236,11 +237,29 @@ export const GUIAS = {
     antes: 'Que al menos una persona haya respondido el cuestionario en «Evaluar actores».',
     pasos: [
       'Abre un actor para ver el detalle de cada rama.',
-      'En «Mis encuestas» ves y editas las tuyas; usa «Descargar PDF» para guardar los resultados.',
+      'En «Mis encuestas» ves, editas o borras las tuyas; usa «Descargar PDF» para guardar los resultados.',
     ],
     usuario: 'Ve resultados anónimos (sin nombres ni correos) y sus propias encuestas.',
     admin: 'Además ve «Respuestas de usuarios» con los datos personales de cada persona.',
-    siguiente: { ruta: '/evaluacion', texto: 'Responder una encuesta' },
+    siguiente: { ruta: '/validacion', texto: 'Validar la plataforma' },
+  },
+  '/validacion': {
+    titulo: 'Validar la plataforma',
+    video: 'govstake-validacion',
+    que: 'Cuestionario corto para calificar qué tan útil, clara y trazable es GOVStake 360 y cuánto aporta a la toma de decisiones: es la validación del prototipo que pide el PAE.',
+    conforma: [
+      'Los cuatro criterios del PAE (utilidad, claridad, trazabilidad y valor para decidir), con dos afirmaciones cada uno, de 1 (muy en desacuerdo) a 5 (muy de acuerdo).',
+      'La Escala de Usabilidad del Sistema (SUS): diez afirmaciones estándar que dan un puntaje de 0 a 100; 68 es el promedio de referencia.',
+      'Resultados agregados: puntaje de cada criterio (0 a 100), usabilidad y promedio por afirmación; el desglose por perfil aparece desde 3 respuestas.',
+    ],
+    antes: 'Nada: conviene haber recorrido antes las demás secciones para calificar con conocimiento.',
+    pasos: [
+      'Elige tu perfil, responde las 18 afirmaciones y autoriza el uso anónimo de tus respuestas.',
+      'Envía. Puedes volver y editar tu validación cuando quieras; en «Resultados» ves el consolidado.',
+    ],
+    usuario: 'Responde, edita o borra su propia validación (no se pide el nombre) y ve los resultados agregados.',
+    admin: 'Además ve los comentarios libres de quienes validaron.',
+    siguiente: { ruta: '/dashboard', texto: 'Volver al Dashboard' },
   },
 }
 

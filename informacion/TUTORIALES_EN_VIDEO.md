@@ -42,7 +42,7 @@ sin sonido. Cada video tiene dos partes:
 
 Al final, una tarjeta indica qué video conviene ver después.
 
-### GOVStake 360 (12 videos, `FrontendGovstacke/public/tutoriales/`)
+### GOVStake 360 (13 videos, `FrontendGovstacke/public/tutoriales/`)
 
 | Video | Sección | Duración | Paso a paso | A fondo (preguntas) |
 |---|---|---|---|---|
@@ -53,11 +53,12 @@ Al final, una tarjeta indica qué video conviene ver después.
 | `govstake-mitchell` | Mitchell | 4:49 | Tipos, código PLU, relevancia, liderazgo, sincronización | Cómo se decide el tipo · reglas de la expresión de liderazgo y su % de confianza |
 | `govstake-compromisos` | Compromisos | 4:30 | Filtros y vencidos; el administrador crea uno | Cuándo queda vencido y qué avisos genera · cómo aprende el modelo de cumplimiento |
 | `govstake-relacionamientos` | Relacionamiento | 3:20 | Bitácora; el administrador registra una mesa técnica | Qué cambia en la plataforma al registrar una interacción |
-| `govstake-alertas` | Alertas | 3:28 | Niveles, «Revisar ahora», marcar como leída | Qué valor dispara cada alerta · quién las genera y cuándo, con dos ejemplos reales |
+| `govstake-alertas` | Alertas | 4:44 | Niveles, «Revisar ahora», marcar como leída | Qué valor dispara cada alerta · **alertas por cambio** entre valoraciones (posición, riesgo, clasificación) · quién las genera y cuándo, con tres ejemplos reales (uno, «de 55 a 32») |
 | `govstake-protocolo` | Protocolo | 3:09 | Protocolo base y ajustes de la veeduría | De dónde sale el protocolo y qué valor produce cada ajuste |
 | `govstake-reportes` | Reportes | 3:11 | Resumen, recomendaciones, descargas | Qué regla produce cada recomendación |
-| `govstake-evaluar` | Evaluar actores | 5:28 | El cuestionario completo hasta guardarlo | Origen del instrumento, estilo de liderazgo, ramas, a dónde van las calificaciones |
-| `govstake-resultados` | Resultados de la evaluación | 3:24 | Promedios anónimos, ramas, «Mis encuestas» | Cómo se calculan los promedios, la clasificación y la relevancia, con el ejemplo de la Presidencia |
+| `govstake-evaluar` | Evaluar actores | 4:37 | El cuestionario completo hasta guardarlo | Origen del instrumento, estilo de liderazgo, ramas, a dónde van las calificaciones |
+| `govstake-resultados` | Resultados de la evaluación | 3:04 | Promedios anónimos, ramas, «Mis encuestas» | Cómo se calculan los promedios, la clasificación y la relevancia, con el ejemplo de la Presidencia |
+| `govstake-validacion` | Validar la plataforma | 4:00 | Perfil, las 18 afirmaciones, consentimiento, envío y resultados | Cómo se calculan los puntajes (criterios 0–100 y SUS) · quién ve las respuestas y para qué sirven |
 
 ### Interoperabilidad X-Road (7 videos, `FrontendInteroperabilidad/public/tutoriales/`)
 
@@ -78,7 +79,7 @@ reproduce en cualquier navegador.
 ### Botón «¿Preguntas?» (las dos plataformas)
 
 Abajo a la derecha de cada página, encima de la burbuja del asistente, está el botón
-**«¿Preguntas?»**. Abre un panel con las 31 preguntas a fondo (20 de GOVStake y 11 de
+**«¿Preguntas?»**. Abre un panel con las 34 preguntas a fondo (23 de GOVStake y 11 de
 Interoperabilidad), agrupadas por sección. Primero aparecen las de la sección donde está la
 persona, y un buscador filtra por palabra («alertas», «semáforo», «quién califica»…). Cada
 pregunta se despliega con:
@@ -137,8 +138,9 @@ En la primera pasada, la auditoría encontró y permitió corregir estos problem
 | Al escribir la Parte 2 contra el código se vio que el video y la guía de Relacionamiento decían que las interacciones alimentan el «índice de relacionamiento»; ese índice sale solo de la valoración | Corregidos el video y la guía: las interacciones alimentan el tiempo sin contacto (semáforo, «Qué atender hoy», señales) |
 | En Entidades la narración decía que al registrar una entidad se le asignan servicios, pero en pantalla salían 0 (solo se asignan si queda conectada) | Narración corregida y video regrabado |
 | (27 dic. 2026) La ruta de integración del Dashboard de Interoperabilidad mostraba fechas fijas ya vencidas (T2–T4 2026), y la madurez promedio contaba dos veces a las entidades reevaluadas e ignoraba el filtro por sector | Código corregido (fecha contada desde hoy; última evaluación de cada entidad) y video `interop-dashboard` regrabado con la nueva explicación |
+| (27 dic. 2026) Las alertas por **cambio** de posición, riesgo y clasificación eran un requisito del PAE sin implementar, y faltaba la validación del prototipo | Código nuevo y videos `govstake-alertas` (regrabado) y `govstake-validacion` (nuevo); `govstake-evaluar` y `govstake-resultados` regrabados para enlazar con la validación |
 
-**Resultado de la grabación final:** los 19 videos tienen video y audio y pasaron todas las
+**Resultado de la grabación final:** los 20 videos tienen video y audio y pasaron todas las
 verificaciones automáticas, sin errores ni textos faltantes. El volumen medio está entre −21,6 y
 −22,8 dB, sin saturación. También se revisaron a ojo. En la Parte 2 se comprobó, además, que cada
 cifra narrada coincide con el código y con lo que muestra la pantalla. Por ejemplo, la Alcaldía de

@@ -40,6 +40,7 @@ FUENTES = {
     "govstake-reportes": [GS_F + "Reportes.jsx", GS_B + "api/v1/endpoints/reportes.py"],
     "govstake-evaluar": [GS_F + "EvaluarActores.jsx"],
     "govstake-resultados": [GS_F + "ResultadosEvaluacion.jsx"],
+    "govstake-validacion": [GS_F + "ValidarPlataforma.jsx", GS_B + "cuestionario/validacion.py"],
     "interop-dashboard": [XR_F + "Dashboard.jsx", XR_F + "LoginPage.jsx", XR_B + "api/v1/endpoints/dashboard.py"],
     "interop-entidades": [XR_F + "Entidades.jsx", XR_B + "api/v1/endpoints/entities.py"],
     "interop-matriz": [XR_F + "MatrizServicios.jsx"],
@@ -84,7 +85,7 @@ def desactualizados() -> dict:
 def revisar(estricto: bool) -> int:
     viejos = desactualizados()
     if not viejos:
-        print("Los 19 videos están al día con sus pantallas y reglas.")
+        print(f"Los {len(FUENTES)} videos están al día con sus pantallas y reglas.")
         return 0
     for slug, rutas in viejos.items():
         lista = ", ".join(Path(r).name for r in rutas)

@@ -44,13 +44,27 @@ def _vencimientos(db: Session, actor: Actor) -> List[dict]:
     return alertas
 
 
-def sincronizar_alertas(db: Session, actor: Actor) -> int:
+def estado_para_cambios(actor: Actor):
+    """Lo que se compara entre valoraciones, o None si el actor no tiene percepcion."""
+    if _sin_percepcion(actor):
+        return None
+    v = actor.variables
+    return {
+        "posicion": v.posicion or 0,
+        "riesgo_conflicto": v.riesgo_conflicto or 0,
+        "grupo": clasificar_mitchell(v)["grupo"],
+    }
+
+
+def sincronizar_alertas(db: Session, actor: Actor, extra: List[dict] = None) -> int:
     """Crea las alertas que le faltan a un actor. No hace commit.
 
     Una alerta no se repite mientras exista otra sin leer con el mismo tipo y
-    titulo para el mismo actor.
+    titulo para el mismo actor. ``extra`` son alertas de cambio calculadas al
+    guardar una valoracion (comparando con la anterior).
     """
     generadas = [] if _sin_percepcion(actor) else evaluar_alertas(actor.variables)
+    generadas += extra or []
     generadas += _vencimientos(db, actor)
     if not generadas:
         return 0

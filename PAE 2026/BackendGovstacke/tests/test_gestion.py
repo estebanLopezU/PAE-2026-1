@@ -145,3 +145,40 @@ def test_el_reporte_no_aplica_reglas_a_los_no_valorados(api):
     for r in d["recomendaciones"]:
         if "Valorar" not in r["titulo"]:
             assert "Entidad sin valorar" not in r["actores"]
+
+
+# ---------------- Alertas por cambio entre valoraciones ----------------
+
+def _titulos(api, actor):
+    return [a["titulo"] for a in api.get("/api/v1/alertas").json()["items"] if a["actor_id"] == api.ids[actor]]
+
+
+def test_avisa_cuando_la_posicion_empeora_o_mejora(api):
+    api.put(f"/api/v1/actors/{api.ids['medios']}/variables", json={"posicion": 25})
+    assert "Su posición empeoró: de 50 a 25" in _titulos(api, "medios")
+    alerta = next(a for a in api.get("/api/v1/alertas").json()["items"] if a["titulo"].startswith("Su posición empeoró"))
+    assert alerta["nivel"] == "critical"  # quedó en zona contraria (30 o menos)
+    api.put(f"/api/v1/actors/{api.ids['medios']}/variables", json={"posicion": 70})
+    assert "Su posición mejoró: de 25 a 70" in _titulos(api, "medios")
+
+
+def test_avisa_cuando_el_riesgo_sube_y_cuando_cambia_la_clasificacion(api):
+    api.put(f"/api/v1/actors/{api.ids['medios']}/variables", json={"riesgo_conflicto": 60})
+    assert "Riesgo de conflicto en aumento: de 20 a 60" in _titulos(api, "medios")
+    api.put(f"/api/v1/actors/{api.ids['veeduria']}/variables", json={"urgencia": 10})
+    assert "Cambió de definitivo a expectante" in _titulos(api, "veeduria")
+
+
+def test_no_avisa_por_ajustes_pequenos_ni_en_la_primera_valoracion(api):
+    api.put(f"/api/v1/actors/{api.ids['medios']}/variables", json={"posicion": 40, "riesgo_conflicto": 30})
+    assert not [t for t in _titulos(api, "medios") if "empeoró" in t or "aumento" in t]
+    # El actor sin percepción no tiene valoración anterior con qué comparar.
+    api.put(f"/api/v1/actors/{api.ids['pendiente']}/variables",
+            json={"poder": 80, "legitimidad": 80, "urgencia": 80, "posicion": 10})
+    assert not [t for t in _titulos(api, "pendiente") if t.startswith(("Su posición", "Cambió de"))]
+
+
+def test_el_historial_guarda_posicion_y_riesgo(api):
+    api.put(f"/api/v1/actors/{api.ids['medios']}/variables", json={"posicion": 25})
+    eventos = api.get(f"/api/v1/actors/{api.ids['medios']}/historial").json()["eventos"]
+    assert any("Posición 25 · Riesgo 20" in e["detalle"] for e in eventos if e["tipo"] == "valoracion")

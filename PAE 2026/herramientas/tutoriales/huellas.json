@@ -5,7 +5,7 @@
   },
   "govstake-alertas": {
     "FrontendGovstacke/src/pages/Alertas.jsx": "38db67e90ea54c7ba6e6d0f8c75c342bca695339",
-    "BackendGovstacke/app/services/alertas.py": "654756f456608ca35dfdd39042b4b231e497f20e"
+    "BackendGovstacke/app/services/alertas.py": "8d7cf7b26df5318a48f4fc10855f96a9ef3059ae"
   },
   "govstake-compromisos": {
     "FrontendGovstacke/src/pages/Compromisos.jsx": "0b74aeff7646a999474ee042e806b1938203c8a8",
@@ -15,7 +15,7 @@
     "FrontendGovstacke/src/pages/Dashboard.jsx": "96cf933a3b20e102014656a735a5e0315749cabb",
     "FrontendGovstacke/src/pages/LoginPage.jsx": "f167be45b5ec7a9e3160fce6b33428a2dfae3df4",
     "BackendGovstacke/app/api/v1/endpoints/dashboard.py": "a32061a9714f363175c9c6b4daee71c9bf3253c0",
-    "BackendGovstacke/app/services/inteligencia.py": "2a79f0dc6ba676ee2e35ab26c284c0754d02a4a5"
+    "BackendGovstacke/app/services/inteligencia.py": "f03fb4a6a4274a5ce67b4318486af8fd416efe1a"
   },
   "govstake-evaluar": {
     "FrontendGovstacke/src/pages/EvaluarActores.jsx": "727da5534b0d6f4b93df708ac7e8b87abb67becb"
@@ -46,7 +46,11 @@
     "BackendGovstacke/app/api/v1/endpoints/reportes.py": "fa4925180677ee1fa20e921ca26f873d37a1a03e"
   },
   "govstake-resultados": {
-    "FrontendGovstacke/src/pages/ResultadosEvaluacion.jsx": "badb731dd9d0922944659ee542d11cf51c5aa224"
+    "FrontendGovstacke/src/pages/ResultadosEvaluacion.jsx": "959205f88acd921bd55828990370fc105aa89beb"
+  },
+  "govstake-validacion": {
+    "FrontendGovstacke/src/pages/ValidarPlataforma.jsx": "febe7e4e258df96e60dae9f2118e64030cae14a6",
+    "BackendGovstacke/app/cuestionario/validacion.py": "8d0425133b3acaf866ea6ee71357ebe60e7dc4af"
   },
   "interop-analisis-ia": {
     "FrontendInteroperabilidad/src/pages/AnalisisIA.jsx": "77ca11cd2f51d4847ce94c5ef5702612305366ac",

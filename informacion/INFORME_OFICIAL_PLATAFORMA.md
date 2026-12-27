@@ -2,7 +2,7 @@
 
 **Proyecto:** PAE-2026-1 — Suite de Gobierno Digital: Interoperabilidad X-Road, GOVStake 360 y Portal de Entrada
 **Autor:** Esteban Lopez Usma · Administración de Sistemas Informáticos
-**Fecha de corte:** 8 de diciembre de 2026
+**Fecha de corte:** 8 de diciembre de 2026 (cifras de la sección 8) · **última actualización:** 27 de diciembre de 2026
 **Estado:** en preparación. El lanzamiento oficial está previsto, pero todavía no tiene fecha.
 
 Este documento describe qué es la plataforma, qué hace cada módulo, en qué estado está hoy y qué debe cumplirse antes de lanzarla. Las cifras de la sección 8 se consultaron en la API pública de producción en la fecha de corte.
@@ -47,12 +47,12 @@ La trazabilidad entre cada requisito del PAE y el código está en `MATRIZ_TRAZA
 | Funciones de las dos plataformas | ✅ Listo | Todos los módulos descritos en las secciones 5 a 7 funcionan en producción |
 | Publicación y despliegue automático | ✅ Listo | Cada cambio aprobado se publica solo |
 | Seguridad básica (acceso, roles, auditoría) | ✅ Listo | Faltan los refuerzos de la sección 9 antes del lanzamiento |
-| Pruebas automáticas | ✅ Listo | 199 pruebas entre las dos plataformas |
-| Documentación | ✅ Listo | Manuales, metodología, seguridad y este informe |
+| Pruebas automáticas | ✅ Listo | 323 pruebas entre las dos plataformas |
+| Documentación | ✅ Listo | Manuales de las dos plataformas, informe técnico-académico, diseño, matriz de variables, protocolo e índice, plan de tratamiento de datos, presentación y este informe |
 | Datos de las entidades | 🟡 En curso | Están las 124 entidades y sus servicios; faltan los datos de detalle de cada una |
 | Historial de la red | 🟡 En curso | Se guarda una foto mensual desde diciembre de 2026 |
 | Valoración de las entidades en GOVStake 360 | ⏳ Planeado | Depende de la prueba piloto con ciudadanos |
-| Validación con usuarios reales | ⏳ Planeado | No se ha hecho todavía |
+| Validación con usuarios reales | 🟡 Instrumento listo | La sección «Validar la plataforma» mide utilidad, claridad, trazabilidad, valor para decidir y usabilidad (SUS); falta aplicarla a participantes |
 | Infraestructura de producción | ⏳ Pendiente | Hoy usa planes gratuitos, con suspensión por inactividad |
 | Conexión con fuentes oficiales | ⏳ Pendiente | Requiere autorización externa; hoy los conectores son simulados |
 
@@ -122,10 +122,12 @@ El botón **Exportar reporte plataforma** genera un PDF con portada, contenido, 
 | **Mitchell** | Clasificación de actores (definitivo, expectante, latente, no relevante) |
 | **Compromisos** | Historial de compromisos con cada actor |
 | **Relacionamientos** | Registro de interacciones |
-| **Alertas** | Avisos por cambios de posición, tensiones y riesgo de conflicto |
+| **Alertas** | Avisos por reglas sobre la valoración y por **cambios** entre una valoración y la anterior (posición o riesgo que se mueven 20 puntos o más, cambio de clasificación) |
 | **Protocolo** | Guía de participación según el tipo de actor |
 | **Reportes** | Informes para la toma de decisiones |
 | **Dashboard** | Tablero con el índice de calidad del relacionamiento |
+| **Evaluar actores y Resultados** | Cuestionario «Liderazgo y Grupos de Interés» y sus promedios anónimos (`CUESTIONARIO_STAKEHOLDERS.md`) |
+| **Validar la plataforma** | Validación del prototipo por quienes lo usan, con resultados agregados |
 
 El modelo y la clasificación se explican en `GOVSTAKE_MITCHELL.md`.
 
@@ -138,7 +140,7 @@ GOVStake 360 tiene dos grupos de actores, y conviene no confundirlos:
 
 Mientras el piloto no se realice, la plataforma muestra esas 124 entidades como «no relevante» y «en monitoreo». Es el valor de partida de un actor sin variables; **no es un resultado ni una calificación** de esas entidades, y no debe leerse ni citarse como tal.
 
-Antes del piloto quedan por definir su fecha, la muestra de ciudadanos, el instrumento de recolección y el tratamiento de los datos personales de quienes participen (sección 9).
+El instrumento de validación y el plan de tratamiento de datos ya existen (`INFORME_TECNICO_ACADEMICO_GOVSTAKE.md` §6 y `PLAN_TRATAMIENTO_DATOS.md`). Antes del piloto quedan por definir su fecha y su muestra, y obtener el aval docente del plan.
 
 ---
 
@@ -213,7 +215,7 @@ Cifras de la API pública de producción, 8 de diciembre de 2026.
 - Rotar la clave de firma de sesiones y todas las credenciales usadas durante el desarrollo.
 - Definir quiénes serán administradores y retirar las cuentas de demostración.
 - Añadir segundo factor de autenticación para administradores y revocación de sesiones.
-- Redactar la política de tratamiento de datos. Debe cubrir el registro de accesos, el nombre del administrador en los registros del análisis con IA y, sobre todo, **los datos de los ciudadanos del piloto**: finalidad, autorización de cada participante, anonimización y tiempo de conservación, conforme a la Ley 1581 de 2012.
+- Aprobar el plan de tratamiento de datos (`PLAN_TRATAMIENTO_DATOS.md`, ya redactado): finalidad, autorización de cada participante, anonimización, conservación y derechos del titular, conforme a la Ley 1581 de 2012. Falta el aval docente, el aviso de privacidad para participantes externos y automatizar el borrado al cierre. Los titulares ya pueden borrar sus propias respuestas.
 
 Detalle en `SECURITY_HARDENING.md`.
 
@@ -223,11 +225,11 @@ Detalle en `SECURITY_HARDENING.md`.
 
 | Qué | Cantidad |
 |---|---|
-| Pruebas del servicio de interoperabilidad | 71 |
-| Pruebas de la interfaz de interoperabilidad | 54 |
-| Pruebas del servicio de GOVStake 360 | 68 |
-| Pruebas de la interfaz de GOVStake 360 | 6 |
-| **Total** | **199** |
+| Pruebas del servicio de interoperabilidad | 79 |
+| Pruebas de la interfaz de interoperabilidad | 65 |
+| Pruebas del servicio de GOVStake 360 | 143 |
+| Pruebas de la interfaz de GOVStake 360 | 36 |
+| **Total** | **323** |
 
 Las pruebas corren en GitHub Actions en cada cambio (`pruebas.yml`) y un segundo flujo revisa que producción responda (`monitoreo.yml`). El Portal de Entrada no tiene pruebas automáticas.
 
@@ -239,10 +241,10 @@ Las interfaces se revisaron en escritorio y en una pantalla simulada de celular 
 
 | Línea | Requisitos | Implementados | Parciales |
 |---|---|---|---|
-| Interoperabilidad | 25 | 22 | 3 |
-| GOVStake 360 | 31 | 28 | 3 |
+| Interoperabilidad | 25 | 23 | 2 |
+| GOVStake 360 | 33 | 30 | 3 |
 
-Los parciales no son funciones faltantes sino actividades externas: el derecho de petición y las entrevistas a responsables de TI, la validación con un caso real (que cubrirá la prueba piloto) y la gestión del consentimiento de los titulares. El detalle está en las dos matrices de trazabilidad.
+Los parciales no son funciones faltantes sino actividades externas: el derecho de petición y las entrevistas a responsables de TI, aplicar la validación a participantes (el instrumento ya está en la plataforma) y el aval docente del plan de tratamiento de datos. El detalle está en las dos matrices de trazabilidad.
 
 ---
 
@@ -317,7 +319,11 @@ No hay fechas comprometidas. Las fases están en el orden recomendado, porque ca
 | Índice de toda la documentación | `00-INDICE.md` |
 | Publicación en Internet | `DEPLOY.md` |
 | Levantar el proyecto en local | `MANUAL_LEVANTAR_PROYECTO.md`, `GUIA_EJECUCION.md` |
-| Uso de la plataforma | `MANUAL-USUARIO.md` |
+| Uso de la plataforma | `MANUAL-USUARIO.md` (X-Road), `MANUAL_USUARIO_GOVSTAKE.md`, `TUTORIALES_EN_VIDEO.md` |
+| Informe técnico-académico de GOVStake 360 | `INFORME_TECNICO_ACADEMICO_GOVSTAKE.md` |
+| Diseño, variables, protocolo e índice | `DOCUMENTO_DISENO_GOVSTAKE.md`, `MATRIZ_VARIABLES_GOVSTAKE.md`, `PROTOCOLO_E_INDICE_RELACIONAMIENTO.md` |
+| Tratamiento de datos | `PLAN_TRATAMIENTO_DATOS.md` |
+| Socialización | `PRESENTACION_SOCIALIZACION_GOVSTAKE.pptx` |
 | Cálculo de la madurez | `METODOLOGIA_MADUREZ.md` |
 | Modelo de GOVStake 360 | `GOVSTAKE_MITCHELL.md` |
 | Seguridad | `SECURITY_HARDENING.md` |

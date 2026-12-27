@@ -7,8 +7,8 @@ from sqlalchemy.orm import Session
 
 from ....database import get_db
 from ....modelo import ponderar
-from ....models import Actor, ActorVariables
-from ....services.alertas import sincronizar_alertas
+from ....models import Actor, ActorVariables, alertas_por_cambio
+from ....services.alertas import estado_para_cambios, sincronizar_alertas
 from ....services.inteligencia import foto_valoracion, historial_actor
 from ....schemas import ActorCreate, ActorUpdate, ActorList
 from ....security import get_current_user, require_admin
@@ -157,6 +157,10 @@ def update_actor_variables(
     if not actor:
         raise HTTPException(status_code=404, detail="Actor no encontrado")
 
+    # Estado de la valoracion anterior, para avisar de cambios de posicion,
+    # de riesgo o de clasificacion al guardar la nueva.
+    antes = estado_para_cambios(actor)
+
     variables = actor.variables
     if not variables:
         variables = ActorVariables(actor_id=actor_id)
@@ -182,7 +186,7 @@ def update_actor_variables(
 
     db.flush()
     actor.variables = variables
-    sincronizar_alertas(db, actor)
+    sincronizar_alertas(db, actor, alertas_por_cambio(antes, estado_para_cambios(actor)))
     foto = foto_valoracion(actor, variables.evaluado_por, variables.evaluado_en)
     if foto is not None:
         db.add(foto)

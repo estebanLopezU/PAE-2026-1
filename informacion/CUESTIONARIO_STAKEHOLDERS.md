@@ -82,6 +82,7 @@ Las secciones 2 y 3 tienen el botón «Omitir esta sección».
 |---|---|---|
 | Responder el cuestionario y evaluar actores | ✅ | ✅ |
 | Ver y editar **sus propias** encuestas («Mis encuestas») | ✅ (editar cuando pasan 24 h) | ✅ |
+| **Borrar** sus propias encuestas (derecho de supresión, Ley 1581) | ✅ | ✅ (también la de un titular que lo pida) |
 | Ver **resultados anónimos**: promedios por actor y por rama, clasificación de Mitchell, relevancia, liderazgo sugerido, perfil del cargo y estilos de liderazgo agregados | ✅ | ✅ |
 | Descargar los resultados en PDF | ✅ | ✅ |
 | Ver **las respuestas de cada persona con sus datos personales** (nombre, correo, cargo, estudios, cargos, liderazgo y cada calificación) | ❌ | ✅ (pestaña «Respuestas de usuarios») |

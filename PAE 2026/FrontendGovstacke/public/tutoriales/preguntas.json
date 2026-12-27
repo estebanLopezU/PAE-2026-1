@@ -36,8 +36,21 @@
     "Frecuencia de intentos de influencia **80 o más** → informativa",
     "Compromiso abierto con el plazo vencido → crítica «Compromiso vencido»"
    ],
-   "inicio": 101.0,
-   "fin": 140.7
+   "inicio": 109.0,
+   "fin": 148.7
+  },
+  {
+   "pregunta": "¿Cómo avisa la plataforma cuando un actor cambia?",
+   "puntos": [
+    "Al guardar una valoración se compara con la **anterior** del mismo actor",
+    "Posición que **baja 20 puntos o más** → «Su posición empeoró» · crítica si queda en 30 o menos",
+    "Posición que **sube 20 puntos o más** → informativa «Su posición mejoró»",
+    "Riesgo de conflicto que **sube 20 puntos o más** → «Riesgo de conflicto en aumento»",
+    "Cambio de clasificación de Mitchell → informativa «Cambió de definitivo a expectante»…",
+    "El título lleva los valores (de 55 a 32) y el historial del actor guarda posición y riesgo"
+   ],
+   "inicio": 148.7,
+   "fin": 207.3
   },
   {
    "pregunta": "¿Quién genera las alertas y cuándo?",
@@ -48,8 +61,8 @@
     "No se repiten: mientras haya una igual sin leer, no se crea otra",
     "Marcarla como leída solo la saca de pendientes: si la causa sigue, puede volver en la próxima revisión"
    ],
-   "inicio": 140.7,
-   "fin": 200.7
+   "inicio": 207.3,
+   "fin": 276.6
   }
  ],
  "govstake-compromisos": [
@@ -142,8 +155,8 @@
     "Tus calificaciones **no cambian** la valoración del administrador, ni la matriz ni las alertas: van a «Resultados»",
     "Puedes editarla cuando pasen 24 horas desde que la guardaste"
    ],
-   "inicio": 237.6,
-   "fin": 320.8
+   "inicio": 197.3,
+   "fin": 269.5
   }
  ],
  "govstake-fundamentos": [
@@ -274,8 +287,33 @@
     "Datos demográficos solo con 3 encuestas o más · el usuario nunca ve nombres ni correos",
     "Es una medición **aparte** de la valoración del administrador: sirve para compararlas"
    ],
-   "inicio": 115.2,
-   "fin": 195.3
+   "inicio": 107.9,
+   "fin": 174.7
+  }
+ ],
+ "govstake-validacion": [
+  {
+   "pregunta": "¿Cómo se calculan los puntajes de la validación?",
+   "puntos": [
+    "Cada criterio del PAE: promedio de sus 2 afirmaciones (1 a 5)",
+    "= Criterio (0 a 100) = (promedio − 1) ÷ 4 × 100   · un 4 en todo da **75**",
+    "= SUS = (Σ impares − 1) + (Σ 5 − pares) × 2,5   · ítems pares en negativo",
+    "Lectura SUS: **68** es el promedio de referencia · 72 buena · 85 excelente",
+    "Resultados = promedio de todas las personas que validaron"
+   ],
+   "inicio": 141.8,
+   "fin": 195.9
+  },
+  {
+   "pregunta": "¿Quién ve las respuestas y para qué sirven?",
+   "puntos": [
+    "Una validación por cuenta, editable · no se guarda el nombre",
+    "Desglose por perfil solo con **3 respuestas o más**, para que nadie sea reconocible",
+    "Comentarios libres: solo el administrador",
+    "Sirve para el objetivo 4 del PAE: validar el prototipo con quienes lo usan"
+   ],
+   "inicio": 195.9,
+   "fin": 231.5
   }
  ]
 }

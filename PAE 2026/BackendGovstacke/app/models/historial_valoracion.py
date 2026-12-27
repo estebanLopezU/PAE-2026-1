@@ -18,6 +18,7 @@ class HistorialValoracion(Base):
     legitimidad = Column(Float, default=0)
     urgencia = Column(Float, default=0)
     riesgo_conflicto = Column(Float, default=0)
+    posicion = Column(Float, nullable=True)            # 0=oposición, 100=apoyo (fotos antiguas: vacía)
     grupo = Column(String(30), nullable=False)          # definitivo | expectante | latente | no_relevante
     tipo_mitchell = Column(String(50), nullable=True)
     relevancia = Column(Float, default=0)               # 0-100

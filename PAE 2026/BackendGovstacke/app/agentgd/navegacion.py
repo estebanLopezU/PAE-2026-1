@@ -33,6 +33,9 @@ RUTAS = {
     "/alertas": "Alertas",
     "/protocolo": "Protocolo de relacionamiento",
     "/reportes": "Reportes",
+    "/evaluacion": "Evaluar actores (cuestionario)",
+    "/evaluacion/resultados": "Resultados de la evaluacion",
+    "/validacion": "Validar la plataforma",
 }
 
 
@@ -56,6 +59,12 @@ DESTINOS = {
     "alertas": "/alertas",
     "protocolo": "/protocolo",
     "reportes": "/reportes",
+    "evaluacion": "/evaluacion",
+    "cuestionario": "/evaluacion",
+    "encuesta": "/evaluacion",
+    "resultados": "/evaluacion/resultados",
+    "validacion": "/validacion",
+    "validar": "/validacion",
 }
 
 
@@ -222,6 +231,27 @@ PAGINAS: Dict[str, Dict[str, object]] = {
         "como_leerlo": "Los reportes usan los mismos indices que el dashboard.",
         "preguntas": ["Que reportes puedo descargar"],
         "guia": ["Descarga el reporte de la matriz para llevarlo a una mesa de trabajo."],
+    },
+    "/evaluacion": {
+        "titulo": "Evaluar actores",
+        "que_muestra": "Cuestionario Liderazgo y Grupos de Interes: cada persona evalua uno o varios actores por rama.",
+        "como_leerlo": "Las respuestas se promedian en Resultados; se editan pasadas 24 horas y se pueden borrar.",
+        "preguntas": ["Como respondo el cuestionario de actores"],
+        "guia": ["Elige los actores, valora cada rama de 0 a 3 y autoriza el uso de tus datos."],
+    },
+    "/evaluacion/resultados": {
+        "titulo": "Resultados de la evaluacion",
+        "que_muestra": "Promedio de todas las encuestas por actor, con su clasificacion de Mitchell.",
+        "como_leerlo": "Es anonimo; los datos demograficos aparecen desde 3 encuestas.",
+        "preguntas": ["Que actores salen mas relevantes en la encuesta"],
+        "guia": ["Compara la percepcion colectiva con la valoracion del lider."],
+    },
+    "/validacion": {
+        "titulo": "Validar la plataforma",
+        "que_muestra": "18 afirmaciones de 1 a 5: utilidad, claridad, trazabilidad, valor para decidir y usabilidad SUS.",
+        "como_leerlo": "Cada criterio va de 0 a 100; en SUS, 68 es el promedio de referencia.",
+        "preguntas": ["Como se calcula el puntaje de usabilidad"],
+        "guia": ["Recorre antes las demas secciones y luego responde; puedes editar o borrar tu validacion."],
     },
 }
 

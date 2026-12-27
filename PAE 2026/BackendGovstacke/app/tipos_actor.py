@@ -54,7 +54,7 @@ TIPOS_ACTOR: List[Dict[str, object]] = [
         "clave": "servidor_publico",
         "nombre": "Servidores públicos",
         "protocolo": "servidor_publico",
-        "alias": ["servidores_publicos", "funcionario"],
+        "alias": ["servidores_publicos", "funcionario", "contratista", "contratistas"],
     },
     {
         "clave": "empresa",
@@ -102,7 +102,7 @@ TIPOS_ACTOR: List[Dict[str, object]] = [
         "clave": "entidad_publica",
         "nombre": "Entidad pública (sincronizada)",
         "protocolo": "entidad_publica",
-        "alias": ["entidades_publicas", "sincronizada"],
+        "alias": ["entidades_publicas", "sincronizada", "gobierno_nacional"],
     },
 ]
 

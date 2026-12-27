@@ -14,6 +14,7 @@ from .endpoints import (
     modelo,
     public,
     encuestas,
+    validacion,
 )
 
 api_router = APIRouter()
@@ -31,4 +32,5 @@ api_router.include_router(sincronizaciones.router, prefix="/sincronizaciones", t
 api_router.include_router(agentgd.router, prefix="/agentgd", tags=["AgentGD"])
 api_router.include_router(modelo.router, prefix="/modelo", tags=["Modelo teórico"])
 api_router.include_router(public.router, prefix="/public", tags=["API publica (sin login)"])
+api_router.include_router(validacion.router, prefix="/validacion", tags=["Validación de la plataforma"])
 api_router.include_router(encuestas.router, prefix="/encuestas", tags=["Cuestionario de stakeholders"])

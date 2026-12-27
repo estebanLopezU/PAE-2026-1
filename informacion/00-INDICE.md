@@ -18,13 +18,20 @@ Enlace rápido a la versión desplegada: **https://pae-portal.vercel.app** · De
 | **05** | `GUIA_EJECUCION.md` | **Guía de ejecución detallada** de la suite (arquitectura de servicios, requisitos, instalación, verificación) |
 | **06** | `INFORME_PRACTICA_ACADEMICA.md` | **Informe académico** del PAE (mayo de 2026): metodología, hallazgos, conclusiones y evidencias, con anexos de las extensiones posteriores |
 | **07** | `articulo_xroad_12p.tex` · `articulo_xroad_12p.pdf` | **Artículo de investigación** (en inglés, 12 páginas, formato LNCS): fuente LaTeX y su PDF. Es la única versión del artículo |
-| **08** | `MATRIZ_TRAZABILIDAD_GOVSTAKE.md` | **Trazabilidad PAE → código** de GOVStake 360 (requisitos G1–G22 y su implementación) |
+| **08** | `MATRIZ_TRAZABILIDAD_GOVSTAKE.md` | **Trazabilidad PAE → código** de GOVStake 360 (requisitos G1–G36 y su implementación) |
 | **09** | `MATRIZ_TRAZABILIDAD_INTEROPERABILIDAD.md` | **Trazabilidad PAE → código** de Interoperabilidad X-Road (requisitos R1+ y su implementación) |
 | **10** | `SECURITY_HARDENING.md` | **Seguridad y endurecimiento** (JWT, roles, rate limiting, auditoría) de ambos microservicios |
 | **11** | `INFORME_OFICIAL_PLATAFORMA.md` | **Informe oficial** de toda la plataforma y del proyecto: qué hace cada módulo, preparación para el lanzamiento, estado de los datos, prueba piloto con ciudadanos, seguridad, riesgos y camino al lanzamiento |
 | **12** | `METODOLOGIA_MADUREZ.md` | **Evaluación de madurez**: origen en el modelo de MinTIC, los cuatro dominios y cómo se calcula la estimación automática |
-| **13** | `CUESTIONARIO_STAKEHOLDERS.md` | **Cuestionario «Liderazgo y Grupos de Interés»** de GOVStake 360: cómo se responde, ramas por actor, qué ve el usuario y qué ve el administrador, promedios, refresco cada 5 minutos, edición a las 24 h y correo |
-| **14** | `TUTORIALES_EN_VIDEO.md` | **Guías de uso, 19 video tutoriales narrados con «Parte 2 · A fondo» y el botón «¿Preguntas?»** (31 preguntas con respuesta en video): qué explica cada uno, cómo se grabaron y la auditoría |
+| **13** | `CUESTIONARIO_STAKEHOLDERS.md` | **Cuestionario «Liderazgo y Grupos de Interés»** de GOVStake 360: cómo se responde, ramas por actor, qué ve el usuario y qué ve el administrador, promedios, refresco cada 5 minutos, edición a las 24 h, borrado y correo |
+| **14** | `TUTORIALES_EN_VIDEO.md` | **Guías de uso, 20 video tutoriales narrados con «Parte 2 · A fondo» y el botón «¿Preguntas?»** (34 preguntas con respuesta en video): qué explica cada uno, cómo se grabaron y la auditoría |
+| **15** | `INFORME_TECNICO_ACADEMICO_GOVSTAKE.md` | **Informe técnico-académico de GOVStake 360**: objetivos y cumplimiento, marco conceptual, metodología, resultados, caso piloto, validación, ética, limitaciones |
+| **16** | `MANUAL_USUARIO_GOVSTAKE.md` | **Manual de usuario de GOVStake 360**: roles, orden recomendado y cada sección |
+| **17** | `DOCUMENTO_DISENO_GOVSTAKE.md` | **Documento de diseño**: arquitectura, modelo de datos, flujos y experiencia de usuario |
+| **18** | `MATRIZ_VARIABLES_GOVSTAKE.md` | **Matriz de variables**: las 12 variables, dónde se usa cada una y los criterios de clasificación |
+| **19** | `PROTOCOLO_E_INDICE_RELACIONAMIENTO.md` | **Protocolo de participación e índice de calidad del relacionamiento**, como documento transferible |
+| **20** | `PLAN_TRATAMIENTO_DATOS.md` | **Plan de tratamiento de datos y protocolo ético** (Ley 1581): datos, principios, IA y protocolo del piloto |
+| **21** | `PRESENTACION_SOCIALIZACION_GOVSTAKE.pptx` | **Presentación de socialización** (12 diapositivas, con notas del orador) |
 | **—** | `GOVSTAKE_MITCHELL.md` | Modelo de stakeholders y clasificación de GOVStake 360 |
 | **—** | `ACCESO_API_COMPANERO.md` | Acceso de solo lectura a las API para un tercero |
 | **—** | `PLAN_AGENTGD.md` · `PLAN_TEORIA_GOVSTAKE_360.md` | Planes de trabajo ya ejecutados; se conservan como registro |

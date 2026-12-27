@@ -25,6 +25,19 @@ def sesion(rol):
             "govstake_current_user": json.dumps({"id": u["email"], "email": u["email"], "name": u["name"], "role": u["role"]})}
 
 
+def revalorar(nombre, cambios):
+    """Guarda una nueva valoración de un actor en la copia local (para mostrar una alerta por cambio)."""
+    tok = sesion("admin")["govstake_access_token"]
+    def pedir(metodo, ruta, cuerpo=None):
+        r = urllib.request.Request(API + ruta, method=metodo, data=json.dumps(cuerpo).encode() if cuerpo is not None else None,
+                                   headers={"Content-Type": "application/json", "Authorization": f"Bearer {tok}"})
+        return json.loads(urllib.request.urlopen(r).read() or b"null")
+    actores = pedir("GET", "/actors?limit=200")
+    actores = actores.get("items", actores) if isinstance(actores, dict) else actores
+    actor = next(a for a in actores if a["nombre"] == nombre)
+    pedir("PUT", f"/actors/{actor['id']}/variables", cambios)
+
+
 GUIA = "section.gs-guia"
 ENTENDIDO = "button:has-text('Entendido, plegar guía')"
 
@@ -254,13 +267,14 @@ async def relacionamientos(t):
 
 
 async def alertas(t):
+    revalorar("Medios regionales de Boyacá", {"posicion": 32})  # 55 -> 32: alerta por cambio de posición
     await t.ir("/alertas")
     await t.portada("Explicación paso a paso de Alertas", "Qué actores requieren atención", PLAT,
                     "Explicación paso a paso de la sección Alertas: avisos automáticos de qué actores requieren atención, para no tener que revisarlos uno por uno.")
     await mostrar_guia(t, "Alertas")
     await t.di("Cada alerta tiene un nivel: crítica, atención o informativa; el motivo, el actor y la fecha. Conviene atender primero las críticas.",
                lambda: t.resaltar(t.tarjeta("Alto riesgo de conflicto")), ver=["Crítica"])
-    await t.di("Salen de reglas sobre la valoración: riesgo de conflicto alto o moderado, posición desfavorable, baja participación, alta urgencia o mucha frecuencia de intentos de influencia. También de los compromisos vencidos.",
+    await t.di("Salen de reglas sobre la valoración: riesgo de conflicto alto o moderado, posición desfavorable, baja participación, alta urgencia o mucha frecuencia de intentos de influencia. También de los cambios entre una valoración y la siguiente, y de los compromisos vencidos.",
                lambda: t.resaltar(t.tarjeta("Compromiso vencido")))
     await t.di("Se generan solas al guardar una valoración. El botón «Revisar ahora» evalúa de nuevo a todos los actores valorados, por ejemplo después de valorar varios.",
                lambda: t.clic("button:has-text('Revisar ahora')", espera=2))
@@ -384,6 +398,40 @@ async def resultados(t):
                lambda: t.resaltar("button:has-text('Actualizar ahora')"))
     await t.di("El usuario ve resultados anónimos, sin nombres ni correos. El administrador, además, tiene la pestaña «Respuestas de usuarios» con los datos de cada persona que respondió.")
     await fondo_resultados(t)
+    await t.cierre(PLAT, cierre_txt("Validar la plataforma"), "Así se leen los resultados. En el siguiente video verás cómo validar la plataforma.")
+
+
+async def marcar_todas(t):
+    """Responde las 18 afirmaciones: criterios en 4 y SUS como lo haría alguien satisfecho."""
+    claves = [f"{l}{n}" for l in "uctv" for n in (1, 2)] + [f"s{n}" for n in range(1, 11)]
+    for clave in claves:
+        valor = 4 if not clave.startswith("s") else (4 if int(clave[1:]) % 2 else 2)
+        await t.page.locator(f"input[name='{clave}'][value='{valor}']").locator("..").click()
+        await asyncio.sleep(0.12)
+
+
+async def validacion(t):
+    await t.ir("/validacion")
+    await t.portada("Explicación paso a paso de Validar la plataforma", "Utilidad, claridad, trazabilidad y valor para decidir", PLAT,
+                    "Explicación paso a paso de Validar la plataforma: un cuestionario corto para calificar qué tan útil, clara y trazable es GOVStake tres sesenta.")
+    await mostrar_guia(t, "Validar la plataforma")
+    await t.di("Primero eliges el perfil desde el que usas la plataforma. No se pide el nombre: solo se guarda la cuenta, para que puedas editar tu respuesta.",
+               lambda: t.page.select_option("#perfil", "estudiante"), lambda: t.resaltar("#perfil"), ver=["Desde qué perfil"])
+    await t.di("Luego vienen los cuatro criterios que pide el PAE: utilidad, claridad, trazabilidad y valor para la toma de decisiones. Cada uno tiene dos afirmaciones, de uno, muy en desacuerdo, a cinco, muy de acuerdo.",
+               lambda: t.resaltar(t.page.locator("fieldset").first), ver=["Utilidad", "Trazabilidad"])
+    await t.di("Después, las diez afirmaciones de la escala de usabilidad SUS, un instrumento estándar. Algunas están en negativo a propósito, para que se lean con atención.",
+               lambda: marcar_todas(t), ver=["Usabilidad (escala SUS)"])
+    await t.bajar(4000)
+    await t.di("Al final puedes dejar un comentario, autorizas el uso anónimo de tus respuestas y envías.",
+               lambda: t.clic(t.page.get_by_label("Autorizo usar mis respuestas")), lambda: t.clic("button:has-text('Enviar validación')", espera=2),
+               ver=["Gracias"])
+    await t.arriba()
+    await t.di("Quedó guardada. En «Resultados» se ve el consolidado de todas las personas: cuántas validaron y el puntaje de usabilidad de cero a cien.",
+               lambda: t.resaltar(t.tarjeta("Personas que validaron")), ver=["Personas que validaron", "Usabilidad (SUS"])
+    await t.di("Debajo, el puntaje de cada criterio del PAE y el promedio de cada afirmación. Puedes volver a «Mi validación» y editarla cuando quieras.",
+               lambda: t.resaltar(t.tarjeta("Criterios del PAE")), ver=["Criterios del PAE"])
+    await t.di("El usuario responde y ve los resultados agregados. El administrador, además, lee los comentarios libres.")
+    await fondo_validacion(t)
     await t.cierre(PLAT, "Fin de los tutoriales de GOVStake 360", "Con esto terminas el recorrido por GOVStake tres sesenta. Recuerda que cada sección tiene su guía y su video.")
 
 
@@ -625,6 +673,20 @@ async def fondo_alertas(t):
         ("Compromiso abierto con el plazo vencido → crítica «Compromiso vencido»",
          "Y un compromiso abierto con el plazo vencido, una alerta crítica."),
     ])
+    await t.pizarra("¿Cómo avisa la plataforma cuando un actor cambia?", [
+        ("Al guardar una valoración se compara con la **anterior** del mismo actor",
+         "Cada vez que el administrador guarda una valoración, la plataforma la compara con la valoración anterior del mismo actor."),
+        ("Posición que **baja 20 puntos o más** → «Su posición empeoró» · crítica si queda en 30 o menos",
+         "Si la posición baja veinte puntos o más, avisa que empeoró. Es crítica si el actor queda en zona contraria, treinta o menos."),
+        ("Posición que **sube 20 puntos o más** → informativa «Su posición mejoró»",
+         "Si sube veinte puntos o más, una informativa: es buen momento para consolidar acuerdos."),
+        ("Riesgo de conflicto que **sube 20 puntos o más** → «Riesgo de conflicto en aumento»",
+         "Si el riesgo de conflicto sube veinte puntos o más, avisa que va en aumento; es crítica si llega a setenta."),
+        ("Cambio de clasificación de Mitchell → informativa «Cambió de definitivo a expectante»…",
+         "Y si el actor cambia de clasificación de Mitchell, por ejemplo de definitivo a expectante, también avisa."),
+        ("El título lleva los valores (de 55 a 32) y el historial del actor guarda posición y riesgo",
+         "El título lleva los valores de antes y de ahora, y el historial del actor guarda la posición y el riesgo de cada valoración, para que el cambio quede trazable."),
+    ])
     await t.pizarra("¿Quién genera las alertas y cuándo?", [
         ("Nadie las escribe ni las califica: las dispara la **valoración del administrador** con esas reglas",
          "Nadie escribe ni califica las alertas: las dispara la valoración que hizo el administrador, al pasar por esas reglas."),
@@ -642,6 +704,8 @@ async def fondo_alertas(t):
                lambda: t.resaltar(t.tarjeta("Alto riesgo de conflicto")), ver=["Alto riesgo de conflicto"])
     await t.di("Y la de alta urgencia de la Alcaldía de Tunja, porque su urgencia quedó en setenta.",
                lambda: t.resaltar(t.tarjeta("Alta urgencia")), ver=["Alta urgencia"])
+    await t.di("Y esta salió por un cambio: los medios regionales pasaron de una posición de cincuenta y cinco a treinta y dos en su nueva valoración.",
+               lambda: t.resaltar(t.tarjeta("Su posición empeoró")), ver=["Su posición empeoró: de 55 a 32"])
 
 
 async def fondo_protocolo(t):
@@ -725,6 +789,32 @@ async def fondo_resultados(t):
     ])
 
 
+async def fondo_validacion(t):
+    await a_fondo(t, "la Validación", "Parte dos, a fondo: cómo se calculan los puntajes y qué se hace con ellos.")
+    await t.pizarra("¿Cómo se calculan los puntajes de la validación?", [
+        ("Cada criterio del PAE: promedio de sus 2 afirmaciones (1 a 5)",
+         "Cada criterio del PAE es el promedio de sus dos afirmaciones, de uno a cinco."),
+        ("= Criterio (0 a 100) = (promedio − 1) ÷ 4 × 100   · un 4 en todo da **75**",
+         "Ese promedio se lleva a una escala de cero a cien: se le resta uno, se divide entre cuatro y se multiplica por cien. Un cuatro en todo da setenta y cinco."),
+        ("= SUS = (Σ impares − 1) + (Σ 5 − pares) × 2,5   · ítems pares en negativo",
+         "La usabilidad usa la fórmula estándar SUS: los ítems impares aportan su valor menos uno, los pares, cinco menos su valor, porque están en negativo, y la suma se multiplica por dos coma cinco."),
+        ("Lectura SUS: **68** es el promedio de referencia · 72 buena · 85 excelente",
+         "Sesenta y ocho es el promedio de referencia de la escala; desde setenta y dos es buena y desde ochenta y cinco, excelente."),
+        ("Resultados = promedio de todas las personas que validaron",
+         "Los resultados son el promedio de todas las personas que validaron la plataforma."),
+    ])
+    await t.pizarra("¿Quién ve las respuestas y para qué sirven?", [
+        ("Una validación por cuenta, editable · no se guarda el nombre",
+         "Cada cuenta tiene una sola validación y puede editarla; no se guarda el nombre de nadie."),
+        ("Desglose por perfil solo con **3 respuestas o más**, para que nadie sea reconocible",
+         "El desglose por perfil aparece solo con tres respuestas o más, para que nadie sea reconocible."),
+        ("Comentarios libres: solo el administrador",
+         "Los comentarios libres solo los lee el administrador."),
+        ("Sirve para el objetivo 4 del PAE: validar el prototipo con quienes lo usan",
+         "Todo esto responde al objetivo cuatro del PAE: validar el prototipo evaluando utilidad, claridad, trazabilidad y valor para decidir, con las personas que lo usan."),
+    ])
+
+
 GUIONES = {
     "dashboard": (dashboard, None),
     "fundamentos": (fundamentos, "viewer"),
@@ -738,6 +828,7 @@ GUIONES = {
     "reportes": (reportes, "viewer"),
     "evaluar": (evaluar, "viewer"),
     "resultados": (resultados, "viewer"),
+    "validacion": (validacion, "viewer"),
 }
 
 

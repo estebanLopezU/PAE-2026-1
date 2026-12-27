@@ -8,6 +8,7 @@ from .auditoria import Auditoria
 from .historial_valoracion import HistorialValoracion
 from .evaluacion_ciudadana import EvaluacionCiudadana
 from .encuesta_stakeholder import EncuestaStakeholder, EncuestaActor
+from .validacion_plataforma import ValidacionPlataforma
 
 import json
 
@@ -24,6 +25,7 @@ from ..modelo import (
 )
 
 __all__ = [
+    "ValidacionPlataforma",
     "Actor",
     "ActorVariables",
     "Compromiso",
@@ -315,6 +317,63 @@ def clasificar_mitchell(v):
         "ponderacion_propia": bool(_pesos_de_variables(v)),
         "expresion_sugerida": expresion,
     }
+
+
+# Cambio minimo (escala 0-100) entre dos valoraciones para avisar: algo menos que
+# una banda de Mitchell (25 puntos), para no avisar por ajustes pequenos.
+UMBRAL_CAMBIO = 20
+
+NOMBRES_GRUPO = {"definitivo": "definitivo", "expectante": "expectante",
+                 "latente": "latente", "no_relevante": "no relevante"}
+
+
+def alertas_por_cambio(antes, despues):
+    """Alertas por lo que cambio entre la valoracion anterior y la nueva.
+
+    ``antes`` y ``despues`` son {"posicion", "riesgo_conflicto", "grupo"}. Sin
+    valoracion anterior (o si el actor no tenia percepcion del lider) no hay
+    cambio que comparar. El titulo lleva los valores para que dos cambios
+    distintos no se confundan con una alerta repetida.
+    """
+    if not antes or not despues:
+        return []
+    alertas = []
+    p0, p1 = round(antes["posicion"]), round(despues["posicion"])
+    if p0 - p1 >= UMBRAL_CAMBIO:
+        alertas.append({
+            "tipo": "cambio_posicion",
+            "nivel": "warning" if p1 > 30 else "critical",
+            "titulo": f"Su posición empeoró: de {p0} a {p1}",
+            "descripcion": "La posición del actor frente a los proyectos bajó desde la valoración anterior. "
+                           "Conviene contactarlo para entender qué cambió.",
+        })
+    elif p1 - p0 >= UMBRAL_CAMBIO:
+        alertas.append({
+            "tipo": "cambio_posicion",
+            "nivel": "info",
+            "titulo": f"Su posición mejoró: de {p0} a {p1}",
+            "descripcion": "La posición del actor frente a los proyectos subió desde la valoración anterior. "
+                           "Es un buen momento para consolidar acuerdos.",
+        })
+    r0, r1 = round(antes["riesgo_conflicto"]), round(despues["riesgo_conflicto"])
+    if r1 - r0 >= UMBRAL_CAMBIO:
+        alertas.append({
+            "tipo": "riesgo_conflicto",
+            "nivel": "critical" if r1 >= 70 else "warning",
+            "titulo": f"Riesgo de conflicto en aumento: de {r0} a {r1}",
+            "descripcion": "El riesgo de conflicto subió desde la valoración anterior. Revisar el protocolo "
+                           "de participación de este actor.",
+        })
+    g0, g1 = antes.get("grupo"), despues.get("grupo")
+    if g0 and g1 and g0 != g1:
+        alertas.append({
+            "tipo": "cambio_clasificacion",
+            "nivel": "info",
+            "titulo": f"Cambió de {NOMBRES_GRUPO.get(g0, g0)} a {NOMBRES_GRUPO.get(g1, g1)}",
+            "descripcion": "Su clasificación de Mitchell cambió con la nueva valoración; su protocolo y su "
+                           "expresión de liderazgo sugerida pueden ser otros.",
+        })
+    return alertas
 
 
 def evaluar_alertas(v):

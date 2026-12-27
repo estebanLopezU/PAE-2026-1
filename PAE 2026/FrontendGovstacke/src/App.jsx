@@ -15,6 +15,7 @@ import Fundamentos from './pages/Fundamentos'
 import InformeEjecutivo from './pages/InformeEjecutivo'
 import Participa from './pages/Participa'
 import EvaluarActores from './pages/EvaluarActores'
+import ValidarPlataforma from './pages/ValidarPlataforma'
 import ResultadosEvaluacion from './pages/ResultadosEvaluacion'
 
 function ProtectedRoute({ children }) {
@@ -65,6 +66,7 @@ export default function App() {
         <Route path="reportes" element={<Reportes />} />
         <Route path="evaluacion" element={<EvaluarActores />} />
         <Route path="evaluacion/resultados" element={<ResultadosEvaluacion />} />
+        <Route path="validacion" element={<ValidarPlataforma />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>

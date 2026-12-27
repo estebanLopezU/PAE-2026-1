@@ -76,6 +76,7 @@ def foto_valoracion(actor: Actor, evaluado_por: Optional[str], fecha: Optional[d
         legitimidad=v.legitimidad or 0,
         urgencia=v.urgencia or 0,
         riesgo_conflicto=v.riesgo_conflicto or 0,
+        posicion=v.posicion or 0,
         grupo=m["grupo"],
         tipo_mitchell=m["tipo_mitchell"],
         relevancia=m["relevancia_mitchell"],
@@ -493,7 +494,8 @@ def historial_actor(db: Session, actor: Actor) -> List[Dict[str, Any]]:
     eventos = []
     for h in db.query(HistorialValoracion).filter(HistorialValoracion.actor_id == actor.id).all():
         eventos.append({"tipo": "valoracion", "fecha": _utc(h.fecha), "titulo": f"Valorado como {NOMBRE_GRUPO.get(h.grupo, h.grupo)}",
-                        "detalle": f"Poder {round(h.poder or 0)} · Legitimidad {round(h.legitimidad or 0)} · Urgencia {round(h.urgencia or 0)}",
+                        "detalle": f"Poder {round(h.poder or 0)} · Legitimidad {round(h.legitimidad or 0)} · Urgencia {round(h.urgencia or 0)}"
+                                   + (f" · Posición {round(h.posicion)} · Riesgo {round(h.riesgo_conflicto or 0)}" if h.posicion is not None else ""),
                         "por": h.evaluado_por})
     for r in actor.relacionamientos:
         eventos.append({"tipo": "interaccion", "fecha": _utc(r.fecha or r.created_at), "titulo": f"Interacción: {r.tipo}",

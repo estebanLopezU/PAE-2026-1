@@ -151,10 +151,20 @@ export const participacionApi = {
 }
 
 // Cuestionario de liderazgo y grupos de interés (evaluación de stakeholders).
+// Validación de la plataforma (objetivo específico 4 del PAE)
+export const validacionApi = {
+  instrumento: () => api.get('/validacion/instrumento'),
+  mia: () => api.get('/validacion/mia'),
+  guardar: (datos) => api.put('/validacion/mia', datos),
+  borrar: () => api.delete('/validacion/mia'),
+  resultados: () => api.get('/validacion/resultados'),
+}
+
 export const encuestasApi = {
   instrumento: () => api.get('/encuestas/instrumento'),
   crear: (datos) => api.post('/encuestas', datos),
   editar: (id, datos) => api.put(`/encuestas/${id}`, datos),
+  borrar: (id) => api.delete(`/encuestas/${id}`),
   ver: (id) => api.get(`/encuestas/${id}`),
   mias: () => api.get('/encuestas/mias'),
   resultados: () => api.get('/encuestas/resultados'),
