@@ -29,8 +29,9 @@ app = FastAPI(
     version=settings.APP_VERSION,
     description="Sistema de mapeo y diagnóstico de interoperabilidad X-Road para entidades públicas colombianas",
     debug=settings.DEBUG,
-    docs_url="/api/docs",
-    redoc_url="/api/redoc",
+    docs_url="/api/docs" if settings.API_DOCS_PUBLICAS else None,
+    openapi_url="/openapi.json" if settings.API_DOCS_PUBLICAS else None,
+    redoc_url="/api/redoc" if settings.API_DOCS_PUBLICAS else None,
     lifespan=lifespan,
 )
 

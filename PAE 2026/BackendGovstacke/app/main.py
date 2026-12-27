@@ -51,8 +51,9 @@ app = FastAPI(
     version=settings.APP_VERSION,
     description="Sistema inteligente de caracterización y gestión de grupos de interés públicos (GOVStake 360)",
     debug=settings.DEBUG,
-    docs_url="/api/docs",
-    redoc_url="/api/redoc",
+    docs_url="/api/docs" if settings.API_DOCS_PUBLICAS else None,
+    openapi_url="/openapi.json" if settings.API_DOCS_PUBLICAS else None,
+    redoc_url="/api/redoc" if settings.API_DOCS_PUBLICAS else None,
     lifespan=lifespan,
 )
 

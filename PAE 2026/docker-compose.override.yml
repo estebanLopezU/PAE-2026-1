@@ -1,7 +1,10 @@
 services:
   postgres:
     ports:
-      - "5432:5432"
+      # Solo desde este computador. Puerto 5433 porque el 5432 lo usa un PostgreSQL
+      # instalado en Windows. Publicarla en 0.0.0.0 la dejaba abierta a toda la red
+      # con la contraseña por defecto.
+      - "127.0.0.1:5433:5432"
 
   backend:
     environment:

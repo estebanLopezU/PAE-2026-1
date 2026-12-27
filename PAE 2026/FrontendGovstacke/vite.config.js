@@ -1,10 +1,12 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { definirVersion, versionPlugin } from './version.vite.js'
 
 // Frontend GOVStake 360
 // Puerto fijo: 3002 | Proxy API → microservicio GOVStake (8002)
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), versionPlugin()],
+  define: definirVersion,
   // Pruebas unitarias (npm test)
   test: {
     environment: 'jsdom',

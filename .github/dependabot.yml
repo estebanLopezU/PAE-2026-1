@@ -1,0 +1,125 @@
+# Dependabot: revisa cada semana las librerías y abre una solicitud (pull request) por cada
+# actualización. Las de seguridad las abre en cuanto se publica el aviso, sin esperar al lunes.
+# Al aceptarla (Merge) corren las pruebas y Vercel y Render publican la nueva versión.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/PAE 2026/BackendInteroperabilidad"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "America/Bogota"
+    open-pull-requests-limit: 5
+    labels: ["dependencias", "python"]
+    groups:
+      menores:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "pip"
+    directory: "/PAE 2026/BackendGovstacke"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "America/Bogota"
+    open-pull-requests-limit: 5
+    labels: ["dependencias", "python"]
+    groups:
+      menores:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "npm"
+    directory: "/PAE 2026/FrontendInteroperabilidad"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "America/Bogota"
+    open-pull-requests-limit: 5
+    labels: ["dependencias", "javascript"]
+    groups:
+      menores:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "npm"
+    directory: "/PAE 2026/FrontendGovstacke"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "America/Bogota"
+    open-pull-requests-limit: 5
+    labels: ["dependencias", "javascript"]
+    groups:
+      menores:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "npm"
+    directory: "/PAE 2026/PortalEntrada"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "America/Bogota"
+    open-pull-requests-limit: 5
+    labels: ["dependencias", "javascript"]
+    groups:
+      menores:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "docker"
+    directory: "/PAE 2026/BackendInteroperabilidad"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "America/Bogota"
+    open-pull-requests-limit: 5
+    labels: ["dependencias", "docker"]
+    groups:
+      menores:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "docker"
+    directory: "/PAE 2026/BackendGovstacke"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "America/Bogota"
+    open-pull-requests-limit: 5
+    labels: ["dependencias", "docker"]
+    groups:
+      menores:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "docker"
+    directory: "/PAE 2026/FrontendInteroperabilidad"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "America/Bogota"
+    open-pull-requests-limit: 5
+    labels: ["dependencias", "docker"]
+    groups:
+      menores:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "docker"
+    directory: "/PAE 2026/FrontendGovstacke"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "America/Bogota"
+    open-pull-requests-limit: 5
+    labels: ["dependencias", "docker"]
+    groups:
+      menores:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "America/Bogota"
+    open-pull-requests-limit: 5
+    labels: ["dependencias", "github-actions"]
+    groups:
+      menores:
+        update-types: ["minor", "patch"]

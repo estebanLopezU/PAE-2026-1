@@ -125,6 +125,9 @@ def voz_ia(
     cifra del texto no aparece en los datos, se descarta y se muestra el texto
     armado con los datos. Lo mismo si el modelo no esta configurado o falla.
     """
+    # Regenerar gasta créditos del modelo de lenguaje: solo el administrador puede forzarlo.
+    if current_user.get("role") != "admin":
+        regenerar = False
     datos = _perfil(db, entity_id)
     hechos = predictor.hechos_para_voz(datos)
     firma = predictor.firma_de_hechos(hechos)

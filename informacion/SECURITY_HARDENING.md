@@ -125,7 +125,7 @@ RATE_LIMIT_PER_MINUTE=120
 
 - Mover secretos a vault/secret manager.
 - Rotación de `JWT_SECRET_KEY` y credenciales.
-- Añadir persistencia/blacklist de refresh tokens.
+- Añadir persistencia/blacklist de refresh tokens (el token de renovación ya no sirve como token de acceso desde diciembre de 2026).
 - Auditoría estructurada (SIEM) y alertas.
 - MFA para cuentas administrativas.
 ---
@@ -176,3 +176,8 @@ HTTPS/TLS lo terminan Render y Vercel en producción.
 | ✅ Trazabilidad | Cada entrenamiento queda en `ia_entrenamientos` (fecha, quién lo lanzó, aciertos) y cada cambio de seguimiento en `ia_seguimiento_acciones` (quién y cuándo) |
 
 **Pendiente:** el registro de entrenamientos y el seguimiento guardan el nombre del administrador; si la plataforma pasa a operación oficial, incluirlos en la política de tratamiento de datos.
+
+
+## 🔄 Anexo (27 de diciembre de 2026): Prueba de seguridad y protocolos
+
+Se hizo una prueba de seguridad del código, del Docker local y de producción. Se corrigieron: el token de renovación aceptado como token de acceso, librerías con vulnerabilidades conocidas (FastAPI, Starlette, python-multipart y otras; axios, es-toolkit e i18next), la base de datos del Docker expuesta a la red, el abuso de costo en la «voz» de la IA y las cabeceras de seguridad faltantes en los frontends. Se agregaron Dependabot y el aviso de versión nueva dentro de las plataformas. El detalle y los protocolos están en `PROTOCOLOS_SEGURIDAD.md`.

@@ -195,6 +195,14 @@ def get_current_user(
         email: Optional[str] = payload.get("sub")
         role: str = payload.get("role", "viewer")
 
+        # El token de renovación (7 días) solo sirve para pedir uno nuevo en /auth/refresh,
+        # nunca para entrar: si lo roban, el acceso no dura una semana.
+        if payload.get("type") != "access":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Token inválido",
+            )
+
         if not email:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,

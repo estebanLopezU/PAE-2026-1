@@ -1,10 +1,12 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { definirVersion, versionPlugin } from './version.vite.js'
 import path from 'path'
 import tailwindcss from 'tailwindcss'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), versionPlugin()],
+  define: definirVersion,
   publicDir: 'public',
   build: {
     assetsInclude: ['**/*.mp3']

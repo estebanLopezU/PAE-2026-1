@@ -26,6 +26,7 @@ COPY --from=build /app/images /usr/share/nginx/html/images
 
 # Copy nginx configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx-seguridad.conf /etc/nginx/snippets/seguridad.conf
 
 # Expose port
 EXPOSE 80

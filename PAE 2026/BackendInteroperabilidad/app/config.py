@@ -7,6 +7,8 @@ class Settings(BaseSettings):
     APP_NAME: str = "X-Road Interoperability Mapper"
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = False
+    # Documentación interactiva (/api/docs y /openapi.json). En producción se puede apagar con API_DOCS_PUBLICAS=false.
+    API_DOCS_PUBLICAS: bool = True
 
     # Auth
     AUTH_ENABLED: bool = True
