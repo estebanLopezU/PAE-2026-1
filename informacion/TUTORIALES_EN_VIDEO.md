@@ -64,11 +64,11 @@ Al final, una tarjeta indica qué video conviene ver después.
 
 | Video | Sección | Duración | Paso a paso | A fondo (preguntas) |
 |---|---|---|---|---|
-| `interop-dashboard` | Ingreso y Dashboard | 4:20 | Acceso, indicadores, sector, red, ruta de integración, PDF | De dónde sale cada indicador (tasa = conectadas ÷ total) · red, ruta de integración (sin fechas estimadas) y reporte |
+| `interop-dashboard` | Ingreso y Dashboard | 4:38 | Acceso, indicadores, sector, red, ruta de integración, PDF con evidencias oficiales | De dónde sale cada indicador (tasa = conectadas ÷ total) · red, ruta de integración (sin fechas estimadas) y reporte (se arma al pulsar el botón, con las evidencias oficiales) |
 | `interop-entidades` | Entidades | 3:29 | Fichas, búsqueda, filtros; el administrador registra una entidad | De dónde sale cada entidad y quién la actualiza · qué se recalcula solo |
 | `interop-matriz` | Matriz de servicios | 2:11 | Protocolos y filtros | De dónde sale cada servicio y cómo alimenta la madurez |
 | `interop-mapa` | Mapa interactivo | 2:02 | Contadores, colores, «Rastrear entidad» | De dónde salen la ubicación y el color de cada marcador |
-| `interop-evaluacion` | Evaluación de madurez | 3:41 | Puntaje, dominios, criterios, historial | Pesos de cada criterio en los 4 dominios y niveles · quién evalúa |
+| `interop-evaluacion` | Evaluación de madurez | 5:36 | Puntaje (no oficial), dominios, evidencias oficiales con «Ver registro oficial», criterios con respaldo oficial, historial | Pesos de cada criterio en los 4 dominios y niveles · quién evalúa · de dónde salen las evidencias (FURAG, ITA, datos.gov.co), actualización diaria y lo que no dicen |
 | `interop-reportes` | Reportes | 2:36 | Descargas en Excel y brechas | Cómo se generan los Excel, su clasificación A–D y el análisis de brechas |
 | `interop-analisis-ia` | Análisis IA | 4:07 | Proyección, modelo, hallazgos, candidatas, simulador | Cómo aprende el modelo y de dónde sale cada % · proyección y acciones |
 
@@ -79,7 +79,7 @@ reproduce en cualquier navegador.
 ### Botón «¿Preguntas?» (las dos plataformas)
 
 Abajo a la derecha de cada página, encima de la burbuja del asistente, está el botón
-**«¿Preguntas?»**. Abre un panel con las 34 preguntas a fondo (23 de GOVStake y 11 de
+**«¿Preguntas?»**. Abre un panel con las 35 preguntas a fondo (23 de GOVStake y 12 de
 Interoperabilidad), agrupadas por sección. Primero aparecen las de la sección donde está la
 persona, y un buscador filtra por palabra («alertas», «semáforo», «quién califica»…). Cada
 pregunta se despliega con:
@@ -139,6 +139,7 @@ En la primera pasada, la auditoría encontró y permitió corregir estos problem
 | En Entidades la narración decía que al registrar una entidad se le asignan servicios, pero en pantalla salían 0 (solo se asignan si queda conectada) | Narración corregida y video regrabado |
 | (27 dic. 2026) La ruta de integración del Dashboard de Interoperabilidad mostraba fechas fijas ya vencidas (T2–T4 2026), y la madurez promedio contaba dos veces a las entidades reevaluadas e ignoraba el filtro por sector | Madurez corregida (última evaluación de cada entidad). Las fechas estimadas y la «justificación técnica» se **quitaron**: salían de una regla y de un nivel de madurez sin fuente oficial. La tabla muestra solo el estado registrado y las notas del administrador. Video `interop-dashboard` regrabado |
 | (27 dic. 2026) Las alertas por **cambio** de posición, riesgo y clasificación eran un requisito del PAE sin implementar, y faltaba la validación del prototipo | Código nuevo y videos `govstake-alertas` (regrabado) y `govstake-validacion` (nuevo); `govstake-evaluar` y `govstake-resultados` regrabados para enlazar con la validación |
+| (27 dic. 2026) La evaluación de madurez no mostraba ninguna evidencia oficial de cada entidad | Conexión a FURAG, ITA (portal de transparencia) y datos.gov.co, con actualización diaria (`FUENTES_OFICIALES_INTEROPERABILIDAD.md`). Videos `interop-evaluacion` (con pizarra nueva «¿De dónde salen las evidencias oficiales?») e `interop-dashboard` regrabados |
 
 **Resultado de la grabación final:** los 20 videos tienen video y audio y pasaron todas las
 verificaciones automáticas, sin errores ni textos faltantes. El volumen medio está entre −21,6 y

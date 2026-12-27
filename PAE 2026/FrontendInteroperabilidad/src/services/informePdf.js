@@ -535,6 +535,53 @@ function capituloIA(l, ia, num) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Documento
 // ─────────────────────────────────────────────────────────────────────────────
+function capituloFuentes(l, f, num) {
+  const fechaTxt = f.ultima_actualizacion
+    ? new Date(f.ultima_actualizacion).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' })
+    : 'todavía no se han consultado'
+  l.seccion(num, 'Evidencias oficiales', 'Lo que publican fuentes oficiales sobre las entidades registradas. La plataforma las consulta sola cada día en sus APIs públicas.')
+  l.tarjetas([
+    { valor: `${numero(f.con_furag)} de ${numero(f.total_entidades)}`, etiqueta: 'Con puntaje FURAG', nota: 'Función Pública · Gobierno Digital', color: C.verde },
+    { valor: `${numero(f.con_ita)} de ${numero(f.total_entidades)}`, etiqueta: 'Con medición ITA', nota: 'Procuraduría · portal de transparencia', color: C.verde },
+    { valor: `${numero(f.con_datos_abiertos)} de ${numero(f.total_entidades)}`, etiqueta: 'Con datos abiertos', nota: 'Datasets en datos.gov.co', color: C.azul },
+  ])
+  l.parrafo(`Última actualización de las fuentes: ${fechaTxt}. ${numero(f.sin_evidencia)} entidades no aparecen en ninguna de las tres fuentes.`, { color: C.suave })
+
+  const con = (f.entidades || []).filter((e) => e.furag_gobierno_digital != null || e.ita != null || e.datasets)
+  const valor = (n) => (n === null || n === undefined ? '-' : decimal(n))
+  if (con.length) {
+    l.subtitulo('Datos oficiales por entidad', 40)
+    l.tabla(
+      ['Entidad', 'FURAG Gob. Digital', 'Serv. ciudadanos digitales', 'ITA transparencia', 'Datasets'],
+      con.map((e) => [
+        e.nombre,
+        e.furag_gobierno_digital != null ? `${valor(e.furag_gobierno_digital)} (${e.furag_vigencia})` : '-',
+        valor(e.furag_servicios_ciudadanos),
+        e.ita != null ? `${valor(e.ita)} (${e.ita_periodo})` : '-',
+        e.datasets ? numero(e.datasets) : '-',
+      ]),
+      { columnStyles: { 0: { cellWidth: 62 }, 1: { halign: 'center' }, 2: { halign: 'center' }, 3: { halign: 'center' }, 4: { halign: 'center', cellWidth: 20 } } },
+    )
+  }
+  const sin = (f.entidades || []).filter((e) => !con.includes(e))
+  if (sin.length) {
+    l.subtitulo('Entidades sin evidencia oficial', 20)
+    l.parrafo(sin.map((e) => e.nombre).join(' · '))
+  }
+  l.subtitulo('Cómo leer estas cifras', 50)
+  l.vinetas([
+    'FURAG: puntaje de 0 a 100 de la entidad en la Política de Gobierno Digital (MIPG), medido por Función Pública. "Servicios ciudadanos digitales" es el subíndice donde está la interoperabilidad. Fuente: datos.gov.co, dataset daed-z4fw.',
+    'ITA: Índice de Transparencia y Acceso a la Información de la Procuraduría, de 0 a 100. Mide la sección de transparencia del portal web de la entidad (Ley 1712 de 2014). Fuente: datos.gov.co, dataset im79-n45d.',
+    'Datasets: conjuntos de datos publicados a nombre de la entidad en el Portal de Datos Abiertos.',
+    'En la plataforma, cada dato trae el enlace al registro original para verificarlo.',
+  ])
+  l.aviso(
+    'Lo que estas fuentes no dicen',
+    'No son el autodiagnóstico del Modelo de Madurez de Interoperabilidad de MinTIC ni el registro de X-Road de la Agencia Nacional Digital. Esos datos no son públicos y se solicitan por derecho de petición; hasta entonces, el estado de conexión y la madurez de este informe son los registrados en la plataforma.',
+    C.ambar,
+  )
+}
+
 export function construirInforme(datos) {
   const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true })
   const r = resumirDatos(datos)
@@ -550,8 +597,13 @@ export function construirInforme(datos) {
   portada(doc, datos, r)
 
   // ── Contenido ──────────────────────────────────────────────────────────────
-  const nMetodologia = datos.ia ? '8' : '7'
-  const nPolitica = datos.ia ? '9' : '8'
+  // Las secciones opcionales (evidencias oficiales e IA) corren la numeracion de las siguientes.
+  const fuentes = datos.fuentes && datos.fuentes.total_entidades ? datos.fuentes : null
+  let siguiente = 7
+  const nFuentes = fuentes ? String(siguiente++) : null
+  const nIA = datos.ia ? String(siguiente++) : null
+  const nMetodologia = String(siguiente++)
+  const nPolitica = String(siguiente++)
   const secciones = [
     ['1', 'Resumen ejecutivo', 'Las cifras principales y lo que significan.'],
     ['2', 'Conexión a X-Road', 'Qué entidades ya intercambian información y cuáles faltan.'],
@@ -559,7 +611,8 @@ export function construirInforme(datos) {
     ['4', 'Servicios de intercambio', 'Qué servicios existen y qué tan documentados están.'],
     ['5', 'Directorio de entidades', 'Listado completo con estado, madurez y servicios.'],
     ['6', 'Entidades por conectar', 'Las que aún no intercambian información por X-Road.'],
-    ...(datos.ia ? [['7', 'Análisis con IA', 'Predicción de conexión, prioridades y datos que faltan.']] : []),
+    ...(fuentes ? [[nFuentes, 'Evidencias oficiales', 'FURAG, ITA (portal de transparencia) y datos.gov.co.']] : []),
+    ...(datos.ia ? [[nIA, 'Análisis con IA', 'Predicción de conexión, prioridades y datos que faltan.']] : []),
     [nMetodologia, 'Metodología y límites', 'De dónde salen los datos y cómo leerlos.'],
     [nPolitica, 'Política de seguridad y uso', 'Cómo manejar este documento y la plataforma.'],
   ]
@@ -586,7 +639,7 @@ export function construirInforme(datos) {
     doc.setDrawColor(...C.linea)
     doc.setLineWidth(0.2)
     doc.line(MARGEN, l.y + 8, ANCHO - MARGEN, l.y + 8)
-    l.y += datos.ia ? 14 : 15
+    l.y += secciones.length > 9 ? 13 : datos.ia ? 14 : 15
   })
 
   // ── 1. Resumen ejecutivo ───────────────────────────────────────────────────
@@ -790,14 +843,18 @@ export function construirInforme(datos) {
     l.aviso('Sin pendientes', 'Todas las entidades registradas figuran como conectadas a X-Road.', C.verde)
   }
 
-  // ── 7. Metodologia ─────────────────────────────────────────────────────────
-  if (datos.ia) capituloIA(l, datos.ia, '7')
+  // ── Evidencias oficiales ──────────────────────────────────────────────────
+  if (fuentes) capituloFuentes(l, fuentes, nFuentes)
+
+  // ── IA y metodologia ───────────────────────────────────────────────────────
+  if (datos.ia) capituloIA(l, datos.ia, nIA)
 
   l.seccion(nMetodologia, 'Metodología y límites', 'Para interpretar correctamente las cifras de este informe.')
   l.subtitulo('Origen de los datos')
   l.vinetas([
     'Las entidades, los servicios y su estado de conexión son los registrados en la base de datos de la plataforma por sus administradores.',
     'La plataforma no está conectada al X-Road de Colombia ni a sistemas de MinTIC: el estado "conectada" es el que declara quien registra la entidad.',
+    'Las evidencias oficiales (FURAG de Función Pública, ITA de la Procuraduría y catálogo de datos.gov.co) se consultan solas en sus APIs públicas cada día; no se escriben a mano.',
     'Los servicios asignados automáticamente a una entidad nueva salen de un catálogo base de la plataforma y deben verificarse contra el catálogo oficial.',
   ])
   l.subtitulo('Cómo se estima la madurez')

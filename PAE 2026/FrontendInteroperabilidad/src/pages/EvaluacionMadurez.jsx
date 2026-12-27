@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
 import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'
 import { Award, Target, BarChart3, ChevronRight, Info, AlertOctagon, TrendingUp, Cpu, Shield } from 'lucide-react'
-import { maturityApi, entitiesApi, dashboardApi } from '../services/api'
+import { maturityApi, entitiesApi, dashboardApi, fuentesApi } from '../services/api'
+import { useAuth } from '../contexts/AuthContext'
+import EvidenciasOficiales, { SelloCriterio } from '../components/evaluacion/EvidenciasOficiales'
 import GlassCard from '../components/common/GlassCard'
 import StatusPulse from '../components/common/StatusPulse'
 
@@ -76,6 +78,8 @@ export default function EvaluacionMadurez() {
   const [selectedEntity, setSelectedEntity] = useState(null)
   const [radarData, setRadarData] = useState(null)
   const [error, setError] = useState(null)
+  const [evidencias, setEvidencias] = useState(null)
+  const { isAdmin } = useAuth()
 
   useEffect(() => {
     fetchData()
@@ -107,8 +111,13 @@ export default function EvaluacionMadurez() {
     if (!entityId) {
       setSelectedEntity(null)
       setRadarData(null)
+      setEvidencias(null)
       return
     }
+
+    // Las evidencias oficiales se cargan aparte: si fallan, la evaluacion se sigue viendo.
+    setEvidencias(null)
+    fuentesApi.entidad(entityId).then((r) => setEvidencias(r.data)).catch(() => setEvidencias(null))
 
     try {
       const response = await dashboardApi.getMaturityRadar(entityId)
@@ -212,6 +221,7 @@ export default function EvaluacionMadurez() {
                          <span className="text-4xl font-black text-white">{radarData.overall_score}%</span>
                          <TrendingUp className="h-4 w-4 text-emerald-400" />
                       </div>
+                      <span className="text-[10px] text-slate-500 max-w-[16rem]">Puntaje registrado en la plataforma; no es una calificación oficial. Abajo, las evidencias oficiales.</span>
                    </div>
                    <div className="h-12 w-[1px] bg-slate-800 hidden md:block" />
                    <div className="flex flex-col">
@@ -298,6 +308,10 @@ export default function EvaluacionMadurez() {
             </div>
           )}
 
+          {radarData && evidencias && (
+            <EvidenciasOficiales datos={evidencias} admin={isAdmin()} />
+          )}
+
           {radarData && (
             <GlassCard className="overflow-hidden border-slate-700/50">
               <div className="px-6 py-5 border-b border-slate-800 bg-slate-900/30 flex justify-between items-center">
@@ -316,6 +330,7 @@ export default function EvaluacionMadurez() {
                       <th className="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest text-center">Porcentaje</th>
                       <th className="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Interpretación</th>
                       <th className="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Criterio Técnico Evaluado</th>
+                      <th className="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Respaldo oficial</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/50">
@@ -330,6 +345,7 @@ export default function EvaluacionMadurez() {
                         </td>
                         <td className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-amber-300">{row.interpretation}</td>
                         <td className="px-6 py-4 text-xs text-slate-400 leading-relaxed">{row.description}</td>
+                        <td className="px-6 py-4 min-w-[14rem]"><SelloCriterio criterio={evidencias?.criterios?.[row.key]} /></td>
                       </tr>
                     ))}
                   </tbody>

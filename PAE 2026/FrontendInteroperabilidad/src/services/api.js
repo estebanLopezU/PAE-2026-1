@@ -118,6 +118,13 @@ export const reportsApi = {
 }
 
 // Seguridad: controles activos y accesos registrados (datos reales del servidor)
+// Evidencias de fuentes oficiales (FURAG, ITA y datos.gov.co)
+export const fuentesApi = {
+  entidad: (id) => api.get(`/fuentes-oficiales/entidad/${id}`),
+  resumen: () => api.get('/fuentes-oficiales/resumen'),
+  sincronizar: () => api.post('/fuentes-oficiales/sincronizar'),
+}
+
 export const seguridadApi = {
   getAuditoria: () => api.get('/seguridad/auditoria'),
 }

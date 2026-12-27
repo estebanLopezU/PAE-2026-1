@@ -1,0 +1,86 @@
+# Fuentes oficiales de la plataforma de Interoperabilidad
+
+**Qué es:** la plataforma consulta sola tres fuentes oficiales públicas y muestra, al lado de la evaluación de madurez de cada entidad, lo que esas fuentes dicen de ella, con el enlace al registro original para verificarlo.
+
+**Fecha:** 27 de diciembre de 2026.
+
+---
+
+## 1. Las tres fuentes
+
+| Fuente | Quién la publica | Qué mide | API pública |
+|---|---|---|---|
+| **FURAG** | Departamento Administrativo de la Función Pública | Puntaje de 0 a 100 de cada entidad en la Política de Gobierno Digital (MIPG) y sus subíndices. Vigencias 2022 a 2025 | `https://www.datos.gov.co/resource/daed-z4fw.json` · ficha: https://www.datos.gov.co/d/daed-z4fw |
+| **ITA** (portal de transparencia) | Procuraduría General de la Nación | Índice de Transparencia y Acceso a la Información: cumplimiento de la sección de transparencia del sitio web de cada entidad (Ley 1712 de 2014). Periodos 2019 a 2026 | `https://www.datos.gov.co/resource/im79-n45d.json` · ficha: https://www.datos.gov.co/d/im79-n45d |
+| **Catálogo de datos.gov.co** | MinTIC (Portal de Datos Abiertos del Estado) | Conjuntos de datos que publica cada entidad y su fecha de actualización | `https://api.us.socrata.com/api/catalog/v1` |
+
+Subíndices del FURAG que se usan: Política de Gobierno Digital (POL07), Gobernanza (I11), Arquitectura (I13), Seguridad y privacidad de la información (I14), **Servicios ciudadanos digitales (I15, donde está la interoperabilidad)**, Cultura y apropiación (I16), Estado abierto (I18), Decisiones basadas en datos (I19) y Seguridad Digital (POL08).
+
+Categorías del ITA que se usan: «9. Datos abiertos» y «15. Condiciones técnicas mínimas y de seguridad digital web».
+
+## 2. Cómo se conecta cada entidad con su registro oficial
+
+Cada fuente identifica a la entidad de otra forma: el FURAG por el **código SIGEP**, el ITA por el **NIT** y datos.gov.co por el **nombre con que publica**. Los nombres de la plataforma («Ministerio de TIC», «DIAN») no coinciden con los oficiales, así que la correspondencia de las 124 entidades se armó y **se revisó a mano** contra los listados oficiales. Está en `BackendInteroperabilidad/app/data/fuentes_oficiales.json`.
+
+Resultado de la correspondencia:
+
+| Fuente | Entidades encontradas (de 124) | Las que no aparecen |
+|---|---|---|
+| FURAG | 118 | Ecopetrol, ETB, Museo Nacional y Biblioteca Nacional (dependen de otras entidades o no reportan al FURAG), U. Nacional Sede Manizales (es una sede, no una entidad) y «Alcaldía de San Andrés» (San Andrés no tiene alcaldía) |
+| ITA | 118 | Museo Nacional, Biblioteca Nacional, U. Nacional Sede Manizales, «Alcaldía de San Andrés», Metro de Medellín y U. Tecnológica del Chocó (Ecopetrol y ETB sí reportan al ITA) |
+| datos.gov.co | 103 a 107 | Entidades sin datasets atribuidos a su nombre (por ejemplo, Cali publica datasets sin atribución) |
+
+**Entidades nuevas:** cuando el administrador registra una entidad que no está en la correspondencia revisada, la plataforma busca su nombre exacto en las tres fuentes y la empareja sola (queda marcada como `automatico`). Si el nombre no coincide exactamente, no la empareja: prefiere no mostrar evidencia a mostrar la de otra entidad.
+
+## 3. Actualización automática
+
+- El backend vuelve a consultar las tres fuentes **cada 24 horas** (variable `FUENTES_SYNC_HORAS`; 0 la desactiva). Al arrancar, si la última consulta tiene más de 24 horas, consulta de inmediato.
+- Cuando Función Pública publica una vigencia nueva del FURAG, la Procuraduría un periodo nuevo del ITA o una entidad un dataset nuevo, aparece en la siguiente consulta, sin cargar nada a mano. La plataforma toma siempre la vigencia o el periodo más reciente.
+- El administrador puede pulsar **«Actualizar ahora»** en la Evaluación de madurez. Queda registrado en la auditoría.
+- Si una fuente no responde, se conservan los datos anteriores y la consulta queda como «parcial» o «error» en la tabla `sincronizaciones_fuentes`.
+- Una consulta completa tarda unos 3 minutos.
+
+## 4. Dónde se ve
+
+**Evaluación de madurez → panel «Evidencias oficiales»** (usuario y administrador):
+
+- FURAG: puntaje de Gobierno Digital, vigencia, promedio del grupo par, historial por vigencia y subíndice de servicios ciudadanos digitales.
+- ITA: índice, periodo y si es auditado por la Procuraduría o un autodiagnóstico reportado a ella.
+- Datos abiertos: número de datasets, cuántos se actualizaron en los últimos 12 meses y los más recientes, con su enlace.
+- En cada uno, «Ver registro oficial» abre el registro de la entidad en la fuente.
+
+**Matriz técnica de criterios → columna «Respaldo oficial»:**
+
+| Criterio | Dominio MinTIC | Fuente que lo respalda |
+|---|---|---|
+| Documentación de APIs | Técnico | **Ninguna**: ninguna fuente pública la mide. Siempre dice «Sin evidencia oficial» |
+| Protocolos estándar | Técnico | FURAG · Arquitectura |
+| Calidad de datos | Semántico | FURAG · Decisiones basadas en datos · ITA · Datos abiertos · datasets en datos.gov.co |
+| Seguridad | Técnico | FURAG · Seguridad y privacidad · FURAG · Seguridad Digital · ITA · Seguridad del portal web |
+| Política de interoperabilidad | Organizacional y político-legal | FURAG · Servicios ciudadanos digitales · FURAG · Gobernanza |
+| Personal capacitado | Organizacional | FURAG · Cultura y apropiación |
+
+**Informe PDF («Exportar reporte plataforma»):** nueva sección «Evidencias oficiales» con la cobertura de cada fuente, la tabla por entidad (FURAG, servicios ciudadanos digitales, ITA y datasets), las entidades sin evidencia y cómo leer las cifras. El PDF se arma al pulsar el botón, así que siempre trae los datos de ese momento. Si se filtra por sector, la sección se recalcula con las entidades del sector.
+
+## 5. Lo que se implementó
+
+| Parte | Archivo |
+|---|---|
+| Conector a las tres fuentes y actualización automática | `BackendInteroperabilidad/app/services/fuentes_oficiales.py` |
+| Tablas `fuentes_entidad`, `evidencias_oficiales` y `sincronizaciones_fuentes` | `app/models/fuentes_oficiales.py` |
+| API: `GET /api/v1/fuentes-oficiales/entidad/{id}`, `GET /resumen` (usuarios con sesión) y `POST /sincronizar` (solo administrador) | `app/api/v1/endpoints/fuentes_oficiales.py` |
+| Correspondencia revisada de las 124 entidades | `app/data/fuentes_oficiales.json` |
+| Panel y sellos de criterio | `FrontendInteroperabilidad/src/components/evaluacion/EvidenciasOficiales.jsx` · `pages/EvaluacionMadurez.jsx` |
+| Sección del PDF | `src/services/informePdf.js` (`capituloFuentes`) · `pdfExportService.js` |
+| Pruebas (sin salir a internet) | `tests/test_fuentes_oficiales.py` (8) · `src/test/fuentesOficiales.test.jsx` (5) |
+
+Se probó también una consulta real contra las tres APIs: FURAG de 118 entidades, ITA de 118 y datasets de 103, en unos 3 minutos.
+
+## 6. Lo que estas fuentes NO dicen (y lo que falta)
+
+- **El puntaje y el nivel de madurez no se calculan con estas fuentes.** Siguen siendo los registrados en la plataforma (en la base actual, datos de demostración del script de carga), y la pantalla lo dice. Las evidencias se muestran al lado, criterio por criterio. Ninguna de estas fuentes mide la madurez de interoperabilidad tal como la define el MinTIC, así que mezclarlas en la fórmula exigiría fijar pesos sin respaldo oficial.
+- **No son el autodiagnóstico del Modelo de Madurez de Interoperabilidad de MinTIC.** El MinTIC solo publicó resultados agregados (46 entidades nacionales, 2021–2022). Los resultados por entidad se solicitan por **derecho de petición al MinTIC (Dirección de Gobierno Digital)**.
+- **No son el registro de X-Road.** Qué entidades están conectadas, qué servicios publican y quién los consume lo tiene la **Agencia Nacional Digital**, y se solicita por **derecho de petición**. Hasta entonces, el estado conectada o pendiente y los servicios son los registrados en la plataforma.
+- **Entrevistas a 3–5 responsables de TI** (fase 2 del PAE): actividad de campo pendiente.
+
+Cuando lleguen las respuestas de la AND y del MinTIC, se cargan y reemplazan los estados, servicios y puntajes de demostración.

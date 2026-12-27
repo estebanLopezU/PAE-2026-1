@@ -47,7 +47,7 @@ La trazabilidad entre cada requisito del PAE y el código está en `MATRIZ_TRAZA
 | Funciones de las dos plataformas | ✅ Listo | Todos los módulos descritos en las secciones 5 a 7 funcionan en producción |
 | Publicación y despliegue automático | ✅ Listo | Cada cambio aprobado se publica solo |
 | Seguridad básica (acceso, roles, auditoría) | ✅ Listo | Faltan los refuerzos de la sección 9 antes del lanzamiento |
-| Pruebas automáticas | ✅ Listo | 323 pruebas entre las dos plataformas |
+| Pruebas automáticas | ✅ Listo | 334 pruebas entre las dos plataformas |
 | Documentación | ✅ Listo | Manuales de las dos plataformas, informe técnico-académico, diseño, matriz de variables, protocolo e índice, plan de tratamiento de datos, presentación y este informe |
 | Datos de las entidades | 🟡 En curso | Están las 124 entidades y sus servicios; faltan los datos de detalle de cada una |
 | Historial de la red | 🟡 En curso | Se guarda una foto mensual desde diciembre de 2026 |
@@ -97,7 +97,7 @@ Detalle en `DEPLOY.md` y `GUIA_EJECUCION.md`.
 | **Entidades** | Directorio de entidades. El administrador registra entidades con sus servicios mediante un formulario |
 | **Matriz** | Servicios de intercambio por entidad y protocolo |
 | **Mapa** | Entidades sobre el mapa, con filtros |
-| **Evaluación** | Madurez por entidad en los cuatro dominios del Marco (técnico, semántico, organizacional y político-legal) |
+| **Evaluación** | Madurez por entidad en los cuatro dominios del Marco (técnico, semántico, organizacional y político-legal), con las **evidencias oficiales** de la entidad (FURAG, ITA y datos.gov.co) y el respaldo oficial de cada criterio |
 | **Reportes** | Descarga de listados en CSV y Excel |
 | **Análisis IA** | Predicción de conexión, recomendaciones y plan de acción por entidad (sección 7) |
 | **Auditoría de seguridad** | Registro de accesos |
@@ -106,9 +106,13 @@ Detalle en `DEPLOY.md` y `GUIA_EJECUCION.md`.
 
 Al crear o modificar una entidad o un servicio, la plataforma calcula una estimación de madurez a partir de los datos registrados, organizada según los lineamientos `LI.IOP.*` del Marco. Usa cuatro niveles (Inicial, Básico, Intermedio y Avanzado) sobre un puntaje de 0 a 100. No reemplaza el autodiagnóstico oficial de MinTIC. La fórmula está en `METODOLOGIA_MADUREZ.md`.
 
+### Evidencias oficiales (FURAG, ITA y datos.gov.co)
+
+La plataforma consulta sola, cada 24 horas, tres fuentes oficiales con API pública: el **FURAG** de Función Pública (puntaje de Gobierno Digital y sus subíndices, entre ellos servicios ciudadanos digitales), el **ITA** de la Procuraduría (transparencia del portal web de cada entidad) y el **catálogo de datos.gov.co** (datasets publicados). En la base actual encuentra el FURAG de 118 de las 124 entidades, el ITA de 118 y datasets de unas 105. Cada dato se muestra con el enlace al registro original. El puntaje de madurez no se calcula con ellas: se muestran al lado, criterio por criterio. El detalle está en `FUENTES_OFICIALES_INTEROPERABILIDAD.md`.
+
 ### Informe PDF de la plataforma
 
-El botón **Exportar reporte plataforma** genera un PDF con portada, contenido, nueve secciones (resumen, conexión, madurez, servicios, directorio, entidades por conectar, análisis con IA, metodología y política de seguridad), encabezado y pie con numeración. Se arma con los datos del momento, así que cada descarga refleja el estado actual.
+El botón **Exportar reporte plataforma** genera un PDF con portada, contenido, hasta diez secciones (resumen, conexión, madurez, servicios, directorio, entidades por conectar, evidencias oficiales, análisis con IA, metodología y política de seguridad), encabezado y pie con numeración. Se arma al pulsar el botón con los datos de ese momento, así que cada descarga refleja el estado actual, incluidas las evidencias oficiales más recientes.
 
 ---
 
@@ -225,11 +229,11 @@ Detalle en `SECURITY_HARDENING.md`.
 
 | Qué | Cantidad |
 |---|---|
-| Pruebas del servicio de interoperabilidad | 79 |
-| Pruebas de la interfaz de interoperabilidad | 65 |
+| Pruebas del servicio de interoperabilidad | 87 |
+| Pruebas de la interfaz de interoperabilidad | 68 |
 | Pruebas del servicio de GOVStake 360 | 143 |
 | Pruebas de la interfaz de GOVStake 360 | 36 |
-| **Total** | **323** |
+| **Total** | **334** |
 
 Las pruebas corren en GitHub Actions en cada cambio (`pruebas.yml`) y un segundo flujo revisa que producción responda (`monitoreo.yml`). El Portal de Entrada no tiene pruebas automáticas.
 
@@ -241,7 +245,7 @@ Las interfaces se revisaron en escritorio y en una pantalla simulada de celular 
 
 | Línea | Requisitos | Implementados | Parciales |
 |---|---|---|---|
-| Interoperabilidad | 25 | 23 | 2 |
+| Interoperabilidad | 26 | 24 | 2 |
 | GOVStake 360 | 33 | 30 | 3 |
 
 Los parciales no son funciones faltantes sino actividades externas: el derecho de petición y las entrevistas a responsables de TI, aplicar la validación a participantes (el instrumento ya está en la plataforma) y el aval docente del plan de tratamiento de datos. El detalle está en las dos matrices de trazabilidad.

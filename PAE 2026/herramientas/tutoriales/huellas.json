@@ -59,15 +59,18 @@
   "interop-dashboard": {
     "FrontendInteroperabilidad/src/pages/Dashboard.jsx": "11609237b277437fcdcfb4f0189fb333bf6b0f2f",
     "FrontendInteroperabilidad/src/pages/LoginPage.jsx": "05ba6b87884fa73cd628190af305cad3b77cc2d6",
-    "BackendInteroperabilidad/app/api/v1/endpoints/dashboard.py": "32197250747af61e9ab38dd1fa7b93bf7f0e429b"
+    "BackendInteroperabilidad/app/api/v1/endpoints/dashboard.py": "32197250747af61e9ab38dd1fa7b93bf7f0e429b",
+    "FrontendInteroperabilidad/src/services/informePdf.js": "161030d1c3308e34c7a4f13428b5f69a786cf006"
   },
   "interop-entidades": {
     "FrontendInteroperabilidad/src/pages/Entidades.jsx": "676b95b289aa0b1a8f3827326d905cb5394e0ce3",
     "BackendInteroperabilidad/app/api/v1/endpoints/entities.py": "19c7c009c8c30a4d64f7564f1bb9d79c980e8cc7"
   },
   "interop-evaluacion": {
-    "FrontendInteroperabilidad/src/pages/EvaluacionMadurez.jsx": "d90d540d0b9472b5cd7de8d7d3c5e665f9ac0100",
-    "BackendInteroperabilidad/app/services/madurez_automatica.py": "635b2677f444a4ed6068acd6c192a518c629435f"
+    "FrontendInteroperabilidad/src/pages/EvaluacionMadurez.jsx": "df5e56eb7378d0a56b32a54ac5d6e61520aa8c73",
+    "BackendInteroperabilidad/app/services/madurez_automatica.py": "635b2677f444a4ed6068acd6c192a518c629435f",
+    "FrontendInteroperabilidad/src/components/evaluacion/EvidenciasOficiales.jsx": "f8af580a5e70cf2ecc319a96f6a8613a757ee83d",
+    "BackendInteroperabilidad/app/services/fuentes_oficiales.py": "d092ec857af22653d77760c7179c0dd0e6095124"
   },
   "interop-mapa": {
     "FrontendInteroperabilidad/src/pages/MapaInteractivo.jsx": "702779b5641a0e0d2ad891d43a3632d792f53651"

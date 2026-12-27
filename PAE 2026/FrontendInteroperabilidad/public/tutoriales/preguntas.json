@@ -35,8 +35,8 @@
     "Servicios activos = servicios en estado «activo» · Madurez promedio = promedio de la **última** evaluación de cada entidad",
     "El selector de sector repite las mismas cuentas solo con las entidades de ese sector"
    ],
-   "inicio": 150.7,
-   "fin": 206.8
+   "inicio": 159.3,
+   "fin": 215.7
   },
   {
    "pregunta": "¿De dónde salen la red, la ruta de integración y el reporte?",
@@ -44,10 +44,10 @@
     "Red: núcleo → sectores → entidades, según el catálogo · las líneas entre entidades son las relaciones de intercambio registradas",
     "Ruta de integración: las entidades con estado **pendiente** en la base, tal como están registradas",
     "**No** se estiman fechas de conexión: no hay una fuente oficial que las respalde · la nota la escribe el administrador",
-    "El reporte PDF se arma en el navegador con estas mismas cifras"
+    "El reporte PDF se arma en el navegador **al pulsar el botón**, con las cifras y las evidencias oficiales de ese momento"
    ],
-   "inicio": 206.8,
-   "fin": 253.2
+   "inicio": 215.7,
+   "fin": 271.1
   }
  ],
  "interop-entidades": [
@@ -86,8 +86,8 @@
     "= Puntaje global = promedio simple de los 4 dominios (el MinTIC no publica pesos entre dominios)",
     "**Avanzado** 75 o más · **Intermedio** 50 a 74 · **Básico** 25 a 49 · **Inicial** menos de 25"
    ],
-   "inicio": 92.6,
-   "fin": 171.8
+   "inicio": 146.5,
+   "fin": 213.1
   },
   {
    "pregunta": "¿Quién evalúa la madurez de una entidad?",
@@ -97,8 +97,21 @@
     "Un criterio por debajo de 50 genera una **recomendación** de mejora",
     "No reemplaza el autodiagnóstico oficial del MinTIC: no puede ver la cultura ni la normatividad interna"
    ],
-   "inicio": 171.8,
-   "fin": 214.2
+   "inicio": 213.1,
+   "fin": 247.8
+  },
+  {
+   "pregunta": "¿De dónde salen las evidencias oficiales?",
+   "puntos": [
+    "**FURAG** (Función Pública): puntaje de Gobierno Digital y subíndices · datos.gov.co, dataset daed-z4fw",
+    "**ITA** (Procuraduría): mide la sección de transparencia del portal web de la entidad · dataset im79-n45d",
+    "**datos.gov.co**: los conjuntos de datos que la entidad publica y qué tan recientes son",
+    "Se consultan **solas cada día**; el administrador puede pulsar «Actualizar ahora»",
+    "Cada criterio se respalda con la fuente que lo mide · la documentación de APIs no tiene fuente pública",
+    "No son el autodiagnóstico de MinTIC ni el registro X-Road de la AND: esos se piden por derecho de petición"
+   ],
+   "inicio": 247.8,
+   "fin": 330.0
   }
  ],
  "interop-mapa": [

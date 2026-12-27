@@ -85,12 +85,14 @@ La validez de este estudio reposa en el uso de información pública oficial de 
 
 1.  **Listado de trabajo:** 124 entidades públicas asociadas a X-Road, construido por el autor con información pública institucional (fecha de corte: 20 de marzo de 2026). **No proviene de una respuesta oficial**: la solicitud formal a la Agencia Nacional Digital (derecho de petición) no se ha realizado, y es la forma de confirmar el listado y el estado de conexión de cada entidad.
 
-2.  **Fuentes consultadas:**
+2.  **Fuentes oficiales conectadas a la plataforma (diciembre de 2026):** la plataforma consulta sola, cada día, tres fuentes con API pública y muestra sus datos junto a la evaluación de cada entidad, con enlace al registro original: el FURAG de Función Pública (Política de Gobierno Digital y subíndice de servicios ciudadanos digitales), el Índice de Transparencia y Acceso a la Información (ITA) de la Procuraduría y el catálogo de datos.gov.co. Aparecen 118 de las 124 entidades en el FURAG y en el ITA. Estas fuentes no reemplazan el registro de X-Road ni el autodiagnóstico de madurez por entidad, que siguen pendientes del derecho de petición (ver `FUENTES_OFICIALES_INTEROPERABILIDAD.md`).
+
+3.  **Fuentes consultadas:**
     - Portal de Datos Abiertos de Colombia (datos.gov.co).
     - Portales de Transparencia institucionales (Ley 1712 de 2014).
     - Documentación técnica de X-Road Colombia.
 
-3.  **Cobertura Sectorial:** Se incluyen los sectores de Hacienda, Salud, Educación, Seguridad, Justicia, Ambiente, Infraestructura y Gobierno Central.
+4.  **Cobertura Sectorial:** Se incluyen los sectores de Hacienda, Salud, Educación, Seguridad, Justicia, Ambiente, Infraestructura y Gobierno Central.
 
 ### Análisis de Discrepancia de Datos:
 

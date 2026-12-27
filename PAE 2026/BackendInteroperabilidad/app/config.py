@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./xroad_colombia.db"
 
     # OpenRouter (AgentGD IA)
+    # Fuentes oficiales (FURAG, ITA, datos.gov.co): cada cuantas horas se vuelven a
+    # consultar solas. 0 = no consultar automaticamente (solo con el boton del admin).
+    FUENTES_SYNC_HORAS: int = 24
+
     OPENROUTER_API_KEY: str = ""
     OPENROUTER_MODEL: str = "nvidia/nemotron-3.5-lightning:free"
     OPENROUTER_VISION_MODEL: str = "nvidia/nemotron-3.5-super-vl:free"

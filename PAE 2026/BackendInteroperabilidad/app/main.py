@@ -17,6 +17,9 @@ settings = get_settings()
 async def lifespan(app: FastAPI):
     """Arranque de la aplicacion: prepara la base de datos antes de atender peticiones."""
     _preparar_base_de_datos()
+    # FURAG, ITA y datos.gov.co se vuelven a consultar solos cada FUENTES_SYNC_HORAS.
+    from .services.fuentes_oficiales import iniciar_actualizacion_automatica
+    iniciar_actualizacion_automatica(SessionLocal, get_settings().FUENTES_SYNC_HORAS)
     yield
 
 

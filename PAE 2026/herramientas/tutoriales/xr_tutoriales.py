@@ -44,7 +44,7 @@ async def dashboard(t):
     await t.di("Más abajo, la ruta de integración lista las entidades registradas que aún no están conectadas, con la nota de avance que registre el administrador.",
                lambda: t.resaltar(t.tarjeta("Ruta de Integración")), ver=["Ruta de Integración"])
     await t.arriba()
-    await t.di("Y el botón «Exportar reporte plataforma» descarga el informe completo en PDF.",
+    await t.di("Y el botón «Exportar reporte plataforma» descarga el informe completo en PDF, que ahora incluye las evidencias oficiales de cada entidad.",
                lambda: t.resaltar("button:has-text('Exportar reporte plataforma')"))
     await fondo_dashboard(t)
     await t.cierre(PLAT, "Siguiente: Entidades", "Así se lee el Dashboard. En el siguiente video verás el directorio de entidades.")
@@ -131,12 +131,16 @@ async def evaluacion(t):
     await mostrar_guia(t, "la Evaluación de madurez")
     await t.di("Primero eliges la entidad en «Entidad en análisis». Elegimos el Ministerio de TIC.",
                lambda: t.elegir_texto("main select >> nth=0", "Ministerio de TIC"), lambda: t.esperar(2.5), ver=["Score global"])
-    await t.di("Arriba ves su puntaje global, de cero a cien, y el nivel alcanzado: inicial, básico, intermedio o avanzado.",
+    await t.di("Arriba ves su puntaje global, de cero a cien, y el nivel alcanzado. Ojo: es el puntaje registrado en la plataforma, no una calificación oficial. Para eso están las evidencias oficiales, más abajo.",
                lambda: t.resaltar(t.tarjeta("Score global")))
     await t.di("El espectro de dominios muestra los cuatro dominios del marco: legal, organizacional, semántico y técnico. El dominio más bajo es por donde la entidad debe empezar a mejorar.",
                lambda: t.resaltar(t.tarjeta("Espectro de Dominios")), ver=["Espectro de Dominios"])
-    await t.di("La matriz técnica detalla cada criterio evaluado, con su valor, su porcentaje y su interpretación.",
-               lambda: t.resaltar(t.tarjeta("Matriz Técnica de Evaluación")), ver=["Matriz Técnica"])
+    await t.di("Las evidencias oficiales muestran lo que dicen fuentes públicas sobre la entidad: su puntaje en el FURAG de la Función Pública, su índice de transparencia de la Procuraduría y los datasets que publica en datos punto gov punto co.",
+               lambda: t.resaltar(t.tarjeta("Evidencias oficiales")), ver=["Evidencias oficiales", "FURAG"])
+    await t.di("Cada dato trae el enlace «Ver registro oficial», que abre el registro original en la fuente para que cualquiera lo compruebe. La plataforma las vuelve a consultar sola cada día.",
+               lambda: t.resaltar("text=Ver registro oficial >> nth=0"))
+    await t.di("La matriz técnica detalla cada criterio evaluado, con su valor, su porcentaje, su interpretación y su respaldo oficial: «Con evidencia oficial», con la fuente y el dato que lo respalda, o «Sin evidencia oficial», con la razón.",
+               lambda: t.resaltar(t.tarjeta("Matriz Técnica de Evaluación")), ver=["Matriz Técnica", "Respaldo oficial"])
     await t.di("Y el registro histórico reúne las evaluaciones de todas las entidades, con la fecha y quién las hizo, para comparar.",
                lambda: t.resaltar(t.tarjeta("Registro Histórico")), ver=["Registro Histórico"])
     await t.di("Si una entidad no tiene evaluación registrada, en vez del puntaje aparece «Protocolo de evaluación pendiente».")
@@ -213,8 +217,8 @@ async def fondo_dashboard(t):
          "La ruta de integración lista las entidades que en la base tienen estado pendiente, tal como están registradas. Son datos de demostración, sin verificar con una fuente oficial."),
         ("**No** se estiman fechas de conexión: no hay una fuente oficial que las respalde · la nota la escribe el administrador",
          "La plataforma no estima fechas de conexión, porque no hay una fuente oficial que las respalde. La columna de notas muestra lo que el administrador registre sobre el avance real de cada entidad."),
-        ("El reporte PDF se arma en el navegador con estas mismas cifras",
-         "Y el reporte en PDF se arma en el navegador con estas mismas cifras, en el momento en que lo descargas."),
+        ("El reporte PDF se arma en el navegador **al pulsar el botón**, con las cifras y las evidencias oficiales de ese momento",
+         "Y el reporte en PDF se arma en el navegador en el momento en que lo descargas, con las cifras de ese instante y con una sección de evidencias oficiales: FURAG, índice de transparencia y datos abiertos de cada entidad. Por eso siempre trae lo más reciente."),
     ])
 
 
@@ -275,7 +279,7 @@ async def fondo_mapa(t):
 
 
 async def fondo_evaluacion(t):
-    await a_fondo(t, "la Evaluación de madurez", "Parte dos, a fondo: cómo se calcula el puntaje de madurez, con qué pesos, y quién evalúa.")
+    await a_fondo(t, "la Evaluación de madurez", "Parte dos, a fondo: cómo se calcula el puntaje de madurez, con qué pesos, quién evalúa y de dónde salen las evidencias oficiales.")
     await t.pizarra("¿Cómo se calcula el puntaje de madurez?", [
         ("Basado en el Modelo de Madurez del Marco de Interoperabilidad del MinTIC: 4 dominios y sus lineamientos",
          "La estimación sigue el Modelo de Madurez del Marco de Interoperabilidad del MinTIC: cuatro dominios, con sus lineamientos."),
@@ -301,6 +305,20 @@ async def fondo_evaluacion(t):
          "Cada criterio que queda por debajo de cincuenta genera una recomendación de mejora."),
         ("No reemplaza el autodiagnóstico oficial del MinTIC: no puede ver la cultura ni la normatividad interna",
          "Es una estimación: no reemplaza el autodiagnóstico oficial del MinTIC, porque desde los datos no se pueden ver la cultura ni la normatividad interna de la entidad."),
+    ])
+    await t.pizarra("¿De dónde salen las evidencias oficiales?", [
+        ("**FURAG** (Función Pública): puntaje de Gobierno Digital y subíndices · datos.gov.co, dataset daed-z4fw",
+         "El FURAG lo mide la Función Pública: es el puntaje oficial de cada entidad en la Política de Gobierno Digital, con subíndices como servicios ciudadanos digitales, arquitectura y seguridad. Se lee del portal de datos abiertos."),
+        ("**ITA** (Procuraduría): mide la sección de transparencia del portal web de la entidad · dataset im79-n45d",
+         "El ITA lo mide la Procuraduría: revisa la sección de transparencia del sitio web de cada entidad, como pide la Ley 1712."),
+        ("**datos.gov.co**: los conjuntos de datos que la entidad publica y qué tan recientes son",
+         "Y del portal de datos abiertos salen los conjuntos de datos que publica cada entidad y qué tan recientes son."),
+        ("Se consultan **solas cada día**; el administrador puede pulsar «Actualizar ahora»",
+         "La plataforma consulta estas fuentes sola cada día, así que lo que se publique aparece sin cargarlo a mano. El administrador también puede pulsar Actualizar ahora."),
+        ("Cada criterio se respalda con la fuente que lo mide · la documentación de APIs no tiene fuente pública",
+         "Cada criterio se respalda con la fuente que lo mide; por ejemplo, la seguridad con el subíndice de seguridad del FURAG y la seguridad del portal en el ITA. La documentación de las APIs no la mide ninguna fuente pública, así que nunca aparece como respaldada."),
+        ("No son el autodiagnóstico de MinTIC ni el registro X-Road de la AND: esos se piden por derecho de petición",
+         "Estas fuentes no son el autodiagnóstico de madurez de MinTIC ni el registro de X-Road de la Agencia Nacional Digital. Esos datos no son públicos y se piden por derecho de petición."),
     ])
 
 

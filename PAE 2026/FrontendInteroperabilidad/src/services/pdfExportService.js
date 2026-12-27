@@ -22,16 +22,18 @@ export async function traerTodo(ruta, parametros = {}) {
 }
 
 export async function recopilarDatos({ sector = '' } = {}) {
-  const [entidades, servicios, evaluaciones, usuario, ia] = await Promise.all([
+  const [entidades, servicios, evaluaciones, usuario, ia, fuentes] = await Promise.all([
     traerTodo('/entities/'),
     traerTodo('/services/'),
     traerTodo('/maturity/assessments'),
     authApi.me().then((r) => r.data?.user || r.data).catch(() => null),
     // El capitulo de IA es de toda la plataforma: no se incluye al filtrar por sector.
     sector ? null : api.get('/ai/panorama').then((r) => r.data).catch(() => null),
+    // Evidencias oficiales (FURAG, ITA, datos.gov.co) tal como estan al pulsar el boton.
+    api.get('/fuentes-oficiales/resumen').then((r) => r.data).catch(() => null),
   ])
 
-  if (!sector) return { entidades, servicios, evaluaciones, usuario, ia, sector: '', generadoEn: new Date().toISOString() }
+  if (!sector) return { entidades, servicios, evaluaciones, usuario, ia, fuentes, sector: '', generadoEn: new Date().toISOString() }
 
   const delSector = entidades.filter((e) => e.sector_name === sector)
   const ids = new Set(delSector.map((e) => e.id))
@@ -39,9 +41,25 @@ export async function recopilarDatos({ sector = '' } = {}) {
     entidades: delSector,
     servicios: servicios.filter((s) => ids.has(s.entity_id)),
     evaluaciones: evaluaciones.filter((e) => ids.has(e.entity_id)),
+    fuentes: fuentesDelSector(fuentes, ids),
     usuario,
     sector,
     generadoEn: new Date().toISOString(),
+  }
+}
+
+// Recalcula la cobertura de las fuentes oficiales solo con las entidades del sector.
+export function fuentesDelSector(fuentes, ids) {
+  if (!fuentes) return null
+  const entidades = (fuentes.entidades || []).filter((e) => ids.has(e.entity_id))
+  return {
+    ...fuentes,
+    entidades,
+    total_entidades: entidades.length,
+    con_furag: entidades.filter((e) => e.furag_gobierno_digital != null).length,
+    con_ita: entidades.filter((e) => e.ita != null).length,
+    con_datos_abiertos: entidades.filter((e) => e.datasets).length,
+    sin_evidencia: entidades.filter((e) => e.furag_gobierno_digital == null && e.ita == null && !e.datasets).length,
   }
 }
 
