@@ -1,0 +1,78 @@
+{
+  "govstake-actores": {
+    "FrontendGovstacke/src/pages/Actores.jsx": "f293ce07f58eeba1181ac47ada078fc796ffc85c",
+    "BackendGovstacke/app/services/sincronizacion.py": "c36a4e3ee729308634fff339f602379d6aaab18a"
+  },
+  "govstake-alertas": {
+    "FrontendGovstacke/src/pages/Alertas.jsx": "38db67e90ea54c7ba6e6d0f8c75c342bca695339",
+    "BackendGovstacke/app/services/alertas.py": "654756f456608ca35dfdd39042b4b231e497f20e"
+  },
+  "govstake-compromisos": {
+    "FrontendGovstacke/src/pages/Compromisos.jsx": "0b74aeff7646a999474ee042e806b1938203c8a8",
+    "BackendGovstacke/app/services/aprendizaje.py": "ec74027b9b40eb449ead84ebff2358db2336911d"
+  },
+  "govstake-dashboard": {
+    "FrontendGovstacke/src/pages/Dashboard.jsx": "96cf933a3b20e102014656a735a5e0315749cabb",
+    "FrontendGovstacke/src/pages/LoginPage.jsx": "f167be45b5ec7a9e3160fce6b33428a2dfae3df4",
+    "BackendGovstacke/app/api/v1/endpoints/dashboard.py": "a32061a9714f363175c9c6b4daee71c9bf3253c0",
+    "BackendGovstacke/app/services/inteligencia.py": "2a79f0dc6ba676ee2e35ab26c284c0754d02a4a5"
+  },
+  "govstake-evaluar": {
+    "FrontendGovstacke/src/pages/EvaluarActores.jsx": "727da5534b0d6f4b93df708ac7e8b87abb67becb"
+  },
+  "govstake-fundamentos": {
+    "FrontendGovstacke/src/pages/Fundamentos.jsx": "330c10a157a8f4b1e7d7fb3add850afa0438a0f5",
+    "BackendGovstacke/app/modelo/escala.py": "d17af5be9c18544a353e4f9b3d05e4a4ad6688cd",
+    "BackendGovstacke/app/modelo/ponderacion.py": "e66accd300f6ed3219314b709f4a7c316d9013fe"
+  },
+  "govstake-matriz": {
+    "FrontendGovstacke/src/pages/Matriz.jsx": "e9ba8180567f34d1141e2ebaac271c7ae4c7283a",
+    "BackendGovstacke/app/api/v1/endpoints/matriz.py": "d88411d9ac1d7524a7565b472031eb3a5da6eaf7"
+  },
+  "govstake-mitchell": {
+    "FrontendGovstacke/src/pages/Mitchell.jsx": "f8f6232fba9cfd6931d7155472e094de0af5e266",
+    "BackendGovstacke/app/modelo/plu.py": "1c8a71b0ceccb4d53a0af2470d2f6767e0ab8a1b",
+    "BackendGovstacke/app/modelo/expresiones.py": "fb654d9dd88ad937caa1900115c19592dbe53723"
+  },
+  "govstake-protocolo": {
+    "FrontendGovstacke/src/pages/Protocolo.jsx": "48abd644e93f583407550ec3fba020fce8f49e4f",
+    "BackendGovstacke/app/modelo/procedimiento.py": "8a4fad5dc68b86baa05fb4c1c9a61536d5060014"
+  },
+  "govstake-relacionamientos": {
+    "FrontendGovstacke/src/pages/Relacionamientos.jsx": "d2df2b48648f91323d21df8283c6e46452a2644d"
+  },
+  "govstake-reportes": {
+    "FrontendGovstacke/src/pages/Reportes.jsx": "de92ce6ae9903097813cce47d012faeb13faad60",
+    "BackendGovstacke/app/api/v1/endpoints/reportes.py": "fa4925180677ee1fa20e921ca26f873d37a1a03e"
+  },
+  "govstake-resultados": {
+    "FrontendGovstacke/src/pages/ResultadosEvaluacion.jsx": "badb731dd9d0922944659ee542d11cf51c5aa224"
+  },
+  "interop-analisis-ia": {
+    "FrontendInteroperabilidad/src/pages/AnalisisIA.jsx": "77ca11cd2f51d4847ce94c5ef5702612305366ac",
+    "BackendInteroperabilidad/app/services/predictor.py": "87d2199a8429db4f39d5db154c90cc0d29dd502b"
+  },
+  "interop-dashboard": {
+    "FrontendInteroperabilidad/src/pages/Dashboard.jsx": "fe35370ed17ed094d736c49905ad7a64ec579ca6",
+    "FrontendInteroperabilidad/src/pages/LoginPage.jsx": "05ba6b87884fa73cd628190af305cad3b77cc2d6",
+    "BackendInteroperabilidad/app/api/v1/endpoints/dashboard.py": "32197250747af61e9ab38dd1fa7b93bf7f0e429b"
+  },
+  "interop-entidades": {
+    "FrontendInteroperabilidad/src/pages/Entidades.jsx": "676b95b289aa0b1a8f3827326d905cb5394e0ce3",
+    "BackendInteroperabilidad/app/api/v1/endpoints/entities.py": "19c7c009c8c30a4d64f7564f1bb9d79c980e8cc7"
+  },
+  "interop-evaluacion": {
+    "FrontendInteroperabilidad/src/pages/EvaluacionMadurez.jsx": "d90d540d0b9472b5cd7de8d7d3c5e665f9ac0100",
+    "BackendInteroperabilidad/app/services/madurez_automatica.py": "635b2677f444a4ed6068acd6c192a518c629435f"
+  },
+  "interop-mapa": {
+    "FrontendInteroperabilidad/src/pages/MapaInteractivo.jsx": "702779b5641a0e0d2ad891d43a3632d792f53651"
+  },
+  "interop-matriz": {
+    "FrontendInteroperabilidad/src/pages/MatrizServicios.jsx": "1c182fd1a65b9a86867452e629a68b3a69e317f0"
+  },
+  "interop-reportes": {
+    "FrontendInteroperabilidad/src/pages/Reportes.jsx": "8d72856642828b2592ab22c80aa170655e6f4b60",
+    "BackendInteroperabilidad/app/api/v1/endpoints/reports.py": "456d7a564531ec98e9022b453a2a43da7a35ba1f"
+  }
+}

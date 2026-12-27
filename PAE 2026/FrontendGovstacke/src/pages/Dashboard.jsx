@@ -302,7 +302,7 @@ export default function Dashboard() {
           color={KPI_COLORS.orange}
           icon={Users}
           retraso={0}
-          helper={pendientes ? `${valorados.length} valorados · ${pendientes} por valorar` : 'Grupos de interés activos'}
+          helper={pendientes ? <><Contador valor={valorados.length} /> valorados · <Contador valor={pendientes} /> por valorar</> : 'Grupos de interés activos'}
         />
         <Tarjeta color={KPI_COLORS.green} retraso={70}>
           <Medidor valor={data?.indice_calidad_relacionamiento ?? 0} etiqueta="Índice de relacionamiento" />
@@ -352,7 +352,7 @@ export default function Dashboard() {
           color={KPI_COLORS.amber}
           icon={Handshake}
           retraso={280}
-          helper={`${data?.compromisos_total ?? 0} en total`}
+          helper={<><Contador valor={data?.compromisos_total ?? 0} /> en total</>}
           vacio={
             (data?.compromisos_total ?? 0) > 0
               ? { texto: 'Al día', icono: CheckCircle2, color: KPI_COLORS.green, detalle: `${data.compromisos_total} compromisos, ninguno pendiente.` }
@@ -365,7 +365,7 @@ export default function Dashboard() {
           color={KPI_COLORS.red}
           icon={Bell}
           retraso={350}
-          helper={`${data?.alertas_criticas ?? 0} críticas`}
+          helper={<><Contador valor={data?.alertas_criticas ?? 0} /> críticas</>}
           vacio={{ texto: 'Todo en orden', icono: CheckCircle2, color: KPI_COLORS.green, detalle: 'No hay alertas por revisar.' }}
         />
       </div>

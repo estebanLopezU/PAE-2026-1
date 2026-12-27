@@ -30,6 +30,7 @@ import {
 import RelationshipGraph from '../components/RelationshipGraph'
 import GlassCard from '../components/common/GlassCard'
 import StatusPulse from '../components/common/StatusPulse'
+import { trimestreEstimado } from '../services/ruta'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1')
 const PENDING_PER_PAGE = 8
@@ -220,7 +221,6 @@ export default function Dashboard() {
       const mappedPending = (pendingData.items || []).map((entity) => {
         const level = entity.maturity_level || 1
         const status = level >= 3 ? 'En Proceso' : 'Pendiente'
-        const etaMap = { 4: 'T2 2026', 3: 'T3 2026', 2: 'T4 2026', 1: '2027' }
         const reasonMap = {
           4: 'En etapa final de certificación técnica',
           3: 'Ajustes de infraestructura y políticas',
@@ -231,7 +231,7 @@ export default function Dashboard() {
           name: entity.name,
           dept: entity.department || 'Nacional',
           status,
-          eta: etaMap[level] || '2027',
+          eta: trimestreEstimado(level),
           reason: entity.notes || reasonMap[level] || 'Integración X-Road en planificación',
         }
       })
@@ -432,7 +432,7 @@ export default function Dashboard() {
                 <th className="pb-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500">Entidad</th>
                 <th className="pb-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500">Dept</th>
                 <th className="pb-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500">Estado</th>
-                <th className="pb-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500">ETA</th>
+                <th className="pb-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500" title="Se calcula desde hoy según el nivel de madurez: nivel 4, el próximo trimestre; nivel 3, en dos; nivel 2, en tres; nivel 1, no antes de un año.">Fecha estimada</th>
                 <th className="pb-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500">Justificación Técnica</th>
               </tr>
             </thead>

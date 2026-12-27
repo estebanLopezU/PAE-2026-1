@@ -212,3 +212,77 @@ def test_borrar_todos_los_servicios_exige_administrador(cliente, token):
     analista = {"Authorization": "Bearer " + create_access_token("analista@prueba.co", "analyst", "Analista")}
     assert cliente.delete("/api/v1/services/purge-all", headers=analista).status_code == 403
     assert cliente.get("/api/v1/services/", headers=token).json()["total"] == 3
+
+
+# ---------------- Cifras del Dashboard y reportes salen de la base ----------------
+
+def test_madurez_del_dashboard_usa_la_ultima_evaluacion(cliente, token):
+    kpis = cliente.get("/api/v1/dashboard/kpis", headers=token).json()
+    # 20 (2025) y 90 (2026) son de la misma entidad: cuenta solo la ultima.
+    assert kpis["average_maturity_score"] == 90
+    assert kpis["maturity_distribution"] == {"1": 0, "2": 0, "3": 0, "4": 1}
+
+
+def test_madurez_del_dashboard_respeta_el_sector(cliente, token):
+    kpis = cliente.get("/api/v1/dashboard/kpis?sector=Educacion", headers=token).json()
+    assert kpis["total_entities"] == 0
+    assert kpis["average_maturity_score"] == 0
+
+
+def test_dashboard_interop_coincide_con_el_dashboard(cliente, token):
+    real = cliente.get("/api/v1/dashboard/kpis", headers=token).json()
+    interop = cliente.get("/api/v1/interop/dashboard/kpis", headers=token).json()["data"]
+    assert interop == real
+    assert interop["total_entities"] == 2  # la inactiva no cuenta
+    stats = cliente.get("/api/v1/interop/dashboard/statistics", headers=token).json()["data"]
+    assert stats["connected_entities"] == 1 and stats["pending_entities"] == 1
+    assert stats["active_services"] == 2 and stats["total_services"] == 3
+    assert stats["average_maturity"] == 90 and stats["maturity_level"] == "Avanzado"
+    sectores = cliente.get("/api/v1/interop/dashboard/by-sector", headers=token).json()["data"]
+    assert sectores[0]["sector"] == "Salud" and sectores[0]["count"] == 2
+
+
+def test_reportes_generados_usan_datos_reales(cliente, token):
+    ejecutivo = cliente.post("/api/v1/interop/reports/generate", headers=token,
+                             json={"report_type": "executive"})
+    assert ejecutivo.status_code == 200, ejecutivo.text
+    texto = str(ejecutivo.json())
+    assert "65.5" not in texto and "72.3" not in texto
+
+    ministerio = cliente.get("/api/v1/entities/?search=Ministerio", headers=token).json()
+    entidad_id = (ministerio.get("items") or ministerio)[0]["id"]
+    madurez = cliente.post("/api/v1/interop/reports/generate", headers=token,
+                           json={"report_type": "maturity", "entity_id": entidad_id})
+    assert madurez.status_code == 200, madurez.text
+    assert "90" in str(madurez.json())
+
+
+# ---------------- Auditoria de seguridad con datos reales ----------------
+
+def test_auditoria_cuenta_los_accesos_reales(cliente, token):
+    cfg = get_settings()
+    cliente.post("/api/v1/auth/login", json={"email": "intruso@prueba.co", "password": "mala"})
+    cliente.post("/api/v1/auth/login", json={"email": cfg.ADMIN_EMAIL, "password": cfg.ADMIN_PASSWORD})
+    datos = cliente.get("/api/v1/seguridad/auditoria", headers=token).json()
+    assert datos["ultimos_7_dias"]["login_fallido"] == 1
+    assert datos["ultimos_7_dias"]["login_ok"] == 1
+    assert sum(d["correctos"] + d["fallidos"] for d in datos["por_dia"]) == 2
+    nombres = {c["nombre"]: c for c in datos["controles"]}
+    assert nombres["Registro de auditoría"]["estado"] == "ok"
+    assert nombres["Doble factor (MFA)"]["estado"] == "falla"  # no se finge lo que no existe
+    assert 0 < datos["puntaje"] < 100
+    assert datos["detalle_completo"] is True and datos["eventos"][0]["usuario"] == cfg.ADMIN_EMAIL
+
+
+def test_auditoria_oculta_datos_personales_al_usuario(cliente):
+    cliente.post("/api/v1/auth/login", json={"email": "intruso@prueba.co", "password": "mala"})
+    visor = {"Authorization": "Bearer " + create_access_token("visor@prueba.co", "viewer", "Visor")}
+    datos = cliente.get("/api/v1/seguridad/auditoria", headers=visor).json()
+    evento = datos["eventos"][0]
+    assert evento["usuario"] == "i***@prueba.co"
+    assert evento["ip"] is None and evento["detalle"] is None
+    assert datos["detalle_completo"] is False
+
+
+def test_auditoria_exige_token(cliente):
+    assert cliente.get("/api/v1/seguridad/auditoria").status_code == 401

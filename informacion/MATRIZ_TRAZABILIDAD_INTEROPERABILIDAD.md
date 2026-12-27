@@ -44,7 +44,7 @@ Leyenda de estado: ✅ Implementado · ⚠️ Parcial · ❌ Pendiente.
 |----|----------------|---------|----------|--------|
 | R16 | Análisis con IA (predictor de conexión medido con validación cruzada, proyección, recomendaciones con puntos, explicación y voz de la entidad) | `/ai/panorama`, `/ai/entidad/{id}`, `/ai/entidad/{id}/voz`, `/ai/train` · `app/services/predictor.py` | `src/pages/AnalisisIA.jsx` · `services/aiApi.js` | ✅ Implementado |
 | R17 | Autenticación JWT, roles y auditoría | `app/security.py` · `endpoints/auth.py` · `models/usuario.py`, `auditoria.py` | `src/pages/LoginPage.jsx` · `contexts/AuthContext.jsx` | ✅ Implementado |
-| R18 | Dashboard de auditoría / seguridad | (módulo de seguridad/auditoría) | `src/pages/AuditoriaSeguridad.jsx` | ⚠️ Parcial (la vista existe; depende del modelo `Auditoria`) |
+| R18 | Dashboard de auditoría / seguridad | `GET /api/v1/seguridad/auditoria` (`endpoints/seguridad.py`): controles calculados con la configuración activa y accesos reales de la tabla `auditoria`; el usuario ve correos ocultos y sin IP | `src/pages/AuditoriaSeguridad.jsx` · `test/auditoria.test.jsx` · `tests/test_seguridad_y_reportes.py` | ✅ |
 | R19 | Exportación de datos y reportes (CSV/XLSX/PDF) | `endpoints/reports.py` (openpyxl) · `report_generator.py` (reportlab) | `src/services/pdfExportService.js` e `informePdf.js` (informe de la plataforma) · `planAccionPdf.js` (plan por entidad) | ✅ Implementado |
 | R20 | Internacionalización (es/en) | — | `src/i18n/index.js`, `locales/es.json`, `en.json` (el selector de idioma visible se retiró en diciembre de 2026; la interfaz se muestra en español) | ✅ Implementado |
 | R21 | Asistente IA (AgentGD) | `/agentgd/chat` · `app/services/agentgd.py` | `src/components/chatbot/AgentGDChat.jsx` | ✅ Implementado |
@@ -60,20 +60,22 @@ Leyenda de estado: ✅ Implementado · ⚠️ Parcial · ❌ Pendiente.
 
 | Estado | Cantidad de requisitos |
 |--------|------------------------|
-| ✅ Implementado | 22 |
-| ⚠️ Parcial | 3 (R7, R10, R18) |
+| ✅ Implementado | 23 |
+| ⚠️ Parcial | 2 (R7, R10) |
 | ❌ Pendiente | 0 |
 | **Total** | **25** |
 
-**Cobertura ≈ 88–100 %** del PAE de interoperabilidad, según se cuenten o no los parciales. R23–R25 se añadieron en diciembre de 2026.
+**Cobertura ≈ 92–100 %** del PAE de interoperabilidad, según se cuenten o no los parciales. R23–R25 se añadieron en diciembre de 2026.
 
 ### Notas / pendientes menores
 - **R7 / R10:** El PAE contempla tramitar datos oficiales (derecho de petición a
   AND/MinTIC) y realizar entrevistas presenciales a CIO. El código modela la
   información y **simula** los conectores (no hay integración con fuentes reales).
   Son actividades de campo documentadas, no funcionalidades faltantes.
-- **R18:** Existe la página `AuditoriaSeguridad.jsx`; conviene verificar que
-  consuma un endpoint de auditoría/seguridad propio (o reutilice `Auditoria`).
+- **R18 (resuelto en diciembre de 2026):** la página mostraba cifras fijas y un puntaje al azar.
+  Ahora consume `/api/v1/seguridad/auditoria`, que calcula los controles con la configuración
+  real del servidor (incluido el doble factor, marcado como no implementado) y cuenta los accesos
+  registrados.
 
 ---
 

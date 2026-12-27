@@ -44,7 +44,18 @@ python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
 #    y generar las preguntas con sus tiempos (siempre después de grabar):
 .venv/Scripts/python exportar_preguntas.py govstake ../../FrontendGovstacke/public/tutoriales/preguntas.json
 .venv/Scripts/python exportar_preguntas.py interop ../../FrontendInteroperabilidad/public/tutoriales/preguntas.json
+# 5. Registrar la huella de los videos regrabados (así deja de salir el aviso de desactualizado):
+python huellas.py registrar interop-dashboard govstake-alertas
 ```
+
+### ¿Qué video hay que regrabar?
+
+`huellas.py` sabe qué pantalla (página del frontend) y qué reglas (módulos del backend) explica
+cada video, y guarda en `huellas.json` cómo estaban esos archivos cuando se grabó. Con cada push,
+el workflow «Pruebas» de GitHub ejecuta `python huellas.py revisar` y muestra una advertencia por
+cada video cuyos archivos cambiaron. También se puede correr a mano antes de subir cambios.
+Si el cambio no se nota en el video (por ejemplo, un arreglo interno), basta con registrar la
+huella sin regrabar.
 
 No edites archivos de los frontends mientras se graba: el servidor de desarrollo recarga la
 página y el video queda con un salto.

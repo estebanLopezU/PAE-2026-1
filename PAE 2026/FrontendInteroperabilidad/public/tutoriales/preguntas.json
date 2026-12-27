@@ -32,22 +32,22 @@
     "Fuente: el **catálogo de entidades** y sus servicios, que registra y actualiza el **administrador**",
     "Total = entidades activas · Conectadas = estado X-Road «conectada» · Pendientes = «en proceso»",
     "= Tasa de conexión = conectadas ÷ total × 100   (77 ÷ 124 = 62,1 %)",
-    "Servicios activos = servicios en estado «activo» · Madurez promedio = promedio de las evaluaciones de madurez",
+    "Servicios activos = servicios en estado «activo» · Madurez promedio = promedio de la **última** evaluación de cada entidad",
     "El selector de sector repite las mismas cuentas solo con las entidades de ese sector"
    ],
-   "inicio": 153.5,
-   "fin": 213.4
+   "inicio": 144.1,
+   "fin": 204.1
   },
   {
    "pregunta": "¿De dónde salen la red, la ruta de integración y el reporte?",
    "puntos": [
     "Red: núcleo → sectores → entidades, según el catálogo · las líneas entre entidades son las relaciones de intercambio registradas",
-    "Ruta de integración: las entidades «en proceso»; su estado y su fecha estimada salen de su nivel de madurez",
+    "Ruta de integración: fecha estimada contada **desde hoy** · nivel 4 → próximo trimestre · 3 → en dos · 2 → en tres · 1 → no antes de un año",
     "La justificación técnica es la nota registrada en la entidad o, si no hay, la etapa que corresponde a su nivel",
     "El reporte PDF se arma en el navegador con estas mismas cifras"
    ],
-   "inicio": 213.4,
-   "fin": 257.3
+   "inicio": 204.1,
+   "fin": 254.9
   }
  ],
  "interop-entidades": [

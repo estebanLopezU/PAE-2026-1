@@ -117,6 +117,11 @@ export const reportsApi = {
   downloadMaturityXlsx: () => api.get('/reports/maturity/xlsx', { responseType: 'blob' }),
 }
 
+// Seguridad: controles activos y accesos registrados (datos reales del servidor)
+export const seguridadApi = {
+  getAuditoria: () => api.get('/seguridad/auditoria'),
+}
+
 // Relationships API
 export const relationshipsApi = {
   getGraph: () => api.get('/relationships/graph'),

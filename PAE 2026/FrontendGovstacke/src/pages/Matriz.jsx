@@ -81,8 +81,13 @@ function PrioridadChip({ nivel, compacto = false }) {
   )
 }
 
-function KpiCard({ icon: Icon, label, value, helper, color, share, delay = 0 }) {
+// `helper` puede ser una función del número secundario (`helperValue`): así ese
+// número sube a la vez que el principal y la tarjeta nunca muestra, a mitad de
+// la animación, algo como «6 registrados · 10 con percepción».
+function KpiCard({ icon: Icon, label, value, helper, helperValue, color, share, delay = 0 }) {
   const animado = Math.round(useCountUp(value))
+  const secundario = Math.round(useCountUp(helperValue ?? 0))
+  const textoAyuda = typeof helper === 'function' ? helper(secundario) : helper
   return (
     <GlassCard
       className="animate-rise relative overflow-hidden p-5"
@@ -98,7 +103,7 @@ function KpiCard({ icon: Icon, label, value, helper, color, share, delay = 0 }) 
             {label}
           </p>
           <p className="mt-2 text-3xl font-bold tabular-nums tracking-tight text-white">{animado}</p>
-          <p className="mt-1 text-[11px] leading-snug text-[#71717a]">{helper}</p>
+          <p className="mt-1 text-[11px] leading-snug text-[#71717a]">{textoAyuda}</p>
         </div>
         <span
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
@@ -289,7 +294,8 @@ export default function Matriz() {
           icon={Users}
           label="Actores registrados"
           value={total}
-          helper={`${evaluados} con percepción del líder`}
+          helper={(n) => `${n} con percepción del líder`}
+          helperValue={evaluados}
           color="#f97316"
           share={cobertura}
           delay={0}

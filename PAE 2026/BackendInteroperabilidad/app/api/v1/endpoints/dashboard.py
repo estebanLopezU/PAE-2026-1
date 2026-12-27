@@ -8,6 +8,7 @@ from ....models.sector import Sector
 from ....models.service import Service
 from ....models.maturity import MaturityAssessment
 from ....security import get_current_user
+from ....services.consultas import ultima_evaluacion_por_entidad
 from typing import Any
 
 router = APIRouter()
@@ -36,21 +37,18 @@ def get_dashboard_kpis(
         services_query = services_query.join(Entity).join(Sector).filter(Sector.name == sector)
     total_services = services_query.count()
     
-    maturity_query = db.query(MaturityAssessment).join(Entity)
-    if sector:
-        maturity_query = maturity_query.join(Sector).filter(Sector.name == sector)
-    avg_maturity = db.query(func.avg(MaturityAssessment.overall_score)).scalar() or 0
-    
-    maturity_distribution = db.query(
-        MaturityAssessment.overall_level,
-        func.count(func.distinct(MaturityAssessment.entity_id))
-    ).group_by(MaturityAssessment.overall_level).all()
-    
+    # Madurez actual: la ultima evaluacion de cada entidad del filtro. Promediar
+    # todo el historial contaria dos veces a las entidades reevaluadas, y el
+    # promedio debe respetar el sector elegido igual que los demas indicadores.
+    ids = {e.id for e in query.with_entities(Entity.id)}
+    actuales = [ev for eid, ev in ultima_evaluacion_por_entidad(db).items() if eid in ids]
+    avg_maturity = sum(ev.overall_score for ev in actuales) / len(actuales) if actuales else 0
+
     maturity_by_level = {1: 0, 2: 0, 3: 0, 4: 0}
-    for level, count in maturity_distribution:
-        if level in maturity_by_level:
-            maturity_by_level[level] = count
-    
+    for ev in actuales:
+        if ev.overall_level in maturity_by_level:
+            maturity_by_level[ev.overall_level] += 1
+
     return {
         "total_entities": total_entities,
         "xroad_connected": xroad_connected,

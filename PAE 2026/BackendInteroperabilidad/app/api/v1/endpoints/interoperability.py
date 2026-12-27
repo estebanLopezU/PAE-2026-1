@@ -17,6 +17,10 @@ from ....services.semantic_validator import semantic_validator, validate_api_sem
 from ....services.report_generator import report_generator, generate_executive_summary, generate_gap_report, generate_entity_maturity_report
 from ....models.entity import Entity
 from ....models.service import Service
+from ....services.consultas import ultima_evaluacion_por_entidad
+from ....services.madurez_automatica import nivel_desde_puntaje
+from ....services.predictor import NOMBRES_NIVEL
+from . import dashboard
 from pydantic import BaseModel
 import asyncio
 import time
@@ -736,6 +740,58 @@ def _build_gap_sources(entities, services):
 
     return entities_data, services_data, apis_data, documents_data
 
+async def _reporte_brechas(db: Session, sector_id: Optional[int] = None) -> Dict:
+    """Analisis de brechas con las entidades y servicios activos de la base de datos."""
+    entities_query = db.query(Entity).filter(Entity.is_active == True)
+    if sector_id:
+        entities_query = entities_query.filter(Entity.sector_id == sector_id)
+    entities = entities_query.all()
+    services = db.query(Service).filter(Service.status == "active")
+    if sector_id:
+        services = services.filter(Service.entity_id.in_([e.id for e in entities]))
+    services = services.all()
+    _, services_data, apis_data, documents_data = _build_gap_sources(entities, services)
+    gaps = await gap_analyzer.analyze_ecosystem(services_data, apis_data, documents_data)
+    return await gap_analyzer.generate_detailed_report(gaps)
+
+
+def _madurez(db: Session, entity_id: Optional[int] = None) -> Dict:
+    """Madurez real: la ultima evaluacion de una entidad o el promedio de todas.
+
+    Usa la ultima evaluacion de cada entidad activa (como el Dashboard), asi los
+    reportes cambian solos cuando se evalua, se registra o se edita una entidad.
+    """
+    ultimas = ultima_evaluacion_por_entidad(db)
+    if entity_id is not None:
+        evaluaciones = [ultimas[entity_id]] if entity_id in ultimas else []
+    else:
+        activas = {i for (i,) in db.query(Entity.id).filter(Entity.is_active == True)}
+        evaluaciones = [ev for eid, ev in ultimas.items() if eid in activas]
+    if not evaluaciones:
+        return {"overall_score": 0, "level": "sin evaluación", "dimensions": {}, "evaluated_entities": 0}
+
+    def promedio(campo):
+        return round(sum(getattr(ev, campo) or 0 for ev in evaluaciones) / len(evaluaciones), 1)
+
+    puntaje = promedio("overall_score")
+    datos = {
+        "overall_score": puntaje,
+        "level": NOMBRES_NIVEL[nivel_desde_puntaje(puntaje)],
+        "dimensions": {
+            "legal": promedio("legal_domain_score"),
+            "organizational": promedio("organizational_domain_score"),
+            "semantic": promedio("semantic_domain_score"),
+            "technical": promedio("technical_domain_score"),
+        },
+        "evaluated_entities": len(evaluaciones),
+    }
+    if entity_id is not None:
+        ev = evaluaciones[0]
+        datos["assessment_date"] = ev.assessment_date.isoformat() if ev.assessment_date else None
+        datos["recommendations"] = [r.strip("-• ").strip() for r in (ev.recommendations or "").splitlines() if r.strip()]
+    return datos
+
+
 @router.post("/gaps/analyze")
 async def analyze_gaps(
     request: GapAnalysisRequest,
@@ -746,22 +802,7 @@ async def analyze_gaps(
     Analizar brechas de interoperabilidad en el ecosistema
     """
     try:
-        # Obtener entidades
-        entities_query = db.query(Entity).filter(Entity.is_active == True)
-        if request.sector_id:
-            entities_query = entities_query.filter(Entity.sector_id == request.sector_id)
-        
-        entities = entities_query.all()
-        
-        # Obtener servicios
-        services = db.query(Service).filter(Service.status == "active").all()
-        
-        # Construir las fuentes del análisis (entidades, servicios, APIs, documentos)
-        entities_data, services_data, apis_data, documents_data = _build_gap_sources(entities, services)
-
-        # Analizar brechas
-        result = await gap_analyzer.analyze_ecosystem(services_data, apis_data, documents_data)
-        report = await gap_analyzer.generate_detailed_report(result)
+        report = await _reporte_brechas(db, request.sector_id)
         
         return {
             "success": True,
@@ -781,19 +822,7 @@ async def get_gaps_report(
     Obtener reporte de brechas de interoperabilidad
     """
     try:
-        # Similar a analyze_gaps pero solo GET
-        entities_query = db.query(Entity).filter(Entity.is_active == True)
-        if sector_id:
-            entities_query = entities_query.filter(Entity.sector_id == sector_id)
-        
-        entities = entities_query.all()
-        services = db.query(Service).filter(Service.status == "active").all()
-        
-        # Construir las fuentes del análisis (entidades, servicios, APIs, documentos)
-        entities_data, services_data, apis_data, documents_data = _build_gap_sources(entities, services)
-
-        gaps = await gap_analyzer.analyze_ecosystem(services_data, apis_data, documents_data)
-        report = await gap_analyzer.generate_detailed_report(gaps)
+        report = await _reporte_brechas(db, sector_id)
         
         return {
             "success": True,
@@ -946,76 +975,44 @@ async def generate_report(
     """
     try:
         if request.report_type == "executive":
-            # Obtener datos para reporte ejecutivo
             entities = db.query(Entity).filter(Entity.is_active == True).all()
             services = db.query(Service).all()
-            
             entities_data = [
-                {
-                    "name": e.name,
-                    "sector_name": e.sector.name if e.sector else "Sin sector"
-                }
+                {"name": e.name, "sector_name": e.sector.name if e.sector else "Sin sector"}
                 for e in entities
             ]
-            
             services_data = [
-                {
-                    "name": s.name,
-                    "status": s.status,
-                    "category": s.category
-                }
+                {"name": s.name, "status": s.status, "category": s.category}
                 for s in services
             ]
-            
-            # Obtener datos de madurez (simulado)
-            maturity_data = {"overall_score": 65.5, "level": "intermediate"}
-            
-            # Obtener datos de brechas (simulado)
-            gaps_data = {
-                "summary": {"total_gaps": 15, "overall_score": 72.3},
-                "critical_issues": [],
-                "top_recommendations": []
-            }
-            
             report = await generate_executive_summary(
-                maturity_data=maturity_data,
+                maturity_data=_madurez(db),
                 services_data=services_data,
                 entities_data=entities_data,
-                gaps_data=gaps_data,
+                gaps_data=await _reporte_brechas(db, request.sector_id),
                 format=request.format
             )
-            
+
         elif request.report_type == "maturity":
-            # Generar reporte de madurez para entidad específica
             if not request.entity_id:
                 raise HTTPException(status_code=400, detail="entity_id requerido para reporte de madurez")
-            
             entity = db.query(Entity).filter(Entity.id == request.entity_id).first()
             if not entity:
                 raise HTTPException(status_code=404, detail="Entidad no encontrada")
-            
-            maturity_data = {"overall_score": 65.5, "level": "intermediate"}
-            
             report = await generate_entity_maturity_report(
-                maturity_data=maturity_data,
+                maturity_data=_madurez(db, entity.id),
                 entity_name=entity.name,
                 format=request.format
             )
-            
+
         elif request.report_type == "gap_analysis":
-            # Generar reporte de brechas
-            gaps_data = {
-                "summary": {"total_gaps": 15, "overall_score": 72.3},
-                "critical_issues": [],
-                "top_recommendations": []
-            }
-            
+            gaps_data = await _reporte_brechas(db, request.sector_id)
             report = await generate_gap_report(
                 gaps_data=gaps_data,
-                recommendations=["Implementar APIs REST", "Agregar documentación OpenAPI"],
+                recommendations=gaps_data.get("top_recommendations", []),
                 format=request.format
             )
-            
+
         else:
             raise HTTPException(status_code=400, detail=f"Tipo de reporte no soportado: {request.report_type}")
         
@@ -1069,78 +1066,35 @@ async def get_report_types():
 # ENDPOINT DASHBOARD PRINCIPAL
 # ============================================
 
+# Estos endpoints repiten, con el envoltorio {success, data}, los del Dashboard
+# (/api/v1/dashboard/...). Delegan en ellos para que las cifras sean siempre las
+# mismas y se actualicen solas con cada entidad o servicio nuevo.
+
 @router.get("/dashboard/kpis")
 async def get_dashboard_kpis(
     db: Session = Depends(get_db),
     current_user: Dict = Depends(get_current_user)
 ):
-    """
-    Obtener KPIs principales del dashboard
-    """
-    try:
-        total_entities = 100
-        xroad_connected = 67
-        xroad_pending = 18
-        total_services = 234
-        xroad_connection_rate = 67
-        average_maturity_score = 68.7
-        
-        return {
-            "success": True,
-            "data": {
-                "total_entities": total_entities,
-                "xroad_connected": xroad_connected,
-                "xroad_pending": xroad_pending,
-                "total_services": total_services,
-                "xroad_connection_rate": xroad_connection_rate,
-                "average_maturity_score": average_maturity_score,
-                "maturity_distribution": [15, 32, 24, 29]
-            }
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error obteniendo KPIs: {str(e)}")
+    """KPIs principales del dashboard (mismas cifras que /api/v1/dashboard/kpis)."""
+    return {"success": True, "data": dashboard.get_dashboard_kpis(None, db, current_user)}
 
 
 @router.get("/dashboard/by-sector")
-async def get_dashboard_by_sector(current_user: Dict = Depends(get_current_user)):
-    """
-    Obtener distribución de entidades por sector
-    """
-    try:
-        return {
-            "success": True,
-            "data": [
-                {"sector": "Salud", "count": 24},
-                {"sector": "Educación", "count": 18},
-                {"sector": "Justicia", "count": 15},
-                {"sector": "Hacienda", "count": 12},
-                {"sector": "Transporte", "count": 9},
-                {"sector": "Interior", "count": 7},
-                {"sector": "Tecnología", "count": 6},
-                {"sector": "Comercio", "count": 5},
-                {"sector": "Trabajo", "count": 4}
-            ]
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error obteniendo datos por sector: {str(e)}")
+async def get_dashboard_by_sector(
+    db: Session = Depends(get_db),
+    current_user: Dict = Depends(get_current_user)
+):
+    """Entidades activas por sector."""
+    return {"success": True, "data": dashboard.get_entities_by_sector(db, current_user)}
 
 
 @router.get("/dashboard/by-xroad-status")
-async def get_dashboard_by_xroad_status(current_user: Dict = Depends(get_current_user)):
-    """
-    Obtener distribución por estado de conexión X-Road
-    """
-    try:
-        return {
-            "success": True,
-            "data": [
-                {"status": "Conectado", "count": 67},
-                {"status": "Pendiente", "count": 18},
-                {"status": "Sin conexión", "count": 15}
-            ]
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error obteniendo estado X-Road: {str(e)}")
+async def get_dashboard_by_xroad_status(
+    db: Session = Depends(get_db),
+    current_user: Dict = Depends(get_current_user)
+):
+    """Entidades activas por estado de conexion X-Road."""
+    return {"success": True, "data": dashboard.get_xroad_status_distribution(None, db, current_user)}
 
 
 @router.get("/dashboard/statistics")
@@ -1148,61 +1102,31 @@ async def get_dashboard_statistics(
     db: Session = Depends(get_db),
     current_user: Dict = Depends(get_current_user)
 ):
-    """
-    Obtener estadísticas para dashboard principal
-    """
-    try:
-        total_entities = 100
-        connected_entities = 67
-        pending_entities = 18
-        total_services = 234
-        active_services = 189
-        
-        # Calcular porcentajes
-        connectivity_rate = round((connected_entities / total_entities * 100), 1) if total_entities > 0 else 67
-        average_maturity = 68.7
-        
-        # Distribución por sectores
-        sectors_distribution = [
-            {"sector": "Salud", "count": 24},
-            {"sector": "Educación", "count": 18},
-            {"sector": "Justicia", "count": 15},
-            {"sector": "Hacienda", "count": 12},
-            {"sector": "Transporte", "count": 9},
-            {"sector": "Otros", "count": 22}
-        ]
-        
-        # Estado de conectividad
-        connectivity_status = [
-            {"status": "Conectado", "count": connected_entities, "color": "#2ecc71"},
-            {"status": "Pendiente", "count": pending_entities, "color": "#f39c12"},
-            {"status": "Sin conexión", "count": total_entities - connected_entities - pending_entities, "color": "#e74c3c"}
-        ]
-        
-        # Niveles de madurez
-        maturity_levels = [
-            {"level": "Básico", "count": 15, "percent": 21},
-            {"level": "Intermedio", "count": 32, "percent": 45},
-            {"level": "Avanzado", "count": 24, "percent": 34}
-        ]
-        
-        return {
-            "success": True,
-            "data": {
-                "total_entities": total_entities,
-                "connected_entities": connected_entities,
-                "pending_entities": pending_entities,
-                "total_services": total_services,
-                "active_services": active_services,
-                "connectivity_rate": connectivity_rate,
-                "average_maturity": average_maturity,
-                "maturity_level": "Intermedio-Alto",
-                "sectors_distribution": sectors_distribution,
-                "connectivity_status": connectivity_status,
-                "maturity_levels": maturity_levels,
-                "previous_month_services": active_services - 23,
-                "services_growth_percent": 12
-            }
+    """Resumen del ecosistema calculado con los datos de la base."""
+    kpis = dashboard.get_dashboard_kpis(None, db, current_user)
+    madurez = _madurez(db)
+    total = kpis["total_entities"]
+    evaluadas = sum(kpis["maturity_distribution"].values())
+    return {
+        "success": True,
+        "data": {
+            "total_entities": total,
+            "connected_entities": kpis["xroad_connected"],
+            "pending_entities": kpis["xroad_pending"],
+            "total_services": db.query(Service).count(),
+            "active_services": kpis["total_services"],
+            "connectivity_rate": kpis["xroad_connection_rate"],
+            "average_maturity": kpis["average_maturity_score"],
+            "maturity_level": madurez["level"],
+            "sectors_distribution": dashboard.get_entities_by_sector(db, current_user),
+            "connectivity_status": [
+                {"status": "Conectado", "count": kpis["xroad_connected"], "color": "#50C878"},
+                {"status": "Pendiente", "count": kpis["xroad_pending"], "color": "#F59E0B"},
+                {"status": "Sin conexión", "count": kpis["xroad_not_connected"], "color": "#EF4444"},
+            ],
+            "maturity_levels": [
+                {"level": NOMBRES_NIVEL[n], "count": c, "percent": round(100 * c / evaluadas) if evaluadas else 0}
+                for n, c in kpis["maturity_distribution"].items()
+            ],
         }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error obteniendo estadísticas del dashboard: {str(e)}")
+    }

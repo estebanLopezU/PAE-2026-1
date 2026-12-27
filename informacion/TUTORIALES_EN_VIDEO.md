@@ -63,7 +63,7 @@ Al final, una tarjeta indica qué video conviene ver después.
 
 | Video | Sección | Duración | Paso a paso | A fondo (preguntas) |
 |---|---|---|---|---|
-| `interop-dashboard` | Ingreso y Dashboard | 4:24 | Acceso, indicadores, sector, red, ruta de integración, PDF | De dónde sale cada indicador (tasa = conectadas ÷ total) · red, ruta de integración y reporte |
+| `interop-dashboard` | Ingreso y Dashboard | 4:22 | Acceso, indicadores, sector, red, ruta de integración, PDF | De dónde sale cada indicador (tasa = conectadas ÷ total) · red, ruta de integración y reporte |
 | `interop-entidades` | Entidades | 3:29 | Fichas, búsqueda, filtros; el administrador registra una entidad | De dónde sale cada entidad y quién la actualiza · qué se recalcula solo |
 | `interop-matriz` | Matriz de servicios | 2:11 | Protocolos y filtros | De dónde sale cada servicio y cómo alimenta la madurez |
 | `interop-mapa` | Mapa interactivo | 2:02 | Contadores, colores, «Rastrear entidad» | De dónde salen la ubicación y el color de cada marcador |
@@ -136,6 +136,7 @@ En la primera pasada, la auditoría encontró y permitió corregir estos problem
 | Fechas en formato estadounidense en los formularios | Navegador de grabación en español de Colombia |
 | Al escribir la Parte 2 contra el código se vio que el video y la guía de Relacionamiento decían que las interacciones alimentan el «índice de relacionamiento»; ese índice sale solo de la valoración | Corregidos el video y la guía: las interacciones alimentan el tiempo sin contacto (semáforo, «Qué atender hoy», señales) |
 | En Entidades la narración decía que al registrar una entidad se le asignan servicios, pero en pantalla salían 0 (solo se asignan si queda conectada) | Narración corregida y video regrabado |
+| (27 dic. 2026) La ruta de integración del Dashboard de Interoperabilidad mostraba fechas fijas ya vencidas (T2–T4 2026), y la madurez promedio contaba dos veces a las entidades reevaluadas e ignoraba el filtro por sector | Código corregido (fecha contada desde hoy; última evaluación de cada entidad) y video `interop-dashboard` regrabado con la nueva explicación |
 
 **Resultado de la grabación final:** los 19 videos tienen video y audio y pasaron todas las
 verificaciones automáticas, sin errores ni textos faltantes. El volumen medio está entre −21,6 y
@@ -167,12 +168,23 @@ dos plataformas, y hay pruebas automáticas que lo verifican:
 | `*/src/components/common/PreguntasPanel.jsx` | El botón «¿Preguntas?» y su panel (se monta en `Layout.jsx`) |
 | `*/public/tutoriales/preguntas.json` | Las preguntas, sus respuestas y el tramo de video de cada una (lo genera `exportar_preguntas.py`) |
 | `*/public/tutoriales/*.mp4` | Los videos. Van como archivos normales, no por Git LFS, porque Vercel no descarga LFS (ver `PAE 2026/.gitattributes`) |
-| `PAE 2026/herramientas/tutoriales/` | Grabador, guiones, auditoría y preparación de datos |
+| `PAE 2026/herramientas/tutoriales/` | Grabador, guiones, auditoría, preparación de datos y `huellas.py` (aviso de videos desactualizados) |
 
-## 6. Limitaciones
+## 6. Cómo saber si un video quedó desactualizado
+
+Los videos no se actualizan solos. Para que no queden viejos sin que nadie lo note,
+`PAE 2026/herramientas/tutoriales/huellas.py` sabe qué pantalla y qué reglas del backend
+explica cada video, y `huellas.json` guarda cómo estaban esos archivos al grabarlo.
+
+Con cada push, el workflow «Pruebas» de GitHub (tarea «Videos tutoriales al día») muestra
+una advertencia por cada video cuya pantalla o regla cambió, con el nombre del video que hay
+que regrabar. No bloquea el despliegue. Tras regrabar, se ejecuta
+`python huellas.py registrar <video>` y el aviso desaparece.
+
+## 7. Limitaciones
 
 - Las cifras de los videos vienen de la copia de ejemplo; en producción los números son otros.
 - Si cambia una pantalla, el video correspondiente queda desactualizado hasta que se vuelva a
-  grabar con el script.
+  grabar con el script. El aviso automático de la sección 6 indica cuál.
 - La voz es sintética (neuronal). Los subtítulos están incrustados en la imagen: no se pueden
   desactivar.

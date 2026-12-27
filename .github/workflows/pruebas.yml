@@ -77,3 +77,16 @@ jobs:
         run: npm test --if-present
       - name: Compilar
         run: npm run build
+
+  videos:
+    name: Videos tutoriales al día
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Avisar si un video quedó desactualizado
+        # Solo advierte (no bloquea): si cambió una pantalla o una regla que explica
+        # un video, aparece un aviso con el video que conviene regrabar.
+        run: python "PAE 2026/herramientas/tutoriales/huellas.py" revisar
