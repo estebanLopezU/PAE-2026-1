@@ -16,8 +16,20 @@ import AuditoriaSeguridad from './pages/AuditoriaSeguridad'
 
 // Componente para proteger rutas que requieren autenticación
 function ProtectedRoute({ children }) {
-  const { isAuthenticated, loading } = useAuth()
+  const { isAuthenticated, loading, entrarComoVisitante } = useAuth()
   const [showLoading, setShowLoading] = useState(true)
+  const [entradaLibre, setEntradaLibre] = useState('pendiente') // pendiente | intentando | fallo
+
+  // Portal de datos abiertos: quien abre un enlace sin sesión entra como visitante.
+  useEffect(() => {
+    if (loading || isAuthenticated() || entradaLibre !== 'pendiente') return
+    if (sessionStorage.getItem('xroad_salida_manual')) {
+      setEntradaLibre('fallo')
+      return
+    }
+    setEntradaLibre('intentando')
+    entrarComoVisitante().catch(() => setEntradaLibre('fallo'))
+  }, [loading, isAuthenticated, entradaLibre, entrarComoVisitante])
   
   // Load fonts for loading screen
   useEffect(() => {
@@ -87,6 +99,7 @@ function ProtectedRoute({ children }) {
   }
   
   if (!isAuthenticated()) {
+    if (entradaLibre !== 'fallo' && !sessionStorage.getItem('xroad_salida_manual')) return null
     return <Navigate to="/login" replace />
   }
   

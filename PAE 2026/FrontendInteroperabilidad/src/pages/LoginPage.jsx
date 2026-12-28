@@ -6,7 +6,7 @@ import sombraEdificio from '../assets/sombra-edificio.webp'
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { registerUser, loginUser, loginAdmin, adminAttempts } = useAuth()
+  const { registerUser, loginUser, loginAdmin, entrarComoVisitante, adminAttempts } = useAuth()
   
   const [step, setStep] = useState('role') // 'role', 'login', 'register'
   const [selectedRole, setSelectedRole] = useState(null) // 'user' o 'admin'
@@ -210,6 +210,20 @@ export default function LoginPage() {
       cancelAnimationFrame(animationId)
     }
   }, [bootComplete])
+
+  // Usuario: portal de datos abiertos, entra sin correo ni contraseña
+  const entrarLibre = async () => {
+    setError('')
+    setLoading(true)
+    try {
+      await entrarComoVisitante()
+      setShowLoginLoading(true)
+      setTimeout(() => navigate('/dashboard'), 1200)
+    } catch {
+      setError('No se pudo entrar en este momento. Inténtalo de nuevo en unos segundos.')
+      setLoading(false)
+    }
+  }
 
   // Manejar selección de rol
   const handleRoleSelect = (role) => {
@@ -1097,7 +1111,8 @@ export default function LoginPage() {
               <div className="form-desc">Selecciona tu tipo de acceso</div>
               
               <button
-                onClick={() => handleRoleSelect('user')}
+                onClick={entrarLibre}
+                disabled={loading}
                 className="role-btn"
               >
                 <div className="role-icon">
@@ -1105,7 +1120,7 @@ export default function LoginPage() {
                 </div>
                 <div className="role-text">
                   <h3>Usuario</h3>
-                  <p>Acceso de solo lectura</p>
+                  <p>Entra libremente: consulta y descarga, sin registrarte</p>
                 </div>
               </button>
               
@@ -1118,9 +1133,13 @@ export default function LoginPage() {
                 </div>
                 <div className="role-text">
                   <h3>Administrador</h3>
-                  <p>Acceso completo</p>
+                  <p>Con correo y contraseña: registra y modifica</p>
                 </div>
               </button>
+              {error && <div className="error-msg" role="alert">{error}</div>}
+              <p className="form-desc" style={{ marginTop: '1rem', fontSize: '0.7rem' }}>
+                Portal de datos abiertos: no se piden datos personales para consultar.
+              </p>
             </>
           )}
 

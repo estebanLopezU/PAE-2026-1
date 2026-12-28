@@ -594,6 +594,8 @@ async def analyze_multiple_apis(
     """
     Analizar APIs de múltiples entidades
     """
+    if current_user.get("role") != "admin" and len(entity_ids) > 20:
+        raise HTTPException(status_code=400, detail="Se pueden analizar hasta 20 entidades a la vez.")
     try:
         # Obtener entidades
         entities = db.query(Entity).filter(

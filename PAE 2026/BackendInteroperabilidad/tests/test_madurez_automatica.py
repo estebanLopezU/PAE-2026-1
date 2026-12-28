@@ -319,3 +319,43 @@ def test_registrar_limpia_el_nit_y_muestra_la_fuente(cliente):
     assert r.status_code == 201, r.text
     assert r.json()["nit"] == "899999090"
     assert r.json()["nit_verificado"]["fuente"] == "ITA - Procuraduría"
+
+
+# ---------------- Portal de datos abiertos: entrada libre de visitantes ----------------
+
+def _visitante(cliente):
+    r = cliente.post("/api/v1/auth/visitante")
+    assert r.status_code == 200, r.text
+    assert r.json()["user"]["role"] == "publico"
+    assert "refresh_token" not in r.json()
+    return {"Authorization": "Bearer " + r.json()["access_token"]}
+
+
+def test_visitante_entra_sin_cuenta_y_solo_consulta(cliente):
+    _crear_entidad(cliente, cio_name="Ana Pérez", cio_email="ana@entidad.gov.co", phone="6011234567")
+    visitante = _visitante(cliente)
+    lista = cliente.get("/api/v1/entities/", headers=visitante)
+    assert lista.status_code == 200
+    entidad = lista.json()["items"][0]
+    # Ley 1581: los datos de contacto solo los ve el administrador
+    assert entidad["cio_name"] is None and entidad["cio_email"] is None and entidad["phone"] is None
+    assert cliente.get(f"/api/v1/entities/{entidad['id']}", headers=visitante).json()["cio_email"] is None
+    assert cliente.get(f"/api/v1/entities/{entidad['id']}", headers=ADMIN).json()["cio_email"] == "ana@entidad.gov.co"
+    # No puede registrar, editar ni borrar
+    datos = {"name": "Otra", "nit": "899999090", "sector_id": 1}
+    assert cliente.post("/api/v1/entities/", json=datos, headers=visitante).status_code == 403
+    assert cliente.put(f"/api/v1/entities/{entidad['id']}", json={"name": "x"}, headers=visitante).status_code == 403
+    assert cliente.delete(f"/api/v1/entities/{entidad['id']}", headers=visitante).status_code == 403
+
+
+def test_visitante_no_ve_el_registro_de_accesos(cliente):
+    r = cliente.get("/api/v1/seguridad/auditoria", headers=_visitante(cliente))
+    if r.status_code == 404:
+        pytest.skip("ruta distinta")
+    assert r.status_code == 200 and r.json()["eventos"] == []
+
+
+def test_el_acceso_libre_se_puede_apagar(cliente, monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "ACCESO_PUBLICO", False)
+    assert cliente.post("/api/v1/auth/visitante").status_code == 403

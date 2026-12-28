@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     # consultar solas. 0 = no consultar automaticamente (solo con el boton del admin).
     FUENTES_SYNC_HORAS: int = 24
 
+    # Portal de datos abiertos: cualquiera entra como visitante (rol "publico", solo
+    # consulta y descarga) sin correo ni contraseña. El administrador sí inicia sesión.
+    ACCESO_PUBLICO: bool = True
+
     OPENROUTER_API_KEY: str = ""
     OPENROUTER_MODEL: str = "nvidia/nemotron-3.5-lightning:free"
     OPENROUTER_VISION_MODEL: str = "nvidia/nemotron-3.5-super-vl:free"

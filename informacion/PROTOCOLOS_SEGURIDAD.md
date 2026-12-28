@@ -60,6 +60,20 @@ Las dos plataformas muestran el marco normativo que aplican (norma, qué exige y
 
 **Corrección (27 dic. 2026):** el generador de derechos de petición citaba normas equivocadas: la «Ley 1751 de 2015» como ley del derecho de petición (es la ley estatutaria de salud; la correcta es la **Ley 1755 de 2015**), la Ley 1150 de 2007 (contratación, no aplica), el Decreto 1008 de 2018 (derogado por el Decreto 767 de 2022) y el CONPES 3920 con un nombre que no era el suyo. Ahora cita la Ley 1712 de 2014, la Ley 1755 de 2015, el Decreto 620 de 2020, el Decreto 767 de 2022 y el CONPES 3975 de 2019.
 
+### 2d. Interoperabilidad como portal de datos abiertos (27 dic. 2026)
+
+Por indicación del profesor, el rol usuario de Interoperabilidad ya no inicia sesión: el botón «Usuario» (o cualquier enlace directo a una página) entra como **visitante**. Controles para abrirlo sin riesgo:
+
+| Riesgo de abrirlo | Control |
+|---|---|
+| Que cualquiera modifique datos | El visitante tiene el rol `publico`: todas las escrituras siguen exigiendo administrador (403) |
+| Exponer datos personales (Ley 1581) | Correos, teléfonos y nombres de responsables solo los ve el administrador; el visitante tampoco ve el registro de accesos |
+| Agotar la IA gratuita | Cada visitante tiene su propio límite de preguntas, calculado con un resumen de su IP (la IP no se guarda), además del límite general por IP |
+| Usar el servidor para golpear otros sitios | El analizador solo visita direcciones públicas (protección SSRF) y el análisis por lotes admite hasta 20 entidades a la vez para no administradores |
+| Volver a cerrarlo | Variable `ACCESO_PUBLICO=false` en el backend |
+
+La entrada del visitante dura 2 horas y se renueva sola, sin token de renovación. El PDF que genera un visitante sale clasificado como «información pública».
+
 ## 3. Riesgos aceptados (sin corrección por ahora)
 
 | Riesgo | Por qué se acepta | Mitigación |

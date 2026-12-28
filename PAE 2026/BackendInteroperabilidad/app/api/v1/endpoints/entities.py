@@ -18,6 +18,17 @@ from ....config import get_settings
 
 router = APIRouter()
 
+_CONTACTO = ("email", "phone", "cio_name", "cio_email", "cio_phone", "address_notes")
+
+
+def _sin_contacto(entidad, usuario: Dict[str, Any]):
+    """Los datos de contacto (personas, correos, teléfonos) solo los ve el administrador:
+    la plataforma es un portal abierto y esos datos están protegidos por la Ley 1581 de 2012."""
+    esquema = EntitySchema.model_validate(entidad)
+    if usuario.get("role") == "admin":
+        return esquema
+    return esquema.model_copy(update={c: None for c in _CONTACTO if c in EntitySchema.model_fields})
+
 
 @router.get("/", response_model=EntityList)
 def list_entities(
@@ -60,7 +71,7 @@ def list_entities(
         entity.maturity_level = latest_maturity.overall_level if latest_maturity else None
     
     return EntityList(
-        items=entities,
+        items=[_sin_contacto(e, current_user) for e in entities],
         total=total,
         page=skip // limit + 1,
         page_size=limit
@@ -85,7 +96,7 @@ def get_entity(
     ).order_by(MaturityAssessment.assessment_date.desc(), MaturityAssessment.id.desc()).first()
     entity.maturity_level = latest_maturity.overall_level if latest_maturity else None
     
-    return entity
+    return _sin_contacto(entity, current_user)
 
 
 @router.post("/", response_model=EntitySchema, status_code=201)

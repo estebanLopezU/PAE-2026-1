@@ -283,7 +283,7 @@ function SidebarUser({ user, isAdmin, handleLogout, claro, cambiarTema }) {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium text-white truncate">{user?.name || 'Usuario'}</p>
-          <p className="text-xs text-slate-500">{isAdmin() ? 'Administrador' : 'Usuario'}</p>
+          <p className="text-xs text-slate-500">{isAdmin() ? 'Administrador' : user?.role === 'publico' ? 'Acceso libre · datos abiertos' : 'Usuario'}</p>
         </div>
       </div>
       <button
@@ -309,10 +309,10 @@ function SidebarUser({ user, isAdmin, handleLogout, claro, cambiarTema }) {
         <button
           onClick={handleLogout}
           className="flex-1 flex items-center justify-center gap-2 p-2 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all border border-transparent hover:border-red-500/20"
-          title="Cerrar sesión"
+          title={user?.role === 'publico' ? 'Volver a la pantalla de acceso (para entrar como administrador)' : 'Cerrar sesión'}
         >
           <LogOut className="h-4 w-4" />
-          <span className="text-xs font-medium">Salir</span>
+          <span className="text-xs font-medium">{user?.role === 'publico' ? 'Entrar como administrador' : 'Salir'}</span>
         </button>
       </div>
     </div>

@@ -6,6 +6,14 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 const ACCESS_TOKEN_KEY = 'xroad_access_token'
 const REFRESH_TOKEN_KEY = 'xroad_refresh_token'
 
+function esVisitanteGuardado() {
+  try {
+    return JSON.parse(localStorage.getItem('xroad_current_user') || 'null')?.role === 'publico'
+  } catch {
+    return false
+  }
+}
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -29,6 +37,17 @@ api.interceptors.response.use(
       originalRequest._retry = true
       const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY)
       if (!refreshToken) {
+        // Visitante del portal de datos abiertos: se le da una entrada nueva sin molestarlo.
+        if (esVisitanteGuardado()) {
+          try {
+            const r = await axios.post(`${API_BASE_URL}/auth/visitante`)
+            localStorage.setItem(ACCESS_TOKEN_KEY, r.data.access_token)
+            originalRequest.headers.Authorization = `Bearer ${r.data.access_token}`
+            return api(originalRequest)
+          } catch {
+            /* si falla, sigue como un 401 normal */
+          }
+        }
         localStorage.removeItem(ACCESS_TOKEN_KEY)
         return Promise.reject(error)
       }
@@ -56,6 +75,7 @@ api.interceptors.response.use(
 // Auth API
 export const authApi = {
   login: (email, password) => api.post('/auth/login', { email, password }),
+  visitante: () => api.post('/auth/visitante'),
   me: () => api.get('/auth/me'),
 }
 

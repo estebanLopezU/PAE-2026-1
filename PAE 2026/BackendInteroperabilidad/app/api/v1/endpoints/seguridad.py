@@ -117,6 +117,6 @@ def auditoria(request: Request, db: Session = Depends(get_db),
                 "ip": e.ip if es_admin else None,
             }
             for e in ultimos
-        ],
+        ] if current_user.get("role") != "publico" else [],
         "detalle_completo": es_admin,
     }

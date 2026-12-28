@@ -64,6 +64,25 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     }
 
 
+@router.post("/visitante")
+def visitante(request: Request):
+    """Entrada libre al portal de datos abiertos: rol «publico» (consulta y descarga).
+    No pide datos personales ni crea cuentas. El identificador sale de un resumen de la IP,
+    solo para repartir los límites de uso (por ejemplo, del asistente de IA) entre visitantes."""
+    import hashlib
+    from ....config import get_settings
+    from ....main import _ip_cliente
+    if not get_settings().ACCESO_PUBLICO:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="El acceso libre está desactivado.")
+    huella = hashlib.sha256(f"visitante:{_ip_cliente(request)}".encode()).hexdigest()[:12]
+    token = create_access_token(subject=f"visitante-{huella}", role="publico", name="Visitante")
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": {"email": None, "name": "Visitante", "role": "publico"},
+    }
+
+
 @router.post("/refresh")
 def refresh(payload: RefreshRequest):
     data = decode_refresh_token(payload.refresh_token)

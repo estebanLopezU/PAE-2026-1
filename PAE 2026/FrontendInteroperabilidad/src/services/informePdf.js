@@ -391,9 +391,9 @@ function portada(doc, datos, r) {
   const fecha = new Date(datos.generadoEn)
   const ficha = [
     ['Fecha de generación', fecha.toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' })],
-    ['Generado por', datos.usuario?.name ? `${datos.usuario.name} (${datos.usuario.role === 'admin' ? 'Administrador' : 'Usuario'})` : 'Usuario de la plataforma'],
+    ['Generado por', datos.usuario?.role === 'publico' ? 'Visitante del portal de datos abiertos' : datos.usuario?.name ? `${datos.usuario.name} (${datos.usuario.role === 'admin' ? 'Administrador' : 'Usuario'})` : 'Usuario de la plataforma'],
     ['Alcance', datos.sector ? `Sector ${datos.sector}` : 'Todas las entidades registradas'],
-    ['Clasificación', 'Uso interno - no distribuir sin autorización'],
+    ['Clasificación', datos.usuario?.role === 'admin' ? 'Uso interno - no distribuir sin autorización' : 'Información pública (sin datos personales de contacto)'],
   ]
   let y = 214
   ficha.forEach(([clave, valor]) => {
@@ -886,11 +886,19 @@ export function construirInforme(datos) {
 
   // ── 8. Seguridad ───────────────────────────────────────────────────────────
   l.seccion(nPolitica, 'Política de seguridad y uso', 'Reglas para manejar este documento y la información de la plataforma.')
-  l.aviso(
-    'Clasificación: uso interno',
-    'Este informe contiene información institucional de entidades públicas. Compártalo solo con personas que lo necesiten para su trabajo y no lo publique sin autorización del responsable de la plataforma.',
-    C.rojo,
-  )
+  if (datos.usuario?.role === 'admin') {
+    l.aviso(
+      'Clasificación: uso interno',
+      'Este informe contiene información institucional de entidades públicas. Compártalo solo con personas que lo necesiten para su trabajo y no lo publique sin autorización del responsable de la plataforma.',
+      C.rojo,
+    )
+  } else {
+    l.aviso(
+      'Clasificación: información pública',
+      'Este informe se generó desde el portal de datos abiertos y no incluye datos personales de contacto. Puede compartirlo citando la plataforma y la fecha de generación. Los datos de X-Road marcados como de demostración no son cifras oficiales.',
+      C.ambar,
+    )
+  }
   l.subtitulo('Manejo de este documento')
   l.vinetas([
     'Guárdelo en equipos o repositorios institucionales protegidos con contraseña; evite memorias USB y correos personales.',

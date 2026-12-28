@@ -31,7 +31,9 @@ Enlaces de diagnóstico de las APIs:
 | GOVStake 360 | 👑 Administrador | `admin@govstake360.test` | `BZTfne48` |
 | GOVStake 360 | 👤 Usuario (solo lectura) | `consulta@govstake360.test` | `Govstake360*` |
 | Interoperabilidad X-Road | 👑 Administrador | `elopezu@unal.edu.co` | `BZTfne48` |
-| Interoperabilidad X-Road | 🔍 Analista | `analista@xroad.gov.co` | `Analista123*` |
+| Interoperabilidad X-Road | 👤 Usuario (consulta y descarga) | **Sin cuenta:** botón «Usuario» en la pantalla de acceso (portal de datos abiertos) | — |
+
+> **Desde el 27 de diciembre de 2026** Interoperabilidad es un portal de datos abiertos: cualquiera entra como visitante sin correo ni contraseña (rol `publico`: consulta y descarga, no ve datos de contacto ni el registro de accesos). Solo el administrador inicia sesión. Se apaga con `ACCESO_PUBLICO=false`.
 
 > Verificado en producción el 2026-12-17 con inicio de sesión en `https://govstake-api.onrender.com` y `https://xroad-api.onrender.com`.
 

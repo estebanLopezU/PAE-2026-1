@@ -96,6 +96,20 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Entrar como visitante: portal de datos abiertos, sin correo ni contraseña.
+  // Puede consultar y descargar todo; no puede registrar ni modificar nada.
+  const entrarComoVisitante = async () => {
+    const response = await authApi.visitante()
+    const { access_token, user: visitante } = response.data
+    const userData = { id: 'visitante', email: null, name: visitante?.name || 'Visitante', role: 'publico' }
+    sessionStorage.removeItem('xroad_salida_manual')
+    localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN)
+    localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, access_token)
+    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(userData))
+    setUser(userData)
+    return userData
+  }
+
   // Iniciar sesión como administrador
   const loginAdmin = async (email, password) => {
     // Verificar intentos
@@ -113,6 +127,7 @@ export function AuthProvider({ children }) {
       }
 
       setAdminAttempts(0)
+      sessionStorage.removeItem('xroad_salida_manual')
 
       const userData = {
         id: backendUser.email,
@@ -140,6 +155,8 @@ export function AuthProvider({ children }) {
 
   // Cerrar sesión
   const logout = () => {
+    // Quien sale a propósito va a la pantalla de acceso; no se le vuelve a entrar como visitante.
+    sessionStorage.setItem('xroad_salida_manual', '1')
     setUser(null)
     setAdminAttempts(0)
     localStorage.removeItem(STORAGE_KEYS.CURRENT_USER)
@@ -151,6 +168,8 @@ export function AuthProvider({ children }) {
   const isAdmin = () => {
     return user?.role === 'admin'
   }
+
+  const esVisitante = () => user?.role === 'publico'
 
   // Verificar si el usuario está autenticado
   const isAuthenticated = () => {
@@ -177,6 +196,8 @@ export function AuthProvider({ children }) {
     registerUser,
     loginUser,
     loginAdmin,
+    entrarComoVisitante,
+    esVisitante,
     logout,
     isAdmin,
     isAuthenticated,
