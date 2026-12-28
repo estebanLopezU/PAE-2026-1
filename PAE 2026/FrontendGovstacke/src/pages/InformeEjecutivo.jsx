@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, Download, RefreshCw } from 'lucide-react'
 import { dashboardApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
+import { MARCO_NORMATIVO } from '../constants/marcoNormativo'
 
 const GRUPO = { definitivo: 'Definitivos', expectante: 'Expectantes', latente: 'Latentes', no_relevante: 'Sin valorar / no relevantes' }
 const NIVEL = { critical: 'Urgente', warning: 'Atención', info: 'Seguimiento' }
@@ -151,6 +152,18 @@ export default function InformeEjecutivo() {
             <ul className="inf-lista">{intel.anomalias.map((a, i) => <li key={i}><b>{a.nombre}:</b> {a.detalle}</li>)}</ul>
           </Seccion>
         )}
+
+        <Seccion n={intel.anomalias.length > 0 ? '8' : '7'} titulo="Marco normativo y protección de datos">
+          <table className="inf-tabla">
+            <thead><tr><th>Norma</th><th>Qué exige</th><th>Cómo lo cumple la plataforma</th></tr></thead>
+            <tbody>
+              {MARCO_NORMATIVO.map((n) => (
+                <tr key={n.norma}><td><b>{n.norma}</b><br />{n.tema}</td><td>{n.exige}</td><td>{n.aplica}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="inf-nota">Este informe es de uso interno: no contiene datos personales de contacto y no debe publicarse sin autorización. Referencia informativa; no reemplaza la asesoría jurídica de cada entidad.</p>
+        </Seccion>
 
         <footer className="inf-pie">
           GOVStake 360 · Sistema de gestión de grupos de interés públicos · Informe generado el {hoy.toLocaleString('es-CO')}. Las cifras provienen de los registros de la plataforma; las entidades sin valorar no reciben puntaje.

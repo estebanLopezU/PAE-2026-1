@@ -54,6 +54,12 @@ Ataques que **no** funcionaron en la segunda ronda:
 - Pedir listas enormes: el máximo es 200 por página.
 - Mensajes distintos en el login según exista o no el correo: siempre «Credenciales inválidas».
 
+### 2c. Marco normativo
+
+Las dos plataformas muestran el marco normativo que aplican (norma, qué exige y cómo se cumple): Interoperabilidad en «Auditoría de seguridad» y en el informe PDF; GOVStake 360 en «Fundamentos» y en el Informe ejecutivo; el Portal lo resume en su pie. Normas: Ley 1581 de 2012 y Decreto 1377 de 2013 (datos personales), Ley 1712 de 2014 y Resolución 1519 de 2020 (transparencia), Decreto 620 de 2020 (Servicios Ciudadanos Digitales), Decreto 767 de 2022 y Decreto 1078 de 2015 (Gobierno Digital), Resolución 500 de 2021 y MSPI (seguridad digital), CONPES 3995 de 2020 (confianza y seguridad digital), Ley 1273 de 2009 (delitos informáticos), Ley 1755 de 2015 (derecho de petición), Ley 1757 de 2015 (participación) y Ley 850 de 2003 (veedurías).
+
+**Corrección (27 dic. 2026):** el generador de derechos de petición citaba normas equivocadas: la «Ley 1751 de 2015» como ley del derecho de petición (es la ley estatutaria de salud; la correcta es la **Ley 1755 de 2015**), la Ley 1150 de 2007 (contratación, no aplica), el Decreto 1008 de 2018 (derogado por el Decreto 767 de 2022) y el CONPES 3920 con un nombre que no era el suyo. Ahora cita la Ley 1712 de 2014, la Ley 1755 de 2015, el Decreto 620 de 2020, el Decreto 767 de 2022 y el CONPES 3975 de 2019.
+
 ## 3. Riesgos aceptados (sin corrección por ahora)
 
 | Riesgo | Por qué se acepta | Mitigación |

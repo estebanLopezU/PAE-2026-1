@@ -1165,6 +1165,14 @@ html.lenis, html.lenis body { height: auto; }
   letter-spacing: 0.06em;
 }
 
+.cta-legal {
+  flex-basis: 100%;
+  max-width: 62rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}
+
 /* ================= REALISMO APP ================= */
 .m-spot {
   position: fixed;

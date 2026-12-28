@@ -1,6 +1,7 @@
 // Construccion del informe PDF de la plataforma. Funcion pura: recibe los datos
 // ya consultados y devuelve el documento, para poder probarla sin navegador.
 import jsPDF from 'jspdf'
+import { MARCO_NORMATIVO } from '../constants/marcoNormativo'
 import autoTable from 'jspdf-autotable'
 
 const ANCHO = 210
@@ -880,6 +881,7 @@ export function construirInforme(datos) {
     'Marco de Interoperabilidad para Gobierno Digital y su Modelo de Madurez (MinTIC).',
     'Decreto 620 de 2020: servicios ciudadanos digitales, entre ellos la interoperabilidad.',
     'Decreto 767 de 2022: Política de Gobierno Digital.',
+    'Decreto 1078 de 2015 (Decreto Único Reglamentario del sector TIC), donde se compilan las dos normas anteriores.',
   ])
 
   // ── 8. Seguridad ───────────────────────────────────────────────────────────
@@ -925,13 +927,13 @@ export function construirInforme(datos) {
     'Indique qué ocurrió, cuándo y qué información estaba involucrada. No intente ocultarlo ni resolverlo por su cuenta.',
     'El acceso no autorizado a sistemas y la violación de datos personales son delitos en Colombia (Ley 1273 de 2009).',
   ])
-  l.subtitulo('Normas relacionadas', 26)
-  l.vinetas([
-    'Ley 1581 de 2012: protección de datos personales.',
-    'Ley 1712 de 2014: transparencia y acceso a la información pública.',
-    'Ley 1273 de 2009: protección de la información y de los datos.',
-    'Modelo de Seguridad y Privacidad de la Información (MSPI) de MinTIC.',
-  ])
+  l.subtitulo('Marco normativo que aplica la plataforma', 40)
+  l.tabla(
+    ['Norma', 'Qué exige', 'Cómo lo cumple la plataforma'],
+    MARCO_NORMATIVO.map((n) => [`${n.norma}\n${n.tema}`, n.exige, n.aplica]),
+    { columnStyles: { 0: { cellWidth: 52, fontStyle: 'bold' } } },
+  )
+  l.parrafo('Referencia informativa para el proyecto académico; no reemplaza la asesoría jurídica de cada entidad.')
 
   encabezadosYPies(doc, datos)
   return doc

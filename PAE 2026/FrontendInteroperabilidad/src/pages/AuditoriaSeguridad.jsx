@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle, KeyRound, RefreshCw, Shield, ShieldCheck, X
 import { seguridadApi } from '../services/api'
 import GlassCard from '../components/common/GlassCard'
 import StatusPulse from '../components/common/StatusPulse'
+import MarcoNormativo from '../components/seguridad/MarcoNormativo'
 
 // Todo lo que muestra esta página sale de /api/v1/seguridad/auditoria: los
 // controles se calculan con la configuración activa del servidor y los accesos
@@ -237,6 +238,8 @@ export default function AuditoriaSeguridad() {
           <p className="text-sm text-slate-400">Aún no hay accesos registrados.</p>
         )}
       </GlassCard>
+
+      <MarcoNormativo />
     </div>
   )
 }

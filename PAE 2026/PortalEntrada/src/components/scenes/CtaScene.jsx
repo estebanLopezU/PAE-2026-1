@@ -202,6 +202,12 @@ export default function CtaScene() {
               Ministerio de Tecnologías de la Información y las Comunicaciones · Colombia
             </p>
             <p>PAE 2026 · Gobierno Digital</p>
+            <p className="cta-legal">
+              Este portal no recoge datos personales. Las plataformas aplican la Ley 1581 de 2012 (datos personales),
+              la Ley 1712 de 2014 (transparencia), el Decreto 620 de 2020 (servicios ciudadanos digitales),
+              el Decreto 767 de 2022 (Gobierno Digital) y la Resolución 500 de 2021 del MinTIC (seguridad digital).
+              El detalle está en cada plataforma.
+            </p>
           </footer>
         </div>
       </div>

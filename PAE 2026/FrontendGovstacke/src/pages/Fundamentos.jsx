@@ -18,6 +18,7 @@ import {
 import GlassCard from '../components/common/GlassCard'
 import { modeloApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
+import { MARCO_NORMATIVO } from '../constants/marcoNormativo'
 import { EXPR_COLORS, EXPR_LABELS, FACTOR_LABELS, NIVELES_ORDINALES as NIVELES, RANGO_COLORS } from '../constants/modelo'
 
 function Chip({ children, color = '#a1a1aa', solid = false }) {
@@ -740,6 +741,34 @@ export default function Fundamentos({ publico = false }) {
                   <span className="font-bold text-[#f97316]">Advertencia: </span>
                   {teoria.etica?.advertencia}
                 </p>
+              </GlassCard>
+            </Seccion>
+
+            {/* Marco normativo */}
+            <Seccion icono={ShieldCheck} eyebrow="LEYES Y DECRETOS" titulo="Marco normativo que aplica la plataforma">
+              <GlassCard className="overflow-x-auto p-5">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-white/10 text-[10px] uppercase tracking-wider text-[#a1a1aa]">
+                      <th scope="col" className="py-2 pr-4">Norma</th>
+                      <th scope="col" className="py-2 pr-4">Qué exige</th>
+                      <th scope="col" className="py-2">Cómo lo cumple GOVStake 360</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {MARCO_NORMATIVO.map((n) => (
+                      <tr key={n.norma} className="border-b border-white/5 align-top">
+                        <td className="py-3 pr-4">
+                          <p className="font-bold text-white">{n.norma}</p>
+                          <p className="text-[#f97316]">{n.tema}</p>
+                        </td>
+                        <td className="py-3 pr-4 leading-relaxed text-[#d4d4d8]">{n.exige}</td>
+                        <td className="py-3 leading-relaxed text-[#d4d4d8]">{n.aplica}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="mt-3 text-[11px] text-[#71717a]">Referencia informativa para el proyecto académico; no reemplaza la asesoría jurídica de cada entidad.</p>
               </GlassCard>
             </Seccion>
 

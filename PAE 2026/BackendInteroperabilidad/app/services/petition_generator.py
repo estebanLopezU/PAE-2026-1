@@ -80,8 +80,8 @@ class PetitionGenerator:
             Yo, {requester_name}, en mi calidad de {requester_position} de {requesting_entity}, 
             me dirijo a usted con el fin de solicitar la implementación de servicios de 
             interoperabilidad entre nuestra entidad y {target_entity}, de conformidad 
-            con lo establecido en la Ley 1712 de 2014, Ley 1150 de 2007 y demás normas 
-            reglamentarias.
+            con lo establecido en el Decreto 620 de 2020 (Servicios Ciudadanos Digitales), 
+            la Ley 1712 de 2014 y demás normas reglamentarias.
             
             FUNDAMENTO JURÍDICO:
             {legal_basis}
@@ -99,7 +99,7 @@ class PetitionGenerator:
             {expected_benefits}
             
             PLAZO DE RESPUESTA:
-            De conformidad con el artículo 14 de la Ley 1751 de 2015, solicito 
+            De conformidad con el artículo 14 de la Ley 1755 de 2015, solicito 
             respuesta a la presente petición dentro de los {deadline_days} días 
             hábiles siguientes a la fecha de recepción.
             
@@ -114,11 +114,11 @@ class PetitionGenerator:
             Fecha: {current_date}
             """,
             legal_basis=[
-                "Ley 1712 de 2014 - Ley de Transparencia y del Derecho de Acceso a la Información Pública",
-                "Ley 1150 de 2007 - Por medio de la cual se introducen medidas para la eficiencia y la transparencia en la Ley 80 de 1993",
-                "Ley 1751 de 2015 - Ley de Regulación del Derecho de Petición",
-                "Decreto 1008 de 2018 - Por el cual se dictan disposiciones para la gestión de la interoperabilidad",
-                "CONPES 3920 de 2018 - Política Nacional de Transformación Digital"
+                "Ley 1712 de 2014 - Ley de Transparencia y del Derecho de Acceso a la Información Pública Nacional",
+                "Ley 1755 de 2015 - Regula el derecho fundamental de petición",
+                "Decreto 620 de 2020 - Servicios Ciudadanos Digitales, entre ellos el de interoperabilidad (subroga el título 17 del Decreto 1078 de 2015)",
+                "Decreto 767 de 2022 - Política de Gobierno Digital",
+                "CONPES 3975 de 2019 - Política Nacional para la Transformación Digital e Inteligencia Artificial"
             ],
             required_fields=[
                 "recipient_name",
@@ -168,7 +168,7 @@ class PetitionGenerator:
             legal_basis=[
                 "Artículo 74 Constitución Política de Colombia",
                 "Ley 1712 de 2014",
-                "Ley 1751 de 2015"
+                "Ley 1755 de 2015"
             ],
             required_fields=[
                 "recipient_name",
