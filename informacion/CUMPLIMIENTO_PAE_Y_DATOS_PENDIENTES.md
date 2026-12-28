@@ -92,6 +92,18 @@ En GOVStake los datos de demostración están **permitidos** por el propio docum
 
 ## 4. Lo que hay que pedir y hacer, en orden
 
+### 4.0 A quién pedir permiso y qué da cada uno
+
+| # | A quién | Qué tiene | ¿Da endpoints y conexiones entre entidades? |
+|---|---|---|---|
+| 1 | **Agencia Nacional Digital (AND): X-Road Colombia** | Entidades miembro y su estado, servicios publicados (endpoints, protocolo) y quién consume a quién (monitoreo y permisos de acceso) | ✅ **Sí, es la única.** Administra el servidor central de X-Road y articula los Servicios Ciudadanos Digitales (Decreto 620 de 2020) |
+| 2 | **AND: Carpeta Ciudadana y Autenticación Digital** | Entidades vinculadas a esos servicios y volumen de trámites o consultas | ⚠️ Solo quién está vinculado, no las conexiones |
+| 3 | **MinTIC: Dirección de Gobierno Digital** | Marco de Interoperabilidad, Lenguaje Común de Intercambio y autodiagnóstico de madurez | ❌ No, pero respalda la evaluación de madurez |
+| 4 | **Función Pública: FURAG** | Lo público ya se usa. Por solicitud: respuestas detalladas de cada entidad a las preguntas de interoperabilidad | ❌ No, pero mejora la evaluación |
+| 5 | **Las entidades** (entrevistas o cuestionario) | Lo que cada una declara: servicios que publica y a quién consume | ⚠️ Sí, pero declarativo y entidad por entidad |
+
+**Por qué la plataforma no se conecta directamente a X-Road:** X-Road es una red cerrada. Solo la consulta quien es miembro, con un servidor de seguridad propio registrado ante la AND y un certificado de la institución. No hay una API pública de X-Road como las de datos.gov.co. Hoy el conector X-Road de la plataforma tiene la estructura completa, pero responde con datos de demostración.
+
 ### 4.1 Derecho de petición a la Agencia Nacional Digital (AND)
 **Base legal:** art. 23 de la Constitución, Ley 1755 de 2015 y Ley 1712 de 2014. Plazo de respuesta: **10 días hábiles** para documentos e información. Se radica en el formulario PQRSD de la AND.
 
@@ -99,13 +111,19 @@ Pedir, por entidad (idealmente en Excel o CSV):
 1. Listado de entidades miembro de X-Road Colombia, con NIT, código de miembro, estado (en producción, en pruebas, en trámite) y fecha de vinculación.
 2. Servicios publicados en X-Road por cada entidad: nombre, protocolo (REST o SOAP) y fecha.
 3. Servicios consumidos: qué entidad consume qué servicio y de quién (para la red).
-4. Servicios de cada entidad integrados a la Carpeta Ciudadana Digital.
+4. Servicios de cada entidad integrados a la Carpeta Ciudadana Digital y entidades vinculadas a Autenticación Digital.
 5. Si es posible, volumen mensual de transacciones por servicio.
+6. Que todo venga agregado, sin datos personales ni contenido de los mensajes, solo para uso académico.
+
+**Alternativa técnica (si la AND no entrega el reporte):** solicitar que la Universidad sea **miembro del ambiente de pruebas de X-Road**, con un servidor de seguridad propio. Así la plataforma consultaría en vivo los servicios publicados (metaservicios `listClients`, `listMethods`, `getOpenAPI`), pero **no** vería quién consume a quién, que solo conoce cada proveedor. Exige más trámite e infraestructura.
 
 ### 4.2 Derecho de petición al MinTIC (Dirección de Gobierno Digital)
 1. Resultados por entidad del autodiagnóstico del **Modelo de Madurez de Interoperabilidad** (nivel y puntaje por dominio), última medición disponible.
 2. Listado de entidades vinculadas a los Servicios Ciudadanos Digitales (si no lo entrega la AND).
 3. Si existen, los resultados del Índice de Gobierno Digital por entidad que no estén en datos abiertos.
+
+### 4.2b Solicitud a Función Pública (opcional)
+1. Respuestas por entidad a las preguntas del FURAG sobre interoperabilidad y Servicios Ciudadanos Digitales (subíndice I15), última vigencia. Lo agregado ya es público y la plataforma lo consulta sola; esto daría el detalle pregunta por pregunta.
 
 **Antes de radicar:** hablar con el profesor sobre si las peticiones se radican a nombre del estudiante o de la Universidad (con un oficio del profesor suelen responder mejor).
 
