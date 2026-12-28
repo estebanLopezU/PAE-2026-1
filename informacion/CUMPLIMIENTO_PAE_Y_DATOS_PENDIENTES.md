@@ -158,7 +158,25 @@ Cuando lleguen las respuestas, el orden es: cargar el inventario de la AND (esta
 
 | | Software | Datos reales |
 |---|---|---|
-| Interoperabilidad | ✅ completo y publicado | ⚠️ Reales: entidades, FURAG, ITA y datos.gov.co. **Faltan** el estado X-Road, los servicios, la red y la Carpeta Ciudadana (AND), la madurez por entidad (MinTIC) y las entrevistas |
+| Interoperabilidad | ✅ completo y publicado | ⚠️ Reales: entidades, NIT, ubicación, FURAG, ITA y datos.gov.co. **Faltan** el estado X-Road, los servicios, la red y la Carpeta Ciudadana (AND), la madurez por entidad (MinTIC) y las entrevistas |
 | GOVStake 360 | ✅ completo y publicado | ⚠️ Caso simulado (permitido). **Falta** la validación con 5 o más personas y el aval del plan de datos |
+
+### Nivel de avance (autoevaluación al 27 de diciembre de 2026)
+
+**Avance general: 7 de 10.** El software está casi completo; lo que falta son datos oficiales y trabajo de campo, que no dependen de programar más.
+
+| Parte | Nota | Por qué |
+|---|---|---|
+| Software de las dos plataformas | 9/10 | Todo lo que piden los documentos del PAE está construido y publicado: mapa, red, madurez, matriz, alertas, compromisos, reportes PDF, IA, tutoriales en video, seguridad probada, marco normativo y actualización automática |
+| Seguridad | 9/10 | Dos rondas de ataque, 13 fallas corregidas y protocolos documentados (`PROTOCOLOS_SEGURIDAD.md`). Falta activar las alertas de Dependabot en GitHub; no hay doble factor para administradores |
+| Datos oficiales de Interoperabilidad | 5/10 | Reales: 124 entidades, NIT, ubicación, FURAG, ITA y datos abiertos. De demostración: estado X-Road, endpoints, red de conexiones y puntajes de madurez (dependen de la AND y del MinTIC) |
+| Datos de GOVStake 360 | 7/10 | Los actores salen de las entidades reales; las respuestas a los cuestionarios serán reales cuando las personas respondan |
+| Trabajo de campo del PAE | 3/10 | Faltan los derechos de petición a la AND y al MinTIC, las entrevistas a 3–5 responsables de TI y la validación con 5 o más personas |
+| Documentación y artículo | 8/10 | Todo documentado. Falta compilar el PDF del artículo en Overleaf y agregar los resultados reales cuando lleguen |
+
+**Para llegar a 9–10, en orden de impacto:**
+1. Radicar los derechos de petición a la AND y al MinTIC (§4.1 y §4.2): reemplaza casi todo lo sintético.
+2. Hacer la validación de GOVStake 360 con 5 o más personas y las entrevistas a responsables de TI (§4.3 y §4.4).
+3. Cargar esos resultados en la plataforma, el informe técnico (§7) y las matrices de trazabilidad.
 
 Detalle por requisito en `MATRIZ_TRAZABILIDAD_INTEROPERABILIDAD.md` y `MATRIZ_TRAZABILIDAD_GOVSTAKE.md`. Las fuentes oficiales conectadas están en `FUENTES_OFICIALES_INTEROPERABILIDAD.md`.
