@@ -15,7 +15,6 @@ import {
   User,
   Shield,
   ChevronRight,
-  Globe,
   Activity,
   Zap,
   ArrowLeft,
@@ -28,6 +27,7 @@ import AgentGDChat from '../chatbot/AgentGDChat'
 import GuiaSeccion from '../common/GuiaSeccion'
 import PreguntasPanel from '../common/PreguntasPanel'
 import { useTema } from '../../contexts/tema'
+import logoXroad from '../../assets/logo-xroad.png'
 import backgroundVideo from '../../../video/New Project (online-video-cutter.com).mp4'
 
 export const navigation = [
@@ -225,9 +225,8 @@ function SidebarHeader() {
   return (
     <div className="flex h-20 items-center px-6 border-b border-slate-700/30">
       <div className="flex items-center gap-3">
-        <div className="w-11 h-11 bg-gradient-to-br from-blue-500 via-purple-500 to-emerald-500 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20 animate-gradient-x">
-          <Globe className="w-6 h-6 text-white" />
-        </div>
+        <img src={logoXroad} alt="" aria-hidden="true" width="44" height="44"
+          className="w-11 h-11 rounded-xl shadow-lg shadow-purple-500/20" />
         <div>
           <h1 className="text-xl font-bold text-white tracking-tight">X-Road</h1>
           <span className="text-[10px] font-semibold text-blue-400 uppercase tracking-widest">Colombia</span>

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { Eye, EyeOff, User, Shield } from 'lucide-react'
 import sombraEdificio from '../assets/sombra-edificio.webp'
+import logoXroad from '../assets/logo-xroad.png'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -542,6 +543,13 @@ export default function LoginPage() {
         .cbl { bottom: 14px; left: 14px; border-bottom: 1.5px solid #00d4ff; border-left: 1.5px solid #00d4ff; }
         .cbr { bottom: 14px; right: 14px; border-bottom: 1.5px solid #00d4ff; border-right: 1.5px solid #00d4ff; }
         
+        .logo-acceso {
+          width: 84px;
+          height: 84px;
+          margin-bottom: 18px;
+          filter: drop-shadow(0 8px 24px rgba(124, 58, 237, 0.35));
+        }
+
         .badge {
           font-family: 'Share Tech Mono', monospace;
           font-size: 9px;
@@ -1098,6 +1106,7 @@ export default function LoginPage() {
         <div className="pulse-ring"></div>
         <div className="scan-line"></div>
 
+        <img src={logoXroad} alt="Logo de la plataforma de interoperabilidad X-Road Colombia" className="logo-acceso" width="84" height="84" />
         <div className="badge">X-ROAD · COLOMBIA · GOV</div>
         <div className="title">INTER<span>OPERA</span>BILIDAD</div>
         <div className="subtitle">Plataforma de Interoperabilidad Gubernamental</div>
