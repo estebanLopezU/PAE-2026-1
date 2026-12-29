@@ -24,6 +24,7 @@ import FondoVideo from './FondoVideo'
 import { useTema } from '../../contexts/tema'
 import AgentGDChat from '../chatbot/AgentGDChat'
 import GuiaSeccion from '../common/GuiaSeccion'
+import logoGovstake from '../../assets/logo-govstake.png'
 import PreguntasPanel from '../common/PreguntasPanel'
 
 export const NAV_ITEMS = [
@@ -78,9 +79,8 @@ export default function Layout() {
     <div className="flex h-full flex-col">
       {/* Logo / marca */}
       <div className="flex items-center gap-3 border-b border-[#3f3f46] px-6 py-6">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#ef4444] to-[#f97316] font-mono text-lg font-black text-[#1a0505] shadow-lg shadow-red-900/40">
-          G
-        </div>
+        <img src={logoGovstake} alt="" aria-hidden="true" width="40" height="40"
+          className="h-10 w-10 rounded-xl shadow-lg shadow-red-900/40" />
         <div>
           <p className="font-mono text-sm font-bold tracking-widest text-white">
             GOV<span className="text-[#ef4444]">STAKE</span>
@@ -173,6 +173,7 @@ export default function Layout() {
           <button onClick={() => setMobileOpen(true)} className="gs-foco text-[#a1a1aa] hover:text-white" aria-label="Abrir menú">
             <Menu className="h-6 w-6" />
           </button>
+          <img src={logoGovstake} alt="" aria-hidden="true" width="28" height="28" className="h-7 w-7 rounded-lg" />
           <p className="flex-1 font-mono text-sm font-bold tracking-widest text-white">
             GOV<span className="text-[#ef4444]">STAKE</span> 360
           </p>

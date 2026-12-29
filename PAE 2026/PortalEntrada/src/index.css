@@ -162,7 +162,7 @@ html.lenis, html.lenis body { height: auto; }
   color: var(--muted);
   mix-blend-mode: difference;
 }
-.brand { text-decoration: none; }
+.brand { text-decoration: none; display: inline-flex; align-items: center; }
 .brand-dot { color: var(--govstake); margin: 0 0.4em; }
 .topbar-cta {
   display: inline-flex;
@@ -1163,6 +1163,14 @@ html.lenis, html.lenis body { height: auto; }
   color: var(--muted);
   font-size: 0.72rem;
   letter-spacing: 0.06em;
+}
+
+.brand-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  margin-right: 0.6rem;
+  vertical-align: middle;
 }
 
 .cta-legal {

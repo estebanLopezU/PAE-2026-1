@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, ArrowLeft } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import imgMazo from '../assets/mazo.webp'
+import logoGovstake from '../assets/logo-govstake.png'
 import imgBase from '../assets/mazo-base.webp'
 
 function LoginBackground() {
@@ -129,6 +130,8 @@ export default function LoginPage() {
         <ArrowLeft className="h-4 w-4" /> Volver al portal
       </a>
 
+      <img src={logoGovstake} alt="Logo de GOVStake 360" width="84" height="84"
+        style={{ width: 84, height: 84, marginBottom: 16, filter: 'drop-shadow(0 8px 24px rgba(249, 115, 22, 0.35))' }} />
       <div className="badge">LABGT · COLOMBIA · GOV</div>
 
       <h1>

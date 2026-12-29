@@ -10,6 +10,7 @@ import EntidadCiudadanoScene from './scenes/EntidadCiudadanoScene'
 import MapScene from './scenes/MapScene'
 import ShowcaseScene from './scenes/ShowcaseScene'
 import CtaScene from './scenes/CtaScene'
+import logoPortal from '../assets/logo-portal.png'
 import WipeTransition from './WipeTransition'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -162,6 +163,7 @@ export default function Experience() {
 
       <header className="topbar">
         <a className="brand" href="#hero">
+          <img src={logoPortal} alt="" aria-hidden="true" className="brand-logo" width="28" height="28" />
           GOBIERNO DIGITAL <span className="brand-dot">·</span> PAE 2026
         </a>
         <a className="topbar-cta" href="#acceso" onClick={irAlAcceso}>
