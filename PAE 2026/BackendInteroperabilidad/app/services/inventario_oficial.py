@@ -418,6 +418,8 @@ def cargar(db: Session, tipo: str, filas: List[Dict[str, Any]], origen: str, fue
         else:
             resumen = aplicar_madurez(db, filas, fuente or "Fuente oficial", fecha_fuente)
         registro.estado = "ok"
+        if resumen.get("nuevas"):
+            _completar_nuevas_en_segundo_plano()
     except Exception as exc:
         db.rollback()
         resumen = {"error": str(exc)}
@@ -429,6 +431,15 @@ def cargar(db: Session, tipo: str, filas: List[Dict[str, Any]], origen: str, fue
         db.commit()
         _candado.release()
     return {"estado": registro.estado, **resumen}
+
+
+def _completar_nuevas_en_segundo_plano():
+    """Entidades nuevas: busca enseguida su ubicación oficial (Directorio del MinTIC), FURAG e ITA."""
+    if get_settings().FUENTES_SYNC_HORAS <= 0:  # sin consultas automáticas (p. ej., en las pruebas)
+        return
+    from ..database import SessionLocal
+    from .fuentes_oficiales import sincronizar_en_segundo_plano
+    sincronizar_en_segundo_plano(SessionLocal, "entidades nuevas del inventario oficial")
 
 
 def sincronizar_conectadas(db: Session, disparada_por: str = "automática") -> Dict[str, Any]:
