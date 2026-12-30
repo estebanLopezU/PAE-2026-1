@@ -108,6 +108,17 @@ services:
       - xroad-network
     restart: unless-stopped
 
+  portal:
+    build:
+      context: ./PortalEntrada
+      dockerfile: Dockerfile
+    container_name: pae-portal
+    ports:
+      - "3000:80"
+    networks:
+      - xroad-network
+    restart: unless-stopped
+
 networks:
   xroad-network:
     driver: bridge
