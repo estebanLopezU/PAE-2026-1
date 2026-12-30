@@ -173,7 +173,7 @@ export default function HeroScene() {
         <div className="ui-chip hero-chip-a" data-parallax="18" aria-hidden="true">
           <div className="ui-chip-float">
             <span className="chip">
-              <span className="chip-status" /> X-ROAD · <b>CONECTADO</b>
+              <span className="chip-status" /> X-ROAD · <b>COLOMBIA</b>
             </span>
           </div>
         </div>

@@ -99,7 +99,8 @@
   "Quién mueve la gobernanza": "Who drives governance",
   "Ministerios, entidades territoriales, academia y ciudadanía: {x} tipos de actores caracterizados por poder, legitimidad e influencia.": "Ministries, territorial entities, academia and citizens: {x} stakeholder types characterized by power, legitimacy and influence.",
   "Alertas tempranas": "Early warnings",
-  "Detecta riesgo de conflicto, cambios de posición y baja participación entre entidades antes de que frenen un proyecto.": "Detects conflict risk, position changes and low participation among entities before they stall a project."
+  "Detecta riesgo de conflicto, cambios de posición y baja participación entre entidades antes de que frenen un proyecto.": "Detects conflict risk, position changes and low participation among entities before they stall a project.",
+  "Fuentes: MinTIC, Informe técnico del Modelo de Madurez de Interoperabilidad ({x}). En el país, unas {x} entidades usan X-Road según MinTIC (rendición de cuentas {x}); las de esta plataforma son un catálogo del proyecto, no la lista oficial.": "Sources: MinTIC, Technical Report on the Interoperability Maturity Model ({x}). Nationwide, about {x} entities use X-Road according to MinTIC ({x} accountability report); those on this platform are a project catalog, not the official list."
  },
  "pt": {
   "Hay una versión nueva de la plataforma.": "Há uma nova versão da plataforma.",
@@ -201,6 +202,7 @@
   "Quién mueve la gobernanza": "Quem move a governança",
   "Ministerios, entidades territoriales, academia y ciudadanía: {x} tipos de actores caracterizados por poder, legitimidad e influencia.": "Ministérios, entidades territoriais, academia e cidadania: {x} tipos de atores caracterizados por poder, legitimidade e influência.",
   "Alertas tempranas": "Alertas precoces",
-  "Detecta riesgo de conflicto, cambios de posición y baja participación entre entidades antes de que frenen un proyecto.": "Detecta risco de conflito, mudanças de posição e baixa participação entre entidades antes que travem um projeto."
+  "Detecta riesgo de conflicto, cambios de posición y baja participación entre entidades antes de que frenen un proyecto.": "Detecta risco de conflito, mudanças de posição e baixa participação entre entidades antes que travem um projeto.",
+  "Fuentes: MinTIC, Informe técnico del Modelo de Madurez de Interoperabilidad ({x}). En el país, unas {x} entidades usan X-Road según MinTIC (rendición de cuentas {x}); las de esta plataforma son un catálogo del proyecto, no la lista oficial.": "Fontes: MinTIC, Relatório técnico do Modelo de Maturidade de Interoperabilidade ({x}). No país, cerca de {x} entidades usam o X-Road segundo o MinTIC (prestação de contas {x}); as desta plataforma são um catálogo do projeto, não a lista oficial."
  }
 }

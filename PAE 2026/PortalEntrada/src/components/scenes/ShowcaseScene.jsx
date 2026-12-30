@@ -253,6 +253,9 @@ export default function ShowcaseScene() {
               <span>entidades mapeadas en esta plataforma</span>
             </li>
           </ul>
+          <p className="showcase-fuente" data-sh="stat" style={{ margin: '1.4rem auto 0', fontSize: '0.72rem', lineHeight: 1.5, opacity: 0.62, maxWidth: '38rem' }}>
+            Fuentes: MinTIC, Informe técnico del Modelo de Madurez de Interoperabilidad (2022). En el país, unas 130 entidades usan X-Road según MinTIC (rendición de cuentas 2025); las de esta plataforma son un catálogo del proyecto, no la lista oficial.
+          </p>
         </div>
       <div className="ui-chip sh-chip" data-parallax="14" aria-hidden="true">
           <div className="ui-chip-float" style={{ animationDelay: '-4s' }}>

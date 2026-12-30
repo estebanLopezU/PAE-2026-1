@@ -115,6 +115,7 @@ export const maturityApi = {
   createAssessment: (data) => api.post('/maturity/assessments', data),
   updateAssessment: (id, data) => api.put(`/maturity/assessments/${id}`, data),
   deleteAssessment: (id) => api.delete(`/maturity/assessments/${id}`),
+  getMethodology: () => api.get('/maturity/methodology'),
 }
 
 // Dashboard API

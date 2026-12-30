@@ -19,7 +19,8 @@ import {
   Zap,
   ArrowLeft,
   Sun,
-  Moon
+  Moon,
+  BookOpen
 } from 'lucide-react'
 import clsx from 'clsx'
 import { useAuth } from '../../contexts/AuthContext'
@@ -49,7 +50,10 @@ const pageTitles = {
   '/mapa': 'Mapa Interactivo',
   '/evaluacion': 'Evaluación de Madurez',
   '/reportes': 'Reportes',
-  '/analisis-ia': 'Análisis IA'
+  '/analisis-ia': 'Análisis IA',
+  '/dashboard': 'Dashboard',
+  '/auditoria-seguridad': 'Auditoría de seguridad',
+  '/metodologia': 'Metodología y fuentes'
 }
 
 export default function Layout({ children, enableVideoBackground = false }) {
@@ -268,6 +272,17 @@ function NavItems({ location, navigation, t, onNavigate }) {
           </Link>
         )
       })}
+      <Link
+        to="/metodologia"
+        onClick={onNavigate}
+        className={clsx(
+          'mt-3 flex items-center gap-3 rounded-xl border-t border-slate-700/30 px-4 pt-4 pb-2 text-sm transition-all',
+          location.pathname === '/metodologia' ? 'text-white' : 'text-slate-400 hover:text-white'
+        )}
+      >
+        <BookOpen className="h-5 w-5 text-slate-500" aria-hidden="true" />
+        <span>Metodología y fuentes</span>
+      </Link>
     </div>
   )
 }

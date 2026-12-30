@@ -12,9 +12,10 @@ export const GUIAS = {
     que: 'Es el centro de mando: muestra en una pantalla cómo va la conexión de las entidades públicas a X-Road, el sistema de intercambio de datos del Estado colombiano.',
     conforma: [
       'Indicadores: total de entidades, conectadas a X-Road, pendientes (en plan de vinculación), tasa de conexión, servicios activos y madurez promedio.',
+      'Bajo cada indicador, su fuente; y el «Contexto oficial»: cuántas entidades usan X-Road en el país según MinTIC, con enlace a cada documento.',
       'Flujo por sector: cuántas entidades conectadas y pendientes tiene cada sector.',
       'Red de interconexión X-Road: el grafo de qué entidades intercambian datos entre sí (vista de red, mapa, 3D y recorrido guiado).',
-      'Ruta de integración: las entidades registradas en X-Road que aún no están conectadas, con la nota de avance que registre el administrador (no se estiman fechas: no hay fuente oficial).',
+      'Ruta de integración: las entidades marcadas como pendientes de vinculación en la plataforma, con la nota de avance que registre el administrador (no se estiman fechas: no hay fuente oficial).',
     ],
     antes: 'Nada: se arma con el catálogo de entidades, servicios y evaluaciones de madurez que ya tiene la plataforma.',
     pasos: [

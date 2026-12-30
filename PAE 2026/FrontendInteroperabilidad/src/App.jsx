@@ -13,6 +13,7 @@ import EvaluacionMadurez from './pages/EvaluacionMadurez'
 import Reportes from './pages/Reportes'
 import AnalisisIA from './pages/AnalisisIA'
 import AuditoriaSeguridad from './pages/AuditoriaSeguridad'
+import Metodologia from './pages/Metodologia'
 
 // Componente para proteger rutas que requieren autenticación
 function ProtectedRoute({ children }) {
@@ -296,6 +297,17 @@ function AppRoutes() {
           <ProtectedRoute>
             <Layout>
               <AuditoriaSeguridad />
+            </Layout>
+          </ProtectedRoute>
+        } 
+      />
+      
+      <Route 
+        path="/metodologia" 
+        element={
+          <ProtectedRoute>
+            <Layout>
+              <Metodologia />
             </Layout>
           </ProtectedRoute>
         } 

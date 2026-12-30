@@ -11,7 +11,12 @@ import {
   Sparkles,
   Activity,
   Zap,
+  Info,
+  BookOpen,
+  ExternalLink,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { CONTEXTO_OFICIAL, FUENTES } from '../constants/fuentes'
 import { exportComprehensivePDF } from '../services/pdfExportService'
 import {
   Bar,
@@ -93,7 +98,7 @@ async function fetchAPI(url, signal) {
   return response.json()
 }
 
-function KpiCard({ title, value, helper, color, icon: Icon }) {
+function KpiCard({ title, value, helper, fuente, color, icon: Icon }) {
   return (
     <GlassCard className="p-5 border-l-4" style={{ borderLeftColor: color }}>
       <div className="flex justify-between items-start">
@@ -107,6 +112,10 @@ function KpiCard({ title, value, helper, color, icon: Icon }) {
       </div>
       {helper && <p className="mt-4 text-xs text-slate-500 font-medium flex items-center gap-1">
         <Activity className="w-3 h-3" /> {helper}
+      </p>}
+      {fuente && <p className="mt-2 flex items-start gap-1 text-[11px] leading-snug text-slate-500">
+        <Info className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+        <span><span className="sr-only">Fuente: </span>{fuente}</span>
       </p>}
     </GlassCard>
   )
@@ -145,13 +154,15 @@ export default function Dashboard() {
         title: 'Total de entidades',
         value: kpis?.total_entities ?? 0,
         helper: 'Entidades activas en plataforma',
+        fuente: FUENTES.entidades,
         color: '#60A5FA',
         icon: Globe2
       },
       {
         title: 'Conectadas X-Road',
         value: kpis?.xroad_connected ?? 0,
-        helper: 'Interoperando actualmente',
+        helper: 'Según el estado registrado',
+        fuente: FUENTES.estadoXroad,
         color: '#34D399',
         icon: Zap
       },
@@ -159,13 +170,15 @@ export default function Dashboard() {
         title: 'Pendientes',
         value: kpis?.xroad_pending ?? 0,
         helper: 'En proceso de vinculación',
+        fuente: FUENTES.estadoXroad,
         color: '#FBBF24',
         icon: Clock3
       },
       {
         title: 'Tasa de conexión',
         value: `${kpis?.xroad_connection_rate ?? 0}%`,
-        helper: 'Cobertura nacional actual',
+        helper: 'Sobre el catálogo de la plataforma',
+        fuente: FUENTES.tasa,
         color: '#A78BFA',
         icon: Activity
       },
@@ -173,13 +186,15 @@ export default function Dashboard() {
         title: 'Servicios activos',
         value: kpis?.total_services ?? 0,
         helper: 'Servicios disponibles',
+        fuente: FUENTES.servicios,
         color: '#22D3EE',
         icon: ShieldCheck
       },
       {
         title: 'Madurez promedio',
         value: `${kpis?.average_maturity_score ?? 0}%`,
-        helper: 'Nivel de capacidad estatal',
+        helper: 'Estimación con el modelo de MinTIC',
+        fuente: FUENTES.madurez,
         color: '#FB923C',
         icon: Sparkles
       },
@@ -330,12 +345,39 @@ export default function Dashboard() {
         ))}
       </div>
 
+      {/* Contexto oficial: cifras nacionales con su fuente */}
+      <GlassCard className="p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-lg font-bold tracking-wide text-blue-100">CONTEXTO OFICIAL</h3>
+            <p className="text-xs text-slate-400">Cifras nacionales publicadas, para leer las de esta plataforma en su contexto.</p>
+          </div>
+          <Link to="/metodologia" className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/50 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition-all">
+            <BookOpen className="h-4 w-4" /> Metodología y fuentes
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          {CONTEXTO_OFICIAL.map((c) => (
+            <div key={c.texto} className="rounded-xl border border-slate-800/60 bg-slate-900/50 p-4">
+              <p className="text-2xl font-bold text-white">{c.cifra}</p>
+              <p className="mt-1 text-sm text-slate-300">{c.texto}</p>
+              <a href={c.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-[11px] text-blue-300 hover:text-blue-200">
+                {c.fuente} <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 text-xs leading-relaxed text-slate-400">
+          {`Las ${kpis?.total_entities ?? 0} entidades de esta plataforma son un catálogo armado en el proyecto, no la lista oficial de X-Road. Su estado de vinculación está pendiente de verificar con la Agencia Nacional Digital.`}
+        </p>
+      </GlassCard>
+
       {/* Main Analysis Section */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <GlassCard className="p-6 xl:col-span-2">
           <div className="mb-6 flex items-center justify-between">
             <h3 className="text-lg font-bold tracking-wide text-blue-100">FLUJO POR SECTOR ECONÓMICO</h3>
-            <span className="text-xs uppercase font-bold tracking-widest text-slate-500">Real-time stats</span>
+            <span className="text-xs uppercase font-bold tracking-widest text-slate-500">Datos de la plataforma</span>
           </div>
           <ResponsiveContainer width="100%" height={320}>
             <BarChart data={sectorData} layout="vertical" margin={{ left: 30, right: 20 }}>
@@ -390,7 +432,7 @@ export default function Dashboard() {
           </div>
           <div className="flex items-center gap-2 bg-emerald-500/10 px-4 py-2 rounded-xl border border-emerald-500/20">
             <StatusPulse status="success" size="sm" />
-            <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest">Global Node Active</span>
+            <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest">Relaciones registradas</span>
           </div>
         </div>
         <div className="rounded-2xl overflow-hidden border border-slate-700/50 bg-black/20">
@@ -407,7 +449,7 @@ export default function Dashboard() {
             </div>
             <div>
               <h3 className="text-xl font-bold text-blue-100">Ruta de Integración</h3>
-              <p className="text-xs text-slate-400">Entidades registradas en X-Road que aún no están conectadas</p>
+              <p className="text-xs text-slate-400">Entidades marcadas como pendientes de vinculación en la plataforma</p>
             </div>
           </div>
           <div className="px-4 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">

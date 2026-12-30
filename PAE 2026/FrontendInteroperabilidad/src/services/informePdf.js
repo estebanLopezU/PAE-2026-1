@@ -4,6 +4,7 @@ import jsPDF from 'jspdf'
 import { MARCO_NORMATIVO } from '../constants/marcoNormativo'
 import { localeActual, pdfTraducido, tablaTraducida, tr } from '../i18n/traductor'
 import autoTable from 'jspdf-autotable'
+import { CONTEXTO_OFICIAL } from '../constants/fuentes'
 
 const ANCHO = 210
 const ALTO = 297
@@ -820,7 +821,7 @@ export function construirInforme(datos) {
   )
 
   // ── 6. Por conectar ────────────────────────────────────────────────────────
-  l.seccion('6', 'Entidades por conectar', 'Entidades que todavía no intercambian información por X-Road, ordenadas por sector.')
+  l.seccion('6', 'Entidades por conectar', 'Entidades que figuran en la plataforma como no conectadas a X-Road, ordenadas por sector.')
   if (r.listaPendientes.length) {
     l.tabla(
       ['Entidad', 'Sector', 'Departamento', 'Estado', 'Madurez'],
@@ -860,6 +861,9 @@ export function construirInforme(datos) {
     'Las evidencias oficiales (FURAG de Función Pública, ITA de la Procuraduría y catálogo de datos.gov.co) se consultan solas en sus APIs públicas cada día; no se escriben a mano.',
     'Los servicios asignados automáticamente a una entidad nueva salen de un catálogo base de la plataforma y deben verificarse contra el catálogo oficial.',
   ])
+  l.subtitulo('Contexto oficial')
+  l.vinetas(CONTEXTO_OFICIAL.map((c) => `${c.cifra} ${c.texto} (${c.fuente}).`))
+  l.parrafo('Las entidades de este informe son un catálogo armado en el proyecto, no la lista oficial de X-Road: su estado de vinculación está pendiente de verificar con la Agencia Nacional Digital.', { color: C.suave })
   l.subtitulo('Cómo se estima la madurez')
   l.parrafo('El modelo oficial de MinTIC es un autodiagnóstico: cada entidad responde un formato por lineamiento, en cuatro dominios y cinco niveles (Ausente, Inicial, Intermedio, Consolidado e Institucionalizado). La plataforma no aplica ese cuestionario. Calcula una estimación con la evidencia registrada, organizada en los mismos cuatro dominios, y la expresa en cuatro niveles.')
   l.tabla(
