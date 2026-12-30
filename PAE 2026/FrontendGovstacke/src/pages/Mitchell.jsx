@@ -256,8 +256,8 @@ export default function Mitchell() {
           <p className="py-14 text-center text-sm text-[#a1a1aa]">No hay actores registrados.</p>
         ) : (
           <div className="max-h-[560px] overflow-auto">
-            <table className="min-w-full">
-              <thead className="sticky top-0 bg-[#18181b]">
+            <table className="block min-w-full sm:table">
+              <thead className="sticky top-0 hidden bg-[#18181b] sm:table-header-group">
                 <tr className="border-b border-[#3f3f46]">
                   <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-widest text-[#a1a1aa]">Actor</th>
                   <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-widest text-[#a1a1aa]">Origen</th>
@@ -268,33 +268,33 @@ export default function Mitchell() {
                   <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-widest text-[#a1a1aa]">Expresión sugerida</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#3f3f46]/60">
+              <tbody className="block sm:table-row-group divide-y divide-[#3f3f46]/60">
                 {items.map((a) => {
                   const m = a.mitchell || {}
                   const niveles = m.niveles || {}
                   const expresion = m.expresion_sugerida || {}
                   return (
-                    <tr key={a.id} className="transition-colors hover:bg-white/5">
-                      <td className="px-4 py-3">
+                    <tr key={a.id} className="block py-3 sm:table-row sm:py-0 transition-colors hover:bg-white/5">
+                      <td className="block px-4 py-1.5 sm:table-cell sm:py-3">
                         <p className="text-sm font-bold text-white">{a.nombre}</p>
                         <p className="mt-0.5 text-xs text-[#a1a1aa]">{etiquetaTipo(a.tipo)}</p>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="block px-4 py-1.5 sm:table-cell sm:py-3"><span className="mr-2 align-middle font-sans text-[10px] font-bold uppercase tracking-widest text-[#71717a] sm:hidden">Origen</span>
                         <span className="rounded-full border border-[#3f3f46] px-2 py-1 text-[10px] font-bold uppercase text-[#d4d4d8]">
                           {a.fuente === 'entidad_publica' ? 'Entidad pública' : 'Manual'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-center font-mono text-sm font-bold tracking-[0.15em] text-white">
+                      <td className="block px-4 py-1.5 sm:table-cell sm:py-3 text-left sm:text-center font-mono text-sm font-bold tracking-[0.15em] text-white"><span className="mr-2 align-middle font-sans text-[10px] font-bold uppercase tracking-widest text-[#71717a] sm:hidden">PLU</span>
                         {m.sin_percepcion ? '—' : m.plu}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="block px-4 py-1.5 sm:table-cell sm:py-3"><span className="mr-2 align-middle font-sans text-[10px] font-bold uppercase tracking-widest text-[#71717a] sm:hidden">Atributos</span>
                         <div className="flex items-center justify-center gap-1">
                           <NivelBadge letra="P" nivel={niveles.poder ?? 0} />
                           <NivelBadge letra="L" nivel={niveles.legitimidad ?? 0} />
                           <NivelBadge letra="U" nivel={niveles.urgencia ?? 0} />
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-center">
+                      <td className="block px-4 py-1.5 sm:table-cell sm:py-3 text-left sm:text-center"><span className="mr-2 align-middle font-sans text-[10px] font-bold uppercase tracking-widest text-[#71717a] sm:hidden">Relevancia</span>
                         {m.sin_percepcion ? (
                           <span className="text-xs text-[#71717a]">Sin valoración</span>
                         ) : (
@@ -315,12 +315,12 @@ export default function Mitchell() {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="block px-4 py-1.5 sm:table-cell sm:py-3"><span className="mr-2 align-middle font-sans text-[10px] font-bold uppercase tracking-widest text-[#71717a] sm:hidden">Clasificación</span>
                         <div title={m.accion_sugerida}>
                           <MitchellChip tipo={m.tipo_mitchell} />
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="block px-4 py-1.5 sm:table-cell sm:py-3"><span className="mr-2 align-middle font-sans text-[10px] font-bold uppercase tracking-widest text-[#71717a] sm:hidden">Expresión sugerida</span>
                         {expresion.clave ? (
                           <div>
                             <p

@@ -162,7 +162,8 @@ html.lenis, html.lenis body { height: auto; }
   color: var(--muted);
   mix-blend-mode: difference;
 }
-.brand { text-decoration: none; display: inline-flex; align-items: center; }
+.brand { text-decoration: none; display: inline-flex; align-items: center; min-width: 0; }
+.topbar-acciones { display: flex; align-items: center; gap: 12px; flex: none; }
 .brand-dot { color: var(--govstake); margin: 0 0.4em; }
 .topbar-cta {
   display: inline-flex;
@@ -1398,6 +1399,10 @@ html.lenis, html.lenis body { height: auto; }
 
   .topbar { padding-top: 0.8rem; gap: 0.6rem; }
   .brand { font-size: 0.56rem; white-space: nowrap; }
+  /* En celular solo el logo: el texto no cabe junto al idioma y Entrar. */
+  .brand-texto { display: none; }
+  .topbar-acciones { gap: 8px; }
+  .topbar .selector-idioma button { min-height: 32px; min-width: 34px !important; }
   /* En celular el boton Entrar se mantiene visible y facil de tocar. */
   .topbar-cta {
     flex: none;

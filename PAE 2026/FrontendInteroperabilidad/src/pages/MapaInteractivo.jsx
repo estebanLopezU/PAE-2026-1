@@ -238,6 +238,7 @@ export default function MapaInteractivo() {
   const [servicios, setServicios] = useState({})
   const [cargandoServicios, setCargandoServicios] = useState(false)
   const [mapa, setMapa] = useState(null)
+  const [verLeyenda, setVerLeyenda] = useState(() => !(typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches))
 
   useEffect(() => {
     Promise.all([entitiesApi.getAll({ limit: 200 }), sectorsApi.getAll({ limit: 100 })])
@@ -288,7 +289,7 @@ export default function MapaInteractivo() {
         <div className="space-y-2">
           <div className="flex items-center gap-3">
             <div className="rounded-2xl border border-blue-500/20 bg-blue-500/10 p-3"><MapPin className="h-6 w-6 text-blue-400" /></div>
-            <h1 className="text-4xl font-bold uppercase tracking-tight text-white">Infraestructura Geográfica</h1>
+            <h1 className="text-2xl sm:text-4xl break-words font-bold uppercase tracking-tight text-white">Infraestructura Geográfica</h1>
           </div>
           <p className="max-w-xl text-sm text-slate-400">
             Sede oficial de cada entidad (Directorio del MinTIC) y sus servicios de intercambio registrados.
@@ -379,16 +380,21 @@ export default function MapaInteractivo() {
                 servicios={seleccionada ? servicios[seleccionada.id] : null} alElegir={(e) => elegir(e)} />
             </MapContainer>
 
-            <div className="pointer-events-none absolute bottom-4 left-4 z-[1000] rounded-xl border border-slate-700/60 bg-slate-950/85 p-3 text-[11px] text-slate-300 backdrop-blur">
-              <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Cómo leer el mapa</p>
-              <ul className="space-y-1.5">
+            <div className="absolute bottom-4 left-4 z-[1000] max-w-[calc(100%-2rem)] rounded-xl border border-slate-700/60 bg-slate-950/85 p-3 text-[11px] text-slate-300 backdrop-blur">
+              {/* En celular la leyenda arranca plegada para no tapar el mapa. */}
+              <button type="button" onClick={() => setVerLeyenda((v) => !v)} aria-expanded={verLeyenda}
+                className="flex w-full items-center justify-between gap-3 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                <span>Cómo leer el mapa</span>
+                <span aria-hidden="true">{verLeyenda ? '−' : '+'}</span>
+              </button>
+              {verLeyenda && <ul className="mt-2 space-y-1.5">
                 {Object.values(ESTADOS).map((s) => (
                   <li key={s.etiqueta} className="flex items-center gap-2"><span className="h-3 w-3 rounded-full" style={{ background: s.color }} />{s.etiqueta}</li>
                 ))}
                 <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full border-2 border-dashed border-white/90 bg-slate-600" />Borde punteado: estado por verificar</li>
                 <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 rotate-45 rounded-[2px] border-2 border-violet-100 bg-violet-500" />Servicio de la entidad elegida</li>
                 <li className="flex items-center gap-2"><span className="flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-[8px] font-bold ring-2 ring-emerald-500">8</span>Grupo: haz clic para acercar</li>
-              </ul>
+              </ul>}
             </div>
           </GlassCard>
 

@@ -567,3 +567,25 @@ html.tema-claro .gs-app .gs-preguntas { background: #ffffff; border-color: #e4e4
 html.tema-claro .gs-app .gs-preguntas .text-\[\#38bdf8\] { color: #0369a1; }
 html.tema-claro .gs-app .gs-preguntas .bg-black\/40 { background-color: #fff7ed; }
 html.tema-claro .gs-app .gs-preguntas input { color: #18181b; }
+
+/* Informe en celular (solo pantalla; el PDF impreso no cambia). */
+@media screen and (max-width: 640px) {
+  .informe-fondo { padding: 16px 8px 40px; }
+  .informe { padding: 24px 16px; }
+  .inf-tabla { display: block; overflow-x: auto; font-size: 11px; }
+  .inf-tabla th, .inf-tabla td { padding: 6px 5px; overflow-wrap: break-word; }
+}
+
+/* Tablas en celular: cada fila es una tarjeta y cada dato lleva el nombre de su columna. */
+@media (max-width: 639px) {
+  table.tabla-movil, table.tabla-movil tbody, table.tabla-movil tr, table.tabla-movil td { display: block; width: 100%; }
+  table.tabla-movil { min-width: 0 !important; }
+  table.tabla-movil thead { display: none; }
+  table.tabla-movil tr { padding: 0.6rem 0; }
+  table.tabla-movil td { padding: 0.3rem 1rem !important; text-align: left !important; white-space: normal !important; }
+  table.tabla-movil td[data-etiqueta]:not([data-etiqueta=""])::before {
+    content: attr(data-etiqueta); display: block; margin-bottom: 2px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a;
+  }
+  table.tabla-movil td:first-child::before { display: none !important; }
+}

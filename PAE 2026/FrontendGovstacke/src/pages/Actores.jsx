@@ -280,8 +280,8 @@ export default function Actores() {
           <p className="py-14 text-center text-sm text-[#a1a1aa]">No hay actores que coincidan.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead>
+            <table className="block min-w-full sm:table">
+              <thead className="hidden sm:table-header-group">
                 <tr className="border-b border-[#3f3f46]">
                   <th className="px-5 py-4 text-left text-[11px] font-bold uppercase tracking-widest text-[#a1a1aa]">Actor</th>
                   <th className="px-5 py-4 text-left text-[11px] font-bold uppercase tracking-widest text-[#a1a1aa]">Origen</th>
@@ -292,14 +292,14 @@ export default function Actores() {
                   <th className="px-5 py-4 text-right text-[11px] font-bold uppercase tracking-widest text-[#a1a1aa]">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#3f3f46]/50">
+              <tbody className="block sm:table-row-group divide-y divide-[#3f3f46]/50">
                 {items.map((a) => (
-                  <tr key={a.id} className="transition-colors hover:bg-white/5">
-                    <td className="px-5 py-4">
+                  <tr key={a.id} className="block py-3 sm:table-row sm:py-0 transition-colors hover:bg-white/5">
+                    <td className="block px-5 py-1.5 sm:table-cell sm:py-4">
                       <p className="font-bold text-white">{a.nombre}</p>
-                      {a.descripcion && <p className="mt-0.5 max-w-xs truncate text-xs text-[#a1a1aa]">{a.descripcion}</p>}
+                      {a.descripcion && <p className="mt-0.5 text-xs sm:max-w-xs sm:truncate text-[#a1a1aa]">{a.descripcion}</p>}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="block px-5 py-1.5 sm:table-cell sm:py-4"><span className="mr-2 align-middle text-[10px] font-bold uppercase tracking-widest text-[#71717a] sm:hidden">Origen</span>
                       {a.es_ejemplo ? (
                         <span className="rounded-full border border-amber-500/50 bg-amber-500/10 px-2 py-1 font-mono text-[9px] font-bold uppercase text-amber-300">
                           Ejemplo
@@ -310,10 +310,10 @@ export default function Actores() {
                         </span>
                       )}
                     </td>
-                    <td className="px-5 py-4 text-xs text-[#d4d4d8]">
+                    <td className="block px-5 py-1.5 sm:table-cell sm:py-4 text-xs text-[#d4d4d8]"><span className="mr-2 align-middle text-[10px] font-bold uppercase tracking-widest text-[#71717a] sm:hidden">Tipo</span>
                       {etiquetaTipo(a.tipo)}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="block px-5 py-1.5 sm:table-cell sm:py-4"><span className="mr-2 align-middle text-[10px] font-bold uppercase tracking-widest text-[#71717a] sm:hidden">Prioridad</span>
                       {a.mitchell?.sin_percepcion ? (
                         <span className="text-[11px] text-[#71717a]">—</span>
                       ) : (
@@ -325,7 +325,7 @@ export default function Actores() {
                         </span>
                       )}
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="block px-5 py-1.5 sm:table-cell sm:py-4"><span className="mr-2 align-middle text-[10px] font-bold uppercase tracking-widest text-[#71717a] sm:hidden">Mitchell</span>
                       {a.mitchell?.sin_percepcion ? (
                         <span className="rounded-full border border-[#3f3f46] bg-black/30 px-3 py-1 font-mono text-[9px] font-bold uppercase text-[#71717a]">
                           Sin valoración del líder
@@ -342,8 +342,8 @@ export default function Actores() {
                         </div>
                       )}
                     </td>
-                    <td className="px-5 py-4 font-mono text-sm text-[#f97316]">{a.mitchell?.sin_percepcion ? '—' : a.indice_priorizacion}</td>
-                    <td className="px-5 py-4 text-right">
+                    <td className="block px-5 py-1.5 sm:table-cell sm:py-4 font-mono text-sm text-[#f97316]"><span className="mr-2 align-middle text-[10px] font-bold uppercase tracking-widest text-[#71717a] sm:hidden">Índice</span>{a.mitchell?.sin_percepcion ? '—' : a.indice_priorizacion}</td>
+                    <td className="block px-5 py-1.5 sm:table-cell sm:py-4 text-left sm:text-right">
                       <div className="inline-flex gap-2">
                         <button
                           onClick={() => setHistorial(a)}

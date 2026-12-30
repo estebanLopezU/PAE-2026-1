@@ -684,7 +684,7 @@ export default function Fundamentos({ publico = false }) {
                   </select>
                 </div>
                 <div className="max-h-[460px] overflow-auto">
-                  <table className="min-w-full">
+                  <table className="tabla-movil min-w-full">
                     <thead className="sticky top-0 bg-[#18181b]">
                       <tr className="border-b border-[#3f3f46]">
                         {['Caso', 'PLU', 'Identificación', 'Estado', 'Relevancia', 'Rango'].map(
@@ -747,7 +747,7 @@ export default function Fundamentos({ publico = false }) {
             {/* Marco normativo */}
             <Seccion icono={ShieldCheck} eyebrow="LEYES Y DECRETOS" titulo="Marco normativo que aplica la plataforma">
               <GlassCard className="overflow-x-auto p-5">
-                <table className="w-full text-left text-xs">
+                <table className="tabla-movil w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-white/10 text-[10px] uppercase tracking-wider text-[#a1a1aa]">
                       <th scope="col" className="py-2 pr-4">Norma</th>

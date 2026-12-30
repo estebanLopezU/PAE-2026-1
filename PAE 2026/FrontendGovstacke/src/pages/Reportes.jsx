@@ -139,7 +139,7 @@ export default function Reportes() {
             </p>
           </div>
           <div className="max-h-[480px] overflow-auto">
-            <table className="min-w-full">
+            <table className="tabla-movil min-w-full">
               <thead className="sticky top-0 bg-[#18181b]">
                 <tr className="border-b border-[#3f3f46]">
                   <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-widest text-[#a1a1aa]">Actor</th>

@@ -915,7 +915,7 @@ export default function RelationshipGraph() {
 
           {connectedEntities.length > 0 ? (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-sm">
+              <table className="tabla-movil min-w-full text-sm">
                 <thead className="bg-slate-900/60 text-slate-400 text-xs uppercase tracking-wider">
                   <tr>
                     <th className="px-5 py-3 text-left font-semibold">#</th>

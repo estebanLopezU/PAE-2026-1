@@ -90,7 +90,7 @@ export default function AuditoriaSeguridad() {
             <div className="rounded-2xl border border-blue-500/20 bg-blue-500/10 p-3">
               <Shield className="h-6 w-6 text-blue-400" />
             </div>
-            <h1 className="text-4xl font-bold tracking-tight text-white">Auditoría de seguridad</h1>
+            <h1 className="text-2xl sm:text-4xl break-words font-bold tracking-tight text-white">Auditoría de seguridad</h1>
           </div>
           <p className="max-w-xl text-sm font-medium text-slate-400">
             Controles de seguridad activos en el servidor y accesos registrados. Se calcula en el
@@ -212,7 +212,7 @@ export default function AuditoriaSeguridad() {
         </p>
         {datos.eventos.length ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
+            <table className="tabla-movil min-w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-800 text-left text-[10px] uppercase tracking-widest text-slate-500">
                   <th className="pb-3">Fecha</th>

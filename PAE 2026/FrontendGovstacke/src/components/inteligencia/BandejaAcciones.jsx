@@ -72,13 +72,13 @@ export default function BandejaAcciones({ acciones = [] }) {
             return (
               <li
                 key={a.id}
-                className="gs-accion animate-rise group flex items-start gap-3 rounded-xl border border-[#3f3f46] bg-white/[0.03] p-3 transition-colors hover:border-[color:var(--acento)] hover:bg-white/[0.06]"
+                className="gs-accion animate-rise group flex flex-wrap items-start gap-3 rounded-xl border border-[#3f3f46] bg-white/[0.03] p-3 transition-colors hover:border-[color:var(--acento)] hover:bg-white/[0.06]"
                 style={{ '--acento': n.color, animationDelay: `${Math.min(i, 8) * 45}ms` }}
               >
                 <span className="mt-0.5 rounded-lg p-1.5" style={{ background: `${n.color}1f` }}>
                   <Icono className="h-4 w-4" style={{ color: n.color }} aria-hidden="true" />
                 </span>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-[11rem] flex-1">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-white">
                     <span className="sr-only">{n.etiqueta}: </span>
                     {a.titulo}
@@ -114,7 +114,7 @@ export default function BandejaAcciones({ acciones = [] }) {
                 </div>
                 <Link
                   to={destino}
-                  className={`gs-foco mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider hover:text-white ${puedeCrear ? 'border-[color:var(--acento)]/60 bg-[color:var(--acento)]/10 text-white' : 'border-[#3f3f46] text-[#d4d4d8] hover:border-[color:var(--acento)]'}`}
+                  className={`gs-foco ml-auto mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider hover:text-white ${puedeCrear ? 'border-[color:var(--acento)]/60 bg-[color:var(--acento)]/10 text-white' : 'border-[#3f3f46] text-[#d4d4d8] hover:border-[color:var(--acento)]'}`}
                   aria-label={`${texto}: ${a.titulo}`}
                 >
                   {puedeCrear && <Plus className="h-3 w-3" aria-hidden="true" />}

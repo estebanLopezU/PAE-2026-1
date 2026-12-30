@@ -63,11 +63,12 @@ export default function PreguntasPanel({ pathname }) {
       <button
         type="button"
         onClick={() => setAbierto(true)}
-        className="gs-preguntas-boton no-imprimir fixed bottom-24 right-6 z-40 flex items-center gap-2 rounded-full border border-[#38bdf8]/40 bg-[#0c4a6e] px-4 py-2 text-sm font-bold text-white shadow-lg shadow-black/40 transition hover:bg-[#075985]"
+        className="gs-preguntas-boton no-imprimir fixed bottom-24 right-6 z-40 flex items-center gap-2 rounded-full border border-[#38bdf8]/40 bg-[#0c4a6e] p-3 sm:px-4 sm:py-2 text-sm font-bold text-white shadow-lg shadow-black/40 transition hover:bg-[#075985]"
         aria-haspopup="dialog"
       >
-        <HelpCircle className="h-4 w-4" aria-hidden="true" />
-        ¿Preguntas?
+        <HelpCircle className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden="true" />
+        {/* En celular solo el ícono, para no tapar el contenido. */}
+        <span className="sr-only sm:not-sr-only">¿Preguntas?</span>
       </button>
 
       {abierto && (

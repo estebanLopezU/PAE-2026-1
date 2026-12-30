@@ -77,7 +77,7 @@ export default function Metodologia() {
       <GlassCard className="p-8">
         <div className="flex items-center gap-3">
           <BookOpen className="h-7 w-7 text-blue-300" aria-hidden="true" />
-          <h1 className="text-3xl font-bold tracking-tight text-white">Metodología y fuentes</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">Metodología y fuentes</h1>
         </div>
         <p className="mt-3 max-w-3xl text-slate-400">
           Qué mide esta plataforma, de dónde sale cada dato y qué falta verificar. Así cualquier persona puede saber cuánto respaldo tiene cada cifra.
@@ -101,22 +101,23 @@ export default function Metodologia() {
           Oficial: publicado por una entidad del Estado. Público: tomado de fuentes abiertas. Calculado: lo estima la plataforma. Por verificar: falta confirmarlo con la fuente oficial. De ejemplo: generado para la demostración, se reemplaza con datos oficiales.
         </p>
         <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead>
+          {/* En celular cada fila se apila: dato, respaldo y detalle uno debajo del otro. */}
+          <table className="block min-w-full text-sm sm:table">
+            <thead className="hidden sm:table-header-group">
               <tr className="border-b border-slate-700/60 text-left text-xs uppercase tracking-wider text-slate-400">
                 <th className="py-2 pr-4">Dato</th>
                 <th className="py-2 pr-4">Respaldo</th>
                 <th className="py-2">Detalle</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="block sm:table-row-group">
               {filasConEstado(estado).map((d) => (
-                <tr key={d.dato} className="border-b border-slate-800/60 align-top">
-                  <td className="py-3 pr-4 font-medium text-slate-200">{d.dato}</td>
-                  <td className="py-3 pr-4">
+                <tr key={d.dato} className="block border-b border-slate-800/60 py-3 align-top sm:table-row sm:py-0">
+                  <td className="block pr-4 font-medium text-slate-200 sm:table-cell sm:py-3">{d.dato}</td>
+                  <td className="block py-1.5 pr-4 sm:table-cell sm:py-3">
                     <span className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold ${COLOR_ORIGEN[d.origen]}`}>{d.origen}</span>
                   </td>
-                  <td className="py-3 text-slate-400">{d.detalle}</td>
+                  <td className="block text-slate-400 sm:table-cell sm:py-3">{d.detalle}</td>
                 </tr>
               ))}
             </tbody>

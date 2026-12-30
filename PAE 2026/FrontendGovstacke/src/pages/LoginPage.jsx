@@ -133,7 +133,7 @@ export default function LoginPage() {
         <ArrowLeft className="h-4 w-4" /> Volver al portal
       </a>
 
-      <img src={logoGovstake} alt="Logo de GOVStake 360" width="84" height="84"
+      <img className="logo-acceso" src={logoGovstake} alt="Logo de GOVStake 360" width="84" height="84"
         style={{ width: 84, height: 84, marginBottom: 16, filter: 'drop-shadow(0 8px 24px rgba(249, 115, 22, 0.35))' }} />
       <div className="badge">LABGT · COLOMBIA · GOV</div>
 

@@ -818,7 +818,7 @@ export default function AnalisisIA() {
                   <div>
                     <p className="mb-3 text-sm font-bold text-white">Frente a las entidades conectadas</p>
                     <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs">
+                      <table className="tabla-movil w-full text-left text-xs">
                         <thead className="text-slate-400">
                           <tr><th className="py-2 pr-3 font-semibold">Dato</th><th className="py-2 pr-3 text-right font-semibold">Esta entidad</th><th className="py-2 text-right font-semibold">Conectadas (mediana)</th></tr>
                         </thead>

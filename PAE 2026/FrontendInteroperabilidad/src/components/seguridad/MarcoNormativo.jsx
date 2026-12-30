@@ -14,7 +14,7 @@ export default function MarcoNormativo() {
         </div>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="tabla-movil w-full text-left text-sm">
           <thead>
             <tr className="border-b border-slate-700 text-[11px] uppercase tracking-wider text-slate-400">
               <th scope="col" className="py-2 pr-4">Norma</th>

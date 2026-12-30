@@ -68,7 +68,7 @@ export default function MatrizServicios() {
              <div className="p-3 bg-blue-500/10 rounded-2xl border border-blue-500/20">
                <Database className="h-6 w-6 text-blue-400" />
              </div>
-             <h1 className="text-4xl font-bold tracking-tight text-white uppercase">Matriz de Servicios</h1>
+             <h1 className="text-2xl sm:text-4xl break-words font-bold tracking-tight text-white uppercase">Matriz de Servicios</h1>
           </div>
           <p className="text-slate-400 font-medium max-w-xl">
              Catálogo centralizado de activos de información y endpoints de interoperabilidad. Última sincronización: <span className="text-blue-400 font-mono">{lastUpdate.toLocaleTimeString()}</span>
@@ -151,7 +151,7 @@ export default function MatrizServicios() {
       {/* Main Table Section */}
       <GlassCard className="overflow-hidden border-slate-700/50">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="tabla-movil w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-900/50 border-b border-slate-800">
                 <th className="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Servicio / Identificador</th>

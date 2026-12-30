@@ -603,7 +603,7 @@ export default function Matriz() {
           </p>
         ) : (
           <div className="max-h-[520px] overflow-auto">
-            <table className="min-w-full">
+            <table className="tabla-movil min-w-full">
               <thead className="sticky top-0 z-10 bg-[#101014]">
                 <tr className="border-b border-[#3f3f46]">
                   <th className="px-5 py-3 text-left text-[10px] font-bold uppercase tracking-widest text-[#71717a]">

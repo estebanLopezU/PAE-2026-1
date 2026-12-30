@@ -296,7 +296,7 @@ export default function Dashboard() {
           <div className="space-y-1">
             <div className="flex items-center gap-3">
               <StatusPulse status="success" />
-              <h1 className="text-4xl font-bold tracking-tight text-white bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
+              <h1 className="text-2xl sm:text-4xl break-words font-bold tracking-tight text-white bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
                 INTEROP CORE
               </h1>
             </div>
@@ -460,7 +460,7 @@ export default function Dashboard() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full">
+          <table className="tabla-movil min-w-full">
             <thead>
               <tr className="border-b border-slate-800">
                 <th className="pb-4 text-left text-xs font-bold uppercase tracking-widest text-slate-500">Entidad</th>
@@ -494,7 +494,7 @@ export default function Dashboard() {
 
         <div className="mt-8 flex items-center justify-between border-t border-slate-800 pt-4">
           <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-            Page {pendingPage} OF {totalPendingPages}
+            {`Página ${pendingPage} de ${totalPendingPages}`}
           </p>
           <div className="flex gap-2">
             <button
@@ -502,26 +502,19 @@ export default function Dashboard() {
               disabled={pendingPage === 1}
               className="px-4 py-2 text-xs font-bold rounded-lg border border-slate-700 hover:bg-slate-800 disabled:opacity-30 transition-all"
             >
-              PREV
+              Anterior
             </button>
             <button
               onClick={() => setPendingPage((prev) => Math.min(totalPendingPages, prev + 1))}
               disabled={pendingPage === totalPendingPages}
               className="px-4 py-2 text-xs font-bold rounded-lg bg-slate-800 border border-slate-700 hover:border-slate-500 transition-all"
             >
-              NEXT
+              Siguiente
             </button>
           </div>
         </div>
       </GlassCard>
 
-      <div className="flex items-center justify-between px-2 text-[10px] font-bold text-slate-500 tracking-[0.2em] uppercase">
-        <div className="flex gap-6">
-          <span className="flex items-center gap-2 underline underline-offset-4 decoration-blue-500/50">PLATFORM_V1.0.0</span>
-          <span className="flex items-center gap-2">SYS_STABLE: 99.9%</span>
-        </div>
-        <span>SECURED BY X-ROAD PROTOCOL</span>
-      </div>
     </div>
   )
 }

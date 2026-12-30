@@ -16,6 +16,8 @@ export default function GuiaSeccion({ pathname }) {
   const { isAdmin } = useAuth()
   const ruta = (pathname || '').replace(/(.)\/+$/, '$1') || '/'
   const [abierta, setAbierta] = useState(() => {
+    // En celular arranca plegada: abierta ocuparía toda la pantalla antes del contenido.
+    if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches) return false
     try { return !localStorage.getItem(CLAVE(ruta)) } catch { return true }
   })
   const [verVideo, setVerVideo] = useState(false)
@@ -41,7 +43,7 @@ export default function GuiaSeccion({ pathname }) {
         <span className="flex items-center gap-2 text-sm font-bold text-white">
           <HelpCircle className="h-4 w-4 text-blue-400" aria-hidden="true" />
           {`¿Cómo funciona «${guia.titulo}»?`}
-          {!abierta && <span className="font-normal text-slate-400">— ver la guía y el video tutorial</span>}
+          {!abierta && <span className="hidden font-normal text-slate-400 sm:inline">— ver la guía y el video tutorial</span>}
         </span>
         {abierta ? <ChevronUp className="h-4 w-4 text-slate-400" /> : <ChevronDown className="h-4 w-4 text-slate-400" />}
       </button>

@@ -140,7 +140,7 @@ export default function Reportes() {
               <div className="p-3 bg-blue-500/10 rounded-2xl border border-blue-500/20">
                 <FileText className="h-6 w-6 text-blue-400" />
               </div>
-              <h1 className="text-4xl font-black tracking-tight text-white uppercase">Data Forge</h1>
+              <h1 className="text-2xl sm:text-4xl break-words font-black tracking-tight text-white uppercase">Data Forge</h1>
            </div>
            <p className="text-slate-400 font-medium text-sm max-w-lg">
               Extracción y análisis de activos de datos del ecosistema de interoperabilidad. Formato optimizado para auditoría.

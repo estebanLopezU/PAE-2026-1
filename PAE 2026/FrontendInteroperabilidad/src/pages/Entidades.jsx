@@ -134,7 +134,7 @@ export default function Entidades() {
              <div className="p-3 bg-blue-500/10 rounded-2xl border border-blue-500/20">
                <Building2 className="h-6 w-6 text-blue-400" />
              </div>
-             <h1 className="text-4xl font-bold tracking-tight text-white">Entidades</h1>
+             <h1 className="text-2xl sm:text-4xl break-words font-bold tracking-tight text-white">Entidades</h1>
           </div>
           <p className="text-slate-400 font-medium max-w-xl">
              Gestión y monitoreo del ecosistema nacional de interoperabilidad. Actualmente sincronizando <span className="text-blue-400 font-bold">{pagination.total}</span> nodos institucionales.
@@ -267,11 +267,11 @@ export default function Entidades() {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-slate-900/40 rounded-xl p-3 border border-slate-800/50">
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-tighter mb-1">NIT IDENTIFIER</p>
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-tighter mb-1">NIT</p>
                     <p className="text-sm font-mono font-bold text-slate-200">{entity.nit || 'Sin NIT propio'}</p>
                   </div>
                   <div className="bg-slate-900/40 rounded-xl p-3 border border-slate-800/50">
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-tighter mb-1">TERRITORY</p>
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-tighter mb-1">Departamento</p>
                     <p className="text-sm font-bold text-slate-200 truncate">{entity.department || 'NACIONAL'}</p>
                   </div>
                 </div>
@@ -298,16 +298,18 @@ export default function Entidades() {
                       maturity.color
                     )}>
                       <Zap className="h-3 w-3" />
-                      LVL {entity.maturity_level} • {maturity.label}
+                      <span>{`Nivel ${entity.maturity_level}`}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{maturity.label}</span>
                     </div>
                   ) : (
-                    <div className="text-[10px] font-black uppercase text-slate-600 tracking-widest">NO ASESSED</div>
+                    <div className="text-[10px] font-black uppercase text-slate-600 tracking-widest">Sin evaluar</div>
                   )}
                 </div>
                 
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <p className="text-[10px] font-black text-slate-500 uppercase leading-none">SERVICES</p>
+                    <p className="text-[10px] font-black text-slate-500 uppercase leading-none">Servicios</p>
                     <p className="text-lg font-mono font-black text-white">{entity.services_count || 0}</p>
                   </div>
                   <button
@@ -396,7 +398,7 @@ export default function Entidades() {
               disabled={pagination.page === 1}
               onClick={() => setPagination(prev => ({ ...prev, page: prev.page - 1 }))}
             >
-              PREV
+              Anterior
             </button>
             <div className="flex items-center gap-2">
               {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
@@ -427,7 +429,7 @@ export default function Entidades() {
               disabled={pagination.page === totalPages}
               onClick={() => setPagination(prev => ({ ...prev, page: prev.page + 1 }))}
             >
-              NEXT
+              Siguiente
             </button>
           </div>
         </div>

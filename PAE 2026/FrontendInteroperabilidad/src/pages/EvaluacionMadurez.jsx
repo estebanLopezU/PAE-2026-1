@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext'
 import EvidenciasOficiales, { SelloCriterio } from '../components/evaluacion/EvidenciasOficiales'
 import GlassCard from '../components/common/GlassCard'
 import StatusPulse from '../components/common/StatusPulse'
+import { localeActual } from '../i18n/traductor'
 
 const maturityLevelLabels = {
   1: 'INICIAL',
@@ -175,7 +176,7 @@ export default function EvaluacionMadurez() {
              <div className="p-3 bg-blue-500/10 rounded-2xl border border-blue-500/20">
                <Target className="h-6 w-6 text-blue-400" />
              </div>
-             <h1 className="text-4xl font-bold tracking-tight text-white uppercase">Evaluación de Madurez</h1>
+             <h1 className="text-2xl sm:text-4xl break-words font-bold tracking-tight text-white uppercase">Evaluación de Madurez</h1>
           </div>
           <p className="text-slate-400 font-medium max-w-xl text-sm">
              Métrica de evolución institucional basada en el Marco de Interoperabilidad del Gobierno de Colombia.
@@ -322,7 +323,7 @@ export default function EvaluacionMadurez() {
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="tabla-movil w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-slate-900/50 border-b border-slate-800">
                       <th className="px-6 py-4 text-[10px] font-black text-slate-500 uppercase tracking-widest">Criterio</th>
@@ -369,7 +370,30 @@ export default function EvaluacionMadurez() {
                 <p className="text-slate-600 font-bold uppercase tracking-widest text-xs">No se registran trazabilidades de madurez en el sistema</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <>
+              {/* Celular: lista compacta en vez de una tabla que no cabe. */}
+              <ul className="divide-y divide-slate-800/50 sm:hidden">
+                {assessments.map((assessment) => (
+                  <li key={assessment.id} className="px-5 py-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="min-w-0 text-xs font-bold uppercase text-slate-200">{assessment.entity_name}</p>
+                      <span className="flex-none font-mono text-sm font-bold text-white">{`${assessment.overall_score}%`}</span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                      <span
+                        className="inline-flex items-center rounded-lg px-3 py-0.5 text-[9px] font-black uppercase tracking-widest"
+                        style={{ backgroundColor: `${maturityLevelColors[assessment.overall_level]}20`, color: maturityLevelColors[assessment.overall_level], border: `1px solid ${maturityLevelColors[assessment.overall_level]}40` }}
+                      >
+                        {maturityLevelLabels[assessment.overall_level]}
+                      </span>
+                      <span className="font-mono">{new Date(assessment.assessment_date).toLocaleDateString(localeActual())}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{assessment.assessor_name}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="hidden overflow-x-auto sm:block">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-slate-900/50 border-b border-slate-800">
@@ -398,7 +422,7 @@ export default function EvaluacionMadurez() {
                            {assessment.overall_score}%
                         </td>
                         <td className="px-6 py-5 text-center text-[10px] font-bold text-slate-500 font-mono">
-                           {new Date(assessment.assessment_date).toLocaleDateString()}
+                           {new Date(assessment.assessment_date).toLocaleDateString(localeActual())}
                         </td>
                         <td className="px-6 py-5">
                           <div className="flex items-center gap-2 text-xs font-bold text-slate-400">
@@ -411,6 +435,7 @@ export default function EvaluacionMadurez() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </GlassCard>
 

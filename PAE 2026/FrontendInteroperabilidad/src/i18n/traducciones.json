@@ -1517,7 +1517,12 @@
   "Nada: usa la ubicación oficial de cada entidad (Directorio del MinTIC), que se actualiza sola cada día.": "Nothing: it uses each entity's official location (MinTIC Directory), which updates itself every day.",
   "Busca una entidad, sigla o municipio, o filtra por sector y estado.": "Search for an entity, acronym or municipality, or filter by sector and status.",
   "Haz clic en un grupo para acercar, o en una entidad del mapa o de la lista para abrir su ficha.": "Click a group to zoom in, or an entity on the map or in the list to open its profile.",
-  "Usa «Ver como lista» para ver todas en tarjetas y «Ver en el mapa» para volver a ubicarlas.": "Use «View as list» to see them all as cards and «View on the map» to locate them again."
+  "Usa «Ver como lista» para ver todas en tarjetas y «Ver en el mapa» para volver a ubicarlas.": "Use «View as list» to see them all as cards and «View on the map» to locate them again.",
+  "NIT": "NIT",
+  "Servicios": "Services",
+  "Nivel {x}": "Level {x}",
+  "Anterior": "Previous",
+  "Siguiente": "Next"
  },
  "pt": {
   "Initializing": "Inicializando",
@@ -3037,6 +3042,11 @@
   "Nada: usa la ubicación oficial de cada entidad (Directorio del MinTIC), que se actualiza sola cada día.": "Nada: usa a localização oficial de cada entidade (Diretório do MinTIC), que se atualiza sozinha todos os dias.",
   "Busca una entidad, sigla o municipio, o filtra por sector y estado.": "Busque uma entidade, sigla ou município, ou filtre por setor e status.",
   "Haz clic en un grupo para acercar, o en una entidad del mapa o de la lista para abrir su ficha.": "Clique em um grupo para aproximar, ou em uma entidade do mapa ou da lista para abrir sua ficha.",
-  "Usa «Ver como lista» para ver todas en tarjetas y «Ver en el mapa» para volver a ubicarlas.": "Use «Ver como lista» para ver todas em cartões e «Ver no mapa» para localizá-las novamente."
+  "Usa «Ver como lista» para ver todas en tarjetas y «Ver en el mapa» para volver a ubicarlas.": "Use «Ver como lista» para ver todas em cartões e «Ver no mapa» para localizá-las novamente.",
+  "NIT": "NIT",
+  "Servicios": "Serviços",
+  "Nivel {x}": "Nível {x}",
+  "Anterior": "Anterior",
+  "Siguiente": "Próxima"
  }
 }

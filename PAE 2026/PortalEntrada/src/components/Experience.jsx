@@ -166,9 +166,9 @@ export default function Experience() {
       <header className="topbar">
         <a className="brand" href="#hero">
           <img src={logoPortal} alt="" aria-hidden="true" className="brand-logo" width="28" height="28" />
-          GOBIERNO DIGITAL <span className="brand-dot">·</span> PAE 2026
+          <span className="brand-texto">GOBIERNO DIGITAL <span className="brand-dot">·</span> PAE 2026</span>
         </a>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div className="topbar-acciones">
         <SelectorIdioma compacto alCambiar={recargarEnIdioma} />
         <a className="topbar-cta" href="#acceso" onClick={irAlAcceso}>
           Entrar

@@ -25,7 +25,7 @@ export default function VistaDatos({ titulo, columnas, filas, children }) {
       <div id={id}>
         {tabla ? (
           <div className="max-h-80 overflow-auto rounded-lg border border-[#3f3f46]">
-            <table className="min-w-full text-left text-xs">
+            <table className="tabla-movil min-w-full text-left text-xs">
               <caption className="sr-only">{titulo}</caption>
               <thead className="sticky top-0 bg-[#18181b]">
                 <tr>

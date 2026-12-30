@@ -426,6 +426,11 @@ export default function LoginPage() {
         }
         @media (max-width: 640px) {
           .sombra-gobierno { top: 50%; width: 118vw; }
+          /* Celular: el título cabe en el ancho y el botón del portal no tapa el logo. */
+          .login-page .title { font-size: clamp(17px, 6.4vw, 26px); letter-spacing: 2px; }
+          .login-page .subtitle { letter-spacing: 2.5px; font-size: 11px; line-height: 1.6; }
+          .login-page .logo-acceso { margin-top: 56px; width: 72px; height: 72px; }
+          .login-page .back-portal-btn { top: 16px; left: 14px; }
         }
         @media (prefers-reduced-motion: reduce) {
           .sombra-gobierno img,

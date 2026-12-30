@@ -571,3 +571,17 @@ html.tema-claro .xr-app .xr-preguntas input { color: #0f172a !important; }
   background: transparent;
   border: none;
 }
+
+/* Tablas en celular: cada fila es una tarjeta y cada dato lleva el nombre de su columna. */
+@media (max-width: 639px) {
+  table.tabla-movil, table.tabla-movil tbody, table.tabla-movil tr, table.tabla-movil td { display: block; width: 100%; }
+  table.tabla-movil { min-width: 0 !important; }
+  table.tabla-movil thead { display: none; }
+  table.tabla-movil tr { padding: 0.6rem 0; }
+  table.tabla-movil td { padding: 0.3rem 1rem !important; text-align: left !important; white-space: normal !important; }
+  table.tabla-movil td[data-etiqueta]:not([data-etiqueta=""])::before {
+    content: attr(data-etiqueta); display: block; margin-bottom: 2px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #71717a;
+  }
+  table.tabla-movil td:first-child::before { display: none !important; }
+}

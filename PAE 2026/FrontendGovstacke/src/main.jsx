@@ -7,8 +7,10 @@ import { AuthProvider } from './contexts/AuthContext.jsx'
 import './styles/govstake.css'
 import './login.css'
 import { iniciarTraductor } from './i18n/traductor'
+import { iniciarTablasMovil } from './utils/tablaMovil'
 
 iniciarTraductor()
+iniciarTablasMovil()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
