@@ -1,3 +1,4 @@
+import { localeActual } from '../../i18n/traductor'
 import { useEffect, useRef, useState } from 'react'
 
 const sinMovimiento = () =>
@@ -33,12 +34,12 @@ export default function Contador({ valor = 0, decimales = 0, duracion = 900, suf
     return () => cancelAnimationFrame(cuadro)
   }, [meta, duracion])
 
-  const texto = visible.toLocaleString('es-CO', {
+  const texto = visible.toLocaleString(localeActual(), {
     minimumFractionDigits: decimales,
     maximumFractionDigits: decimales,
   })
   return (
-    <span className="tabular-nums" aria-label={`${meta.toLocaleString('es-CO', { maximumFractionDigits: decimales })}${sufijo}`}>
+    <span className="tabular-nums" aria-label={`${meta.toLocaleString(localeActual(), { maximumFractionDigits: decimales })}${sufijo}`}>
       {texto}
       {sufijo}
     </span>

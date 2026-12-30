@@ -4,6 +4,7 @@ import GlassCard from '../components/common/GlassCard'
 import FiltroActor, { useActorDeLaUrl } from '../components/common/FiltroActor'
 import { compromisosApi, actorsApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
+import { tr } from '../i18n/traductor'
 import { ESTADOS_COMPROMISO, estaVencido, fechaCorta } from '../constants/actores'
 
 const PRIORIDADES = { alta: 'Alta', media: 'Media', baja: 'Baja' }
@@ -93,7 +94,7 @@ export default function Compromisos() {
   }
 
   const handleDelete = async (id) => {
-    if (!confirm('¿Eliminar este compromiso?')) return
+    if (!confirm(tr('¿Eliminar este compromiso?'))) return
     try {
       await compromisosApi.delete(id)
       load()

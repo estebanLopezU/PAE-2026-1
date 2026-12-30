@@ -25,6 +25,8 @@ import { useTema } from '../../contexts/tema'
 import AgentGDChat from '../chatbot/AgentGDChat'
 import GuiaSeccion from '../common/GuiaSeccion'
 import logoGovstake from '../../assets/logo-govstake.png'
+import SelectorIdioma from '../common/SelectorIdioma'
+import { conIdioma } from '../../i18n/traductor'
 import PreguntasPanel from '../common/PreguntasPanel'
 
 export const NAV_ITEMS = [
@@ -121,9 +123,10 @@ export default function Layout() {
             <p className="truncate text-[11px] uppercase tracking-wider text-[#a1a1aa]">{user?.role || 'viewer'}</p>
           </div>
         </div>
+        <SelectorIdioma className="mx-4 mb-1" style={{ display: 'flex', justifyContent: 'space-between' }} />
         <BotonTema className="w-full" />
         <a
-          href={import.meta.env.VITE_PORTAL_URL || 'http://localhost:3000'}
+          href={conIdioma(import.meta.env.VITE_PORTAL_URL || 'http://localhost:3000')}
           className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-[#a1a1aa] transition-all hover:bg-white/5 hover:text-white"
         >
           <ExternalLink className="h-4 w-4" />
@@ -177,6 +180,7 @@ export default function Layout() {
           <p className="flex-1 font-mono text-sm font-bold tracking-widest text-white">
             GOV<span className="text-[#ef4444]">STAKE</span> 360
           </p>
+          <SelectorIdioma compacto />
           <button type="button" onClick={cambiarTema} className="gs-foco rounded-lg p-2 text-[#a1a1aa] hover:text-white" aria-label={tema === 'claro' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}>
             {tema === 'claro' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
           </button>

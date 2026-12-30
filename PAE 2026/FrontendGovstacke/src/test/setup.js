@@ -15,3 +15,6 @@ function crearAlmacen() {
 }
 
 vi.stubGlobal('localStorage', crearAlmacen())
+
+// Las pruebas verifican los textos en español, el idioma base de la plataforma.
+localStorage.setItem('pae_idioma', 'es')

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ClipboardCheck, Handshake, History, Loader2, MessageSquare, X } from 'lucide-react'
 import { actorsApi } from '../../services/api'
+import { localeActual } from '../../i18n/traductor'
 
 const TIPOS = {
   valoracion: { icono: ClipboardCheck, color: '#3b82f6', etiqueta: 'Valoración' },
@@ -51,7 +52,7 @@ export default function HistorialActor({ actor, onCerrar }) {
                       <Icono className="h-3.5 w-3.5" style={{ color: t.color }} aria-hidden="true" />
                     </span>
                     <p className="text-[11px] text-[#71717a]">
-                      <time dateTime={e.fecha}>{new Date(e.fecha).toLocaleString('es-CO', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
+                      <time dateTime={e.fecha}>{new Date(e.fecha).toLocaleString(localeActual(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
                       {e.por ? ` · ${e.por}` : ''}
                     </p>
                     <p className="text-sm font-bold text-white"><span className="sr-only">{t.etiqueta}: </span>{e.titulo}</p>

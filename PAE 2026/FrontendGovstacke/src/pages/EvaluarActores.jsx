@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Loader2, Plus, Search, ShieldCheck, Trash2, X } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
 import { encuestasApi } from '../services/api'
+import { localeActual } from '../i18n/traductor'
 
 const PASOS = ['Tus datos', 'Tu cargo', 'Liderazgo', 'Instrucciones', 'Evaluar actores', 'Revisar y guardar']
 const ATRIBUTOS = [
@@ -148,7 +149,7 @@ export default function EvaluarActores() {
       .then(([i, d]) => {
         setInst(i.data)
         if (d) {
-          if (!d.data.editable) setError(`Esta encuesta solo se puede editar desde el ${new Date(d.data.editable_desde).toLocaleString('es-CO')}.`)
+          if (!d.data.editable) setError(`Esta encuesta solo se puede editar desde el ${new Date(d.data.editable_desde).toLocaleString(localeActual())}.`)
           setForm(desdeDetalle(d.data))
         }
       })
@@ -253,7 +254,7 @@ export default function EvaluarActores() {
           <CheckCircle2 className="h-8 w-8 text-[#6ee7b7]" aria-hidden="true" />
           <h1 className="mt-3 text-2xl font-bold text-white">{hecho.mensaje}</h1>
           <p className="mt-3 text-sm text-[#d4d4d8]">
-            Podrás editarla desde el <strong>{new Date(hecho.editable_desde).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' })}</strong>
+            Podrás editarla desde el <strong>{new Date(hecho.editable_desde).toLocaleString(localeActual(), { dateStyle: 'long', timeStyle: 'short' })}</strong>
           </p>
           <p className="mt-2 text-sm text-[#a1a1aa]">
             {hecho.notificacion === 'pendiente' ? `Te enviamos una confirmación a ${form.email}.` : 'El envío de correos de confirmación aún no está configurado en la plataforma.'}
@@ -340,7 +341,7 @@ export default function EvaluarActores() {
               <p className="mt-1 text-[11px] text-[#a1a1aa]">Te llegarán aquí las notificaciones de tu evaluación.</p>
             </Campo>
             <Campo id="fecha" label="Fecha">
-              <input id="fecha" className={`${input} opacity-70`} value={new Date().toLocaleDateString('es-CO')} readOnly />
+              <input id="fecha" className={`${input} opacity-70`} value={new Date().toLocaleDateString(localeActual())} readOnly />
               <p className="mt-1 text-[11px] text-[#a1a1aa]">Se registra automáticamente al guardar.</p>
             </Campo>
             <Campo id="situacion" label="Situación laboral">

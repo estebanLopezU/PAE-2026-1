@@ -3,6 +3,7 @@ import { MapPinned } from 'lucide-react'
 import VistaDatos from '../common/VistaDatos'
 import { GRUPOS } from '../dashboard/RedActores'
 import { DEPARTAMENTOS_COLOMBIA } from '../../constants/departamentosColombia'
+import { tr } from '../../i18n/traductor'
 
 const ALIAS = { guajira: 'la guajira', 'valle': 'valle del cauca', 'norte santander': 'norte de santander' }
 
@@ -95,7 +96,7 @@ export default function MapaDepartamentos({ departamentos = [] }) {
                   strokeWidth={foco === f.clave ? 1.6 : 0.6}
                   className="gs-depto cursor-pointer"
                   tabIndex={0}
-                  aria-label={`${f.nombre}: ${datos[f.clave]?.total || 0} actores`}
+                  aria-label={`${f.nombre}: ${tr(`${datos[f.clave]?.total || 0} actores`)}`}
                   onMouseEnter={() => setFoco(f.clave)}
                   onMouseLeave={() => setFoco(null)}
                   onFocus={() => setFoco(f.clave)}

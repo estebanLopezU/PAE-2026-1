@@ -4,6 +4,7 @@ import { ArrowLeft, Download, RefreshCw } from 'lucide-react'
 import { dashboardApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import { MARCO_NORMATIVO } from '../constants/marcoNormativo'
+import { localeActual } from '../i18n/traductor'
 
 const GRUPO = { definitivo: 'Definitivos', expectante: 'Expectantes', latente: 'Latentes', no_relevante: 'Sin valorar / no relevantes' }
 const NIVEL = { critical: 'Urgente', warning: 'Atención', info: 'Seguimiento' }
@@ -33,7 +34,7 @@ export default function InformeEjecutivo() {
   }, [])
 
   const hoy = new Date()
-  const fecha = hoy.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })
+  const fecha = hoy.toLocaleDateString(localeActual(), { day: 'numeric', month: 'long', year: 'numeric' })
 
   if (error) return <div className="informe"><p>{error}</p><Link to="/dashboard">Volver al tablero</Link></div>
   if (!datos || !intel) {
@@ -166,7 +167,7 @@ export default function InformeEjecutivo() {
         </Seccion>
 
         <footer className="inf-pie">
-          GOVStake 360 · Sistema de gestión de grupos de interés públicos · Informe generado el {hoy.toLocaleString('es-CO')}. Las cifras provienen de los registros de la plataforma; las entidades sin valorar no reciben puntaje.
+          GOVStake 360 · Sistema de gestión de grupos de interés públicos · Informe generado el {hoy.toLocaleString(localeActual())}. Las cifras provienen de los registros de la plataforma; las entidades sin valorar no reciben puntaje.
         </footer>
       </article>
     </div>

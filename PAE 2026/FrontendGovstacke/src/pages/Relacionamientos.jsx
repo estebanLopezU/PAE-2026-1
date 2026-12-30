@@ -4,6 +4,7 @@ import GlassCard from '../components/common/GlassCard'
 import FiltroActor, { useActorDeLaUrl } from '../components/common/FiltroActor'
 import { relacionamientosApi, actorsApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
+import { tr } from '../i18n/traductor'
 import { TIPOS_RELACIONAMIENTO, fechaCorta } from '../constants/actores'
 
 const CAMPO = 'w-full rounded-lg border border-[#3f3f46] bg-black/40 px-3 py-2.5 text-sm text-white outline-none focus:border-[#ef4444]'
@@ -77,7 +78,7 @@ export default function Relacionamientos() {
   }
 
   const handleDelete = async (id) => {
-    if (!confirm('¿Eliminar este registro?')) return
+    if (!confirm(tr('¿Eliminar este registro?'))) return
     try {
       await relacionamientosApi.delete(id)
       load()

@@ -5,6 +5,7 @@ import BotonBorrar from '../components/common/BotonBorrar'
 import GlassCard from '../components/common/GlassCard'
 import { useAuth } from '../contexts/AuthContext'
 import { encuestasApi } from '../services/api'
+import { localeActual } from '../i18n/traductor'
 
 const ATR = [
   { clave: 'poder', nombre: 'Poder' },
@@ -15,7 +16,7 @@ const ATR = [
 const ESTILOS = { E1: 'Dirigir', E2: 'Persuadir', E3: 'Participar', E4: 'Delegar' }
 // Cada cuánto se vuelven a pedir los resultados sin recargar la página.
 export const REFRESCO_MS = 5 * 60 * 1000
-const fecha = (iso) => (iso ? new Date(iso).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '—')
+const fecha = (iso) => (iso ? new Date(iso).toLocaleString(localeActual(), { dateStyle: 'medium', timeStyle: 'short' }) : '—')
 
 function Barra({ valor, max = 3 }) {
   const pct = Math.max(0, Math.min(100, (valor / max) * 100))
@@ -291,7 +292,7 @@ export default function ResultadosEvaluacion() {
           <h1 className="mt-2 text-3xl font-bold text-white">Resultados de la evaluación</h1>
           <p className="mt-1 text-sm text-[#a1a1aa]">Promedio de todas las personas que evaluaron cada actor.</p>
           <p className="no-imprimir mt-1 text-xs text-[#71717a]" aria-live="polite">
-            Se actualiza solo cada 5 minutos{actualizado ? ` · última actualización ${actualizado.toLocaleTimeString('es-CO', { timeStyle: 'short' })}` : ''} ·{' '}
+            Se actualiza solo cada 5 minutos{actualizado ? ` · última actualización ${actualizado.toLocaleTimeString(localeActual(), { timeStyle: 'short' })}` : ''} ·{' '}
             <button type="button" onClick={actualizarAhora} className="font-bold text-[#fdba74] underline">Actualizar ahora</button>
           </p>
         </div>

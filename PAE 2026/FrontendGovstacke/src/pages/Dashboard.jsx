@@ -48,6 +48,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { construirActividad } from '../services/actividad'
 import { ESTADOS_COMPROMISO, etiquetaTipo } from '../constants/actores'
 import { dashboardApi, matrizApi, alertasApi, compromisosApi, relacionamientosApi, actorsApi } from '../services/api'
+import { localeActual } from '../i18n/traductor'
 
 const KPI_COLORS = {
   red: '#ef4444',
@@ -247,7 +248,7 @@ export default function Dashboard() {
           <p className="mt-2 flex items-center gap-2 text-xs text-[#a1a1aa]">
             <span className="gs-latido" aria-hidden="true" />
             Datos al día
-            {actualizado && <span>· actualizado a las {actualizado.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}</span>}
+            {actualizado && <span>· actualizado a las {actualizado.toLocaleTimeString(localeActual(), { hour: '2-digit', minute: '2-digit' })}</span>}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

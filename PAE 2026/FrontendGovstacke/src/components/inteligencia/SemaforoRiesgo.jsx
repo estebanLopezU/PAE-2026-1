@@ -1,5 +1,6 @@
 import { Gauge } from 'lucide-react'
 import VistaDatos from '../common/VistaDatos'
+import { tr } from '../../i18n/traductor'
 
 export const SEMAFORO = {
   rojo: { etiqueta: 'Alto', color: '#ef4444' },
@@ -11,7 +12,7 @@ function factores(f) {
   const partes = [`Conflicto ${f.riesgo_conflicto}`, `Urgencia ${f.urgencia}`]
   if (f.compromisos_vencidos) partes.push(`${f.compromisos_vencidos} vencido${f.compromisos_vencidos > 1 ? 's' : ''}`)
   partes.push(f.dias_sin_contacto === null ? 'sin contacto' : `${f.dias_sin_contacto} d sin contacto`)
-  return partes.join(' · ')
+  return partes.map((p) => tr(p)).join(' · ')
 }
 
 export default function SemaforoRiesgo({ riesgo, listo }) {

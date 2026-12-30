@@ -1,6 +1,7 @@
 // Archivos descargables del módulo de reportes. Se generan en el navegador con
 // los mismos datos que se ven en pantalla.
 import { etiquetaPrioridad, etiquetaTipo } from '../constants/actores'
+import { localeActual, tr } from '../i18n/traductor'
 
 const MITCHELL = {
   definitivo: 'Definitivo',
@@ -51,7 +52,7 @@ export function textoResumen(data, fecha = new Date()) {
   const r = data?.resumen || {}
   const lineas = [
     'GOVStake 360 · Resumen ejecutivo',
-    `Generado el ${fecha.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}`,
+    `Generado el ${fecha.toLocaleDateString(localeActual(), { day: 'numeric', month: 'long', year: 'numeric' })}`,
     '',
     `Actores registrados: ${r.total_actores ?? 0}`,
     `Actores valorados: ${r.actores_valorados ?? 0}`,
@@ -68,7 +69,7 @@ export function textoResumen(data, fecha = new Date()) {
     lineas.push('', `${i + 1}. [${String(rec.severidad || '').toUpperCase()}] ${rec.titulo}`, `   ${rec.detalle}`)
     if (rec.actores?.length) lineas.push(`   Actores: ${rec.actores.join(', ')}`)
   })
-  return lineas.join('\r\n')
+  return lineas.map((l) => tr(l)).join('\r\n')
 }
 
 export function descargar(nombre, contenido, tipo) {

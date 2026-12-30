@@ -4,6 +4,7 @@ import GlassCard from '../components/common/GlassCard'
 import HistorialActor from '../components/inteligencia/HistorialActor'
 import { actorsApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
+import { tr } from '../i18n/traductor'
 import { TIPOS_ACTOR as TIPOS, colorPrioridad, etiquetaPrioridad, etiquetaTipo } from '../constants/actores'
 
 const POR_PAGINA = 20
@@ -156,7 +157,7 @@ export default function Actores() {
   }
 
   const handleDelete = async (id) => {
-    if (!confirm('¿Eliminar este actor? Esta acción no se puede deshacer.')) return
+    if (!confirm(tr('¿Eliminar este actor? Esta acción no se puede deshacer.'))) return
     try {
       await actorsApi.delete(id)
       load()

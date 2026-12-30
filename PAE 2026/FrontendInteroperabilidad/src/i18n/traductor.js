@@ -136,6 +136,12 @@ function buscar(s, idx) {
     const trad = items.map((i) => exacto(i, idx))
     if (trad.every((t, k) => t !== items[k])) return trad.join(', ')
   }
+  // Enumeraciones con punto y coma que arma el servidor.
+  if (s.includes('; ')) {
+    const items = s.split('; ')
+    const trad = items.map((i) => buscar(i, idx))
+    if (trad.every((t) => t !== null)) return trad.join('; ')
+  }
   // Párrafos armados con varias frases: se traduce frase por frase.
   const frases = s.split(/(?<=[.!?])\s+(?=[¿¡A-ZÁÉÍÓÚÑ«"0-9])/)
   if (frases.length > 1) {
@@ -151,10 +157,20 @@ function buscar(s, idx) {
 }
 
 function exacto(v, idx) {
-  const t = v.trim()
-  if (idx.exacto.has(t)) return idx.exacto.get(t)
-  const min = idx.minusculas.get(t.toLowerCase())
-  return min ? conMismaMayuscula(t, min) : v
+  const [, antes, t, despues] = /^(\s*)([\s\S]*?)(\s*)$/.exec(v)
+  let r = idx.exacto.get(t)
+  if (r === undefined) {
+    const min = idx.minusculas.get(t.toLowerCase())
+    if (min) r = conMismaMayuscula(t, min)
+  }
+  if (r === undefined) {
+    // Fragmentos con cifras («y 124 por valorar»): misma búsqueda exacta con {x}.
+    const numeros = t.match(NUM)
+    const conX = numeros && t.replace(NUM, '{x}')
+    const otro = conX && (idx.exacto.get(conX) ?? idx.minusculas.get(conX.toLowerCase()))
+    if (otro) r = rellenar(conMismaMayuscula(conX, otro), numeros)
+  }
+  return r === undefined ? v : antes + r + despues
 }
 
 // ── Traducción del DOM ────────────────────────────────────────────────────

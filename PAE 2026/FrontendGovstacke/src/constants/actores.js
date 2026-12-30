@@ -1,3 +1,4 @@
+import { localeActual } from '../i18n/traductor'
 // Tipos de actor del modelo. Fuente única para los selectores y para las
 // etiquetas legibles que muestran las páginas de análisis.
 
@@ -66,7 +67,7 @@ export function fechaCorta(valor) {
   if (!valor) return ''
   const f = new Date(valor)
   if (Number.isNaN(f.getTime())) return ''
-  return f.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
+  return f.toLocaleDateString(localeActual(), { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 /** Un compromiso abierto cuya fecha límite ya pasó. */

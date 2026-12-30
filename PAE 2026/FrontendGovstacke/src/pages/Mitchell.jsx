@@ -5,6 +5,7 @@ import GlassCard from '../components/common/GlassCard'
 import { matrizApi, sincronizacionesApi } from '../services/api'
 import { useAuth } from '../contexts/AuthContext'
 import { etiquetaTipo } from '../constants/actores'
+import { localeActual } from '../i18n/traductor'
 import {
   EXPR_COLORS,
   EXPR_LABELS,
@@ -71,7 +72,7 @@ function NivelBadge({ letra, nivel }) {
 }
 
 const fechaHora = (iso) =>
-  new Date(iso).toLocaleString('es-CO', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  new Date(iso).toLocaleString(localeActual(), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 export default function Mitchell() {
   const { isAdmin } = useAuth()

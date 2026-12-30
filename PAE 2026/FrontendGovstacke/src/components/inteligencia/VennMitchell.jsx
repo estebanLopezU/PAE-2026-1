@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { CircleDot, Pause, Play } from 'lucide-react'
 import VistaDatos from '../common/VistaDatos'
 import { GRUPOS } from '../dashboard/RedActores'
+import { localeActual } from '../../i18n/traductor'
 
 // Tres círculos de Mitchell: poder, legitimidad y urgencia.
 const CIRCULOS = {
@@ -25,7 +26,7 @@ const ZONAS = {
 
 const claveZona = (presentes) => [...presentes].sort().join('+')
 const dia = (iso) => iso.slice(0, 10)
-const fechaLarga = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })
+const fechaLarga = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(localeActual(), { day: 'numeric', month: 'short', year: 'numeric' })
 
 function posiciones(estado) {
   const porZona = {}

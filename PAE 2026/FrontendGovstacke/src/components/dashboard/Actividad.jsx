@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Bell, Handshake, CheckCircle2, MessageSquareHeart, UserPlus, RefreshCcw, History } from 'lucide-react'
 import { haceCuanto } from '../../services/actividad'
+import { localeActual } from '../../i18n/traductor'
 
 const ESTILOS = {
   alerta: { icono: Bell, color: '#ef4444' },
@@ -36,7 +37,7 @@ export default function Actividad({ eventos = [] }) {
                 <span className="block truncate text-sm font-medium text-[#e4e4e7] group-hover:text-white">{e.titulo}</span>
                 <span className="block truncate text-[11px] text-[#a1a1aa]">{e.detalle}</span>
               </span>
-              <time dateTime={e.fecha.toISOString()} title={e.fecha.toLocaleString('es-CO')} className="shrink-0 pt-0.5 text-[11px] tabular-nums text-[#a1a1aa]">
+              <time dateTime={e.fecha.toISOString()} title={e.fecha.toLocaleString(localeActual())} className="shrink-0 pt-0.5 text-[11px] tabular-nums text-[#a1a1aa]">
                 {haceCuanto(e.fecha)}
               </time>
             </Link>
