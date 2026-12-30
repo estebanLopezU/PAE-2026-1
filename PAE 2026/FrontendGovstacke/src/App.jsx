@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './contexts/AuthContext'
 import Layout from './components/layout/Layout'
@@ -19,8 +20,21 @@ import ValidarPlataforma from './pages/ValidarPlataforma'
 import ResultadosEvaluacion from './pages/ResultadosEvaluacion'
 
 function ProtectedRoute({ children }) {
-  const { user, loading } = useAuth()
-  if (loading) {
+  const { user, loading, entrarComoVisitante } = useAuth()
+  const [entradaLibre, setEntradaLibre] = useState('pendiente') // pendiente | intentando | fallo
+
+  // Entrada libre: quien abre un enlace sin sesión entra como visitante (consulta y descarga).
+  useEffect(() => {
+    if (loading || user || entradaLibre !== 'pendiente') return
+    if (sessionStorage.getItem('govstake_salida_manual')) {
+      setEntradaLibre('fallo')
+      return
+    }
+    setEntradaLibre('intentando')
+    entrarComoVisitante().catch(() => setEntradaLibre('fallo'))
+  }, [loading, user, entradaLibre, entrarComoVisitante])
+
+  if (loading || (!user && entradaLibre !== 'fallo')) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#09090b]">
         <p className="font-mono text-sm tracking-[0.2em] text-[#a1a1aa]">CARGANDO…</p>

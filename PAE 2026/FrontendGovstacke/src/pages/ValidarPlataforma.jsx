@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import AvisoCuenta from '../components/common/AvisoCuenta'
 import { BarChart3, CheckCircle2, ClipboardCheck, Loader2, MessageSquareText } from 'lucide-react'
 import BotonBorrar from '../components/common/BotonBorrar'
 import GlassCard from '../components/common/GlassCard'
@@ -226,6 +227,7 @@ export default function ValidarPlataforma() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 lg:p-8">
+      <AvisoCuenta tipo="validacion" />
       <header>
         <p className="font-mono text-[10px] tracking-[0.3em] text-[#fdba74]">GOVSTAKE 360 · VALIDACIÓN DEL PROTOTIPO</p>
         <h1 className="mt-2 text-3xl font-bold text-white">Validar la plataforma</h1>

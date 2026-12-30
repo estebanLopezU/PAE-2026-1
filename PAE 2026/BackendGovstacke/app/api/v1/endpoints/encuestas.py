@@ -27,7 +27,7 @@ from ....cuestionario import instrumento as ins
 from ....database import SessionLocal, get_db
 from ....modelo import PESOS_TESIS, RANGOS, identificacion_estado, rango_relevancia, recomendar_expresion
 from ....models import Actor, EncuestaActor, EncuestaStakeholder
-from ....security import get_current_user, registrar_auditoria, require_admin
+from ....security import get_current_user, require_cuenta, registrar_auditoria, require_admin
 from ....services.notificaciones import correo_configurado, enviar_confirmacion
 from ....tipos_actor import etiqueta_tipo
 
@@ -360,7 +360,7 @@ def instrumento(db: Session = Depends(get_db), usuario=Depends(get_current_user)
 
 
 @router.post("", status_code=201)
-def crear(datos: EncuestaEntrada, bg: BackgroundTasks, db: Session = Depends(get_db), usuario=Depends(get_current_user)):
+def crear(datos: EncuestaEntrada, bg: BackgroundTasks, db: Session = Depends(get_db), usuario=Depends(require_cuenta)):
     actores = _validar(datos, db)
     e = EncuestaStakeholder(usuario_email=usuario["email"])
     _aplicar(e, datos)
@@ -435,7 +435,7 @@ def ver(encuesta_id: int, db: Session = Depends(get_db), usuario=Depends(get_cur
 
 
 @router.put("/{encuesta_id}")
-def editar(encuesta_id: int, datos: EncuestaEntrada, bg: BackgroundTasks, db: Session = Depends(get_db), usuario=Depends(get_current_user)):
+def editar(encuesta_id: int, datos: EncuestaEntrada, bg: BackgroundTasks, db: Session = Depends(get_db), usuario=Depends(require_cuenta)):
     e = db.get(EncuestaStakeholder, encuesta_id)
     if not e:
         raise HTTPException(404, "Encuesta no encontrada.")
@@ -465,7 +465,7 @@ def editar(encuesta_id: int, datos: EncuestaEntrada, bg: BackgroundTasks, db: Se
 
 
 @router.delete("/{encuesta_id}", status_code=204)
-def borrar(encuesta_id: int, db: Session = Depends(get_db), usuario=Depends(get_current_user)):
+def borrar(encuesta_id: int, db: Session = Depends(get_db), usuario=Depends(require_cuenta)):
     """Derecho de supresión (Ley 1581 de 2012): quien respondió borra su encuesta y
     sus evaluaciones; el administrador también puede hacerlo a solicitud del titular."""
     e = _propia_o_admin(encuesta_id, db, usuario)

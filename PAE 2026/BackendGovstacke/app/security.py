@@ -245,3 +245,13 @@ def require_admin(current_user: Dict[str, Any] = Depends(get_current_user)) -> D
             detail="Se requieren permisos de administrador",
         )
     return current_user
+
+def require_cuenta(current_user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
+    """Para lo que se guarda a nombre de una persona (encuestas, validacion): el visitante
+    del acceso libre no tiene cuenta, asi que no puede hacerlo."""
+    if current_user.get("role") == "publico":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Para responder necesitas una cuenta. Pídela al administrador de la plataforma e inicia sesión.",
+        )
+    return current_user

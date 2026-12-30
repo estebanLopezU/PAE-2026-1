@@ -40,6 +40,7 @@ export function AuthProvider({ children }) {
       }
       setUser(userData)
       localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(userData))
+      sessionStorage.removeItem('govstake_salida_manual')
       if (access_token) localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, access_token)
       if (refresh_token) localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, refresh_token)
       return userData
@@ -54,7 +55,23 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Entrada libre: consulta y descarga sin correo ni contraseña (rol «publico»).
+  // No puede registrar ni modificar nada; para responder el cuestionario se necesita cuenta.
+  const entrarComoVisitante = async () => {
+    const response = await authApi.visitante()
+    const { access_token, user: visitante } = response.data
+    const userData = { id: 'visitante', email: null, name: visitante?.name || 'Visitante', role: 'publico' }
+    sessionStorage.removeItem('govstake_salida_manual')
+    localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN)
+    localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, access_token)
+    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(userData))
+    setUser(userData)
+    return userData
+  }
+
   const logout = () => {
+    // Quien sale a propósito va a la pantalla de acceso; no se le vuelve a entrar como visitante.
+    sessionStorage.setItem('govstake_salida_manual', '1')
     setUser(null)
     localStorage.removeItem(STORAGE_KEYS.CURRENT_USER)
     localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN)
@@ -62,9 +79,10 @@ export function AuthProvider({ children }) {
   }
 
   const isAdmin = () => user?.role === 'admin'
+  const esVisitante = () => user?.role === 'publico'
   const isAuthenticated = () => user !== null && !!localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN)
 
-  const value = { user, loading, login, logout, isAdmin, isAuthenticated }
+  const value = { user, loading, login, entrarComoVisitante, esVisitante, logout, isAdmin, isAuthenticated }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

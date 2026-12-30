@@ -12,6 +12,9 @@ class Settings(BaseSettings):
 
     # Auth
     AUTH_ENABLED: bool = True
+    # Entrada libre (rol "publico"): cualquiera consulta y descarga sin cuenta, como en
+    # Interoperabilidad. Responder el cuestionario o la validacion sigue pidiendo cuenta.
+    ACCESO_PUBLICO: bool = True
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 120

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import AvisoCuenta from '../components/common/AvisoCuenta'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Loader2, Plus, Search, ShieldCheck, Trash2, X } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
@@ -277,6 +278,7 @@ export default function EvaluarActores() {
 
   return (
     <div className="gs-cuestionario mx-auto max-w-5xl space-y-6 p-4 lg:p-8">
+      <AvisoCuenta tipo="cuestionario" />
       <header>
         <p className="font-mono text-[10px] tracking-[0.3em] text-[#fdba74]">GOVSTAKE 360 · LIDERAZGO Y GRUPOS DE INTERÉS</p>
         <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold text-white">

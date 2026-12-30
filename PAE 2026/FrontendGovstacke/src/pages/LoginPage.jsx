@@ -89,7 +89,7 @@ function MazoJuez() {
 }
 
 export default function LoginPage() {
-  const { login } = useAuth()
+  const { login, entrarComoVisitante } = useAuth()
   const navigate = useNavigate()
   const [accessType, setAccessType] = useState(null) // 'admin' | 'usuario'
   const [email, setEmail] = useState('')
@@ -97,6 +97,19 @@ export default function LoginPage() {
   const [showPass, setShowPass] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  // Usuario: entrada libre, consulta y descarga sin correo ni contraseña.
+  const entrarLibre = async () => {
+    setError('')
+    setLoading(true)
+    try {
+      await entrarComoVisitante()
+      navigate('/dashboard')
+    } catch {
+      setError('No se pudo entrar en este momento. Inténtalo de nuevo en unos segundos.')
+      setLoading(false)
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -106,7 +119,7 @@ export default function LoginPage() {
       const user = await login(email, password)
       const esAdmin = user.role === 'admin'
       if (accessType === 'admin' && !esAdmin) {
-        setError('Esta cuenta no tiene permisos de administrador. Usa el acceso de Usuario.')
+        setError('Esta cuenta no es de administrador: entra con «¿Tienes cuenta para responder el cuestionario?».')
         setLoading(false)
         return
       }
@@ -149,7 +162,7 @@ export default function LoginPage() {
             {accessType
               ? accessType === 'admin'
                 ? 'Acceso completo · Administrador'
-                : 'Acceso de solo lectura · Usuario'
+                : 'Cuenta para responder el cuestionario'
               : 'Selecciona tu tipo de acceso'}
           </div>
         </div>
@@ -158,25 +171,41 @@ export default function LoginPage() {
           <div className="grid grid-cols-1 gap-3">
             <button
               type="button"
-              onClick={() => setAccessType('admin')}
-              className="group flex items-center gap-4 rounded-xl border border-[#3f3f46] bg-black/40 p-4 text-left transition-all hover:border-[#ef4444]/70 hover:bg-[#ef4444]/5"
+              onClick={entrarLibre}
+              disabled={loading}
+              className="group flex items-center gap-4 rounded-xl border border-[#3f3f46] bg-black/40 p-4 text-left transition-all hover:border-[#f97316]/70 hover:bg-[#f97316]/5 disabled:opacity-60"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#ef4444]/10 text-xl">🛡️</span>
+              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-[#f97316]/10 text-xl">👤</span>
               <span>
-                <span className="block text-sm font-bold text-white">Administrador</span>
-                <span className="block text-xs text-[#a1a1aa]">Acceso completo</span>
+                <span className="block text-sm font-bold text-white">Usuario</span>
+                <span className="block text-xs text-[#a1a1aa]">Entra libremente: consulta y descarga, sin registrarte</span>
               </span>
             </button>
             <button
               type="button"
-              onClick={() => setAccessType('usuario')}
-              className="group flex items-center gap-4 rounded-xl border border-[#3f3f46] bg-black/40 p-4 text-left transition-all hover:border-[#f97316]/70 hover:bg-[#f97316]/5"
+              onClick={() => { setAccessType('admin'); setError('') }}
+              className="group flex items-center gap-4 rounded-xl border border-[#3f3f46] bg-black/40 p-4 text-left transition-all hover:border-[#ef4444]/70 hover:bg-[#ef4444]/5"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#f97316]/10 text-xl">👤</span>
+              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-lg bg-[#ef4444]/10 text-xl">🛡️</span>
               <span>
-                <span className="block text-sm font-bold text-white">Usuario</span>
-                <span className="block text-xs text-[#a1a1aa]">Acceso de solo lectura</span>
+                <span className="block text-sm font-bold text-white">Administrador</span>
+                <span className="block text-xs text-[#a1a1aa]">Con correo y contraseña: registra y modifica</span>
               </span>
+            </button>
+            {error && (
+              <p role="alert" className="rounded-lg border border-[#ef4444]/40 bg-[#ef4444]/10 px-3 py-2 text-center text-xs text-[#fca5a5]">
+                {error}
+              </p>
+            )}
+            <p className="mt-1 text-center text-[11px] text-[#a1a1aa]">
+              Portal de datos abiertos: no se piden datos personales para consultar.
+            </p>
+            <button
+              type="button"
+              onClick={() => { setAccessType('usuario'); setError('') }}
+              className="text-center text-[11px] text-[#fdba74] underline-offset-2 hover:underline"
+            >
+              ¿Tienes cuenta para responder el cuestionario? Inicia sesión
             </button>
           </div>
         ) : (
@@ -241,7 +270,7 @@ export default function LoginPage() {
         <p className="foot-note">
           {accessType === 'admin'
             ? 'Acceso para quien administra la plataforma.'
-            : 'Acceso de solo lectura. Pide tus credenciales al administrador de la plataforma.'}
+            : 'Para responder el cuestionario o validar la plataforma. Pide tu cuenta al administrador.'}
         </p>
         </>
         )}

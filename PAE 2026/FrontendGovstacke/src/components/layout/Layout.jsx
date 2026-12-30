@@ -120,7 +120,7 @@ export default function Layout() {
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-white">{user?.name || 'Usuario'}</p>
-            <p className="truncate text-[11px] uppercase tracking-wider text-[#a1a1aa]">{user?.role || 'viewer'}</p>
+            <p className="truncate text-[11px] uppercase tracking-wider text-[#a1a1aa]">{{ admin: 'Administrador', viewer: 'Usuario', publico: 'Visitante' }[user?.role] || 'Usuario'}</p>
           </div>
         </div>
         <SelectorIdioma className="mx-4 mb-1" style={{ display: 'flex', justifyContent: 'space-between' }} />

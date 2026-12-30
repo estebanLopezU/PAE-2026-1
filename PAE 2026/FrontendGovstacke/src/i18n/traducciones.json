@@ -2865,7 +2865,14 @@
   "Comentarios libres: solo el administrador": "Free comments: administrator only",
   "Sirve para el objetivo 4 del PAE: validar el prototipo con quienes lo usan": "It serves PAE objective 4: validating the prototype with those who use it",
   "Ejemplo": "Sample",
-  "Los actores marcados «Ejemplo» son del caso piloto simulado, que el PAE permite para probar el modelo. Sus valoraciones no son reales y se retiran cuando un líder valore actores reales.": "Actors marked «Sample» belong to the simulated pilot case, which the PAE allows for testing the model. Their ratings are not real and will be removed when a leader rates real actors."
+  "Los actores marcados «Ejemplo» son del caso piloto simulado, que el PAE permite para probar el modelo. Sus valoraciones no son reales y se retiran cuando un líder valore actores reales.": "Actors marked «Sample» belong to the simulated pilot case, which the PAE allows for testing the model. Their ratings are not real and will be removed when a leader rates real actors.",
+  "Cuenta para responder el cuestionario": "Account to answer the questionnaire",
+  "Esta cuenta no es de administrador: entra con «¿Tienes cuenta para responder el cuestionario?».": "This account is not an administrator: sign in with «Do you have an account to answer the questionnaire?».",
+  "Estás en la entrada libre: puedes ver el cuestionario, pero para responderlo necesitas una cuenta. Pídela al administrador de la plataforma.": "You are in open access: you can view the questionnaire, but you need an account to answer it. Ask the platform administrator for one.",
+  "Estás en la entrada libre: puedes ver la validación, pero para responderla necesitas una cuenta. Pídela al administrador de la plataforma.": "You are in open access: you can view the validation, but you need an account to answer it. Ask the platform administrator for one.",
+  "Iniciar sesión": "Sign in",
+  "Para responder el cuestionario o validar la plataforma. Pide tu cuenta al administrador.": "To answer the questionnaire or validate the platform. Ask the administrator for your account.",
+  "¿Tienes cuenta para responder el cuestionario? Inicia sesión": "Do you have an account to answer the questionnaire? Sign in"
  },
  "pt": {
   "Solo puedo leer imagenes PNG, JPG o WEBP.": "Só consigo ler imagens PNG, JPG ou WEBP.",
@@ -5733,6 +5740,13 @@
   "Comentarios libres: solo el administrador": "Comentários livres: somente o administrador",
   "Sirve para el objetivo 4 del PAE: validar el prototipo con quienes lo usan": "Serve ao objetivo 4 do PAE: validar o protótipo com quem o usa",
   "Ejemplo": "Exemplo",
-  "Los actores marcados «Ejemplo» son del caso piloto simulado, que el PAE permite para probar el modelo. Sus valoraciones no son reales y se retiran cuando un líder valore actores reales.": "Os atores marcados «Exemplo» são do caso piloto simulado, que o PAE permite para testar o modelo. Suas avaliações não são reais e serão retiradas quando um líder avaliar atores reais."
+  "Los actores marcados «Ejemplo» son del caso piloto simulado, que el PAE permite para probar el modelo. Sus valoraciones no son reales y se retiran cuando un líder valore actores reales.": "Os atores marcados «Exemplo» são do caso piloto simulado, que o PAE permite para testar o modelo. Suas avaliações não são reais e serão retiradas quando um líder avaliar atores reais.",
+  "Cuenta para responder el cuestionario": "Conta para responder ao questionário",
+  "Esta cuenta no es de administrador: entra con «¿Tienes cuenta para responder el cuestionario?».": "Esta conta não é de administrador: entre com «Tem conta para responder ao questionário?».",
+  "Estás en la entrada libre: puedes ver el cuestionario, pero para responderlo necesitas una cuenta. Pídela al administrador de la plataforma.": "Você está no acesso livre: pode ver o questionário, mas para respondê-lo precisa de uma conta. Peça-a ao administrador da plataforma.",
+  "Estás en la entrada libre: puedes ver la validación, pero para responderla necesitas una cuenta. Pídela al administrador de la plataforma.": "Você está no acesso livre: pode ver a validação, mas para respondê-la precisa de uma conta. Peça-a ao administrador da plataforma.",
+  "Iniciar sesión": "Entrar",
+  "Para responder el cuestionario o validar la plataforma. Pide tu cuenta al administrador.": "Para responder ao questionário ou validar a plataforma. Peça sua conta ao administrador.",
+  "¿Tienes cuenta para responder el cuestionario? Inicia sesión": "Tem conta para responder ao questionário? Entre"
  }
 }

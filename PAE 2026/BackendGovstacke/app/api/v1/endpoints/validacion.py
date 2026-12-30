@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from ....cuestionario import validacion as val
 from ....database import get_db
 from ....models import ValidacionPlataforma
-from ....security import get_current_user, require_admin
+from ....security import get_current_user, require_cuenta, require_admin
 
 router = APIRouter()
 
@@ -83,7 +83,7 @@ def mi_validacion(db: Session = Depends(get_db), usuario=Depends(get_current_use
 
 
 @router.put("/mia")
-def guardar_validacion(entrada: ValidacionEntrada, db: Session = Depends(get_db), usuario=Depends(get_current_user)):
+def guardar_validacion(entrada: ValidacionEntrada, db: Session = Depends(get_db), usuario=Depends(require_cuenta)):
     """Crea o actualiza la validación de la cuenta con sesión."""
     if not entrada.consentimiento:
         raise HTTPException(status_code=422, detail="Debes autorizar el uso de tus respuestas.")
@@ -103,7 +103,7 @@ def guardar_validacion(entrada: ValidacionEntrada, db: Session = Depends(get_db)
 
 
 @router.delete("/mia", status_code=204)
-def borrar_validacion(db: Session = Depends(get_db), usuario=Depends(get_current_user)):
+def borrar_validacion(db: Session = Depends(get_db), usuario=Depends(require_cuenta)):
     """Derecho de supresión: la cuenta con sesión borra su validación."""
     db.query(ValidacionPlataforma).filter(ValidacionPlataforma.usuario_email == usuario["email"]).delete()
     db.commit()
