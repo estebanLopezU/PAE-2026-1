@@ -33,6 +33,7 @@ class ChatMessage(BaseModel):
     message: str = Field(default="", max_length=4000)
     history: Optional[List[Dict[str, Any]]] = None
     page: Optional[str] = Field(default=None, max_length=120)
+    language: Optional[str] = Field(default=None, pattern="^(es|en|pt)$")
     image: Optional[str] = None
     entity: Optional[str] = None
 
@@ -50,6 +51,7 @@ def agent_chat(
             payload.message,
             historial=payload.history,
             pagina=payload.page,
+            idioma=payload.language,
             imagen=payload.image,
         )
     except LimiteExcedido as exc:

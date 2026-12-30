@@ -28,6 +28,8 @@ import GuiaSeccion from '../common/GuiaSeccion'
 import PreguntasPanel from '../common/PreguntasPanel'
 import { useTema } from '../../contexts/tema'
 import logoXroad from '../../assets/logo-xroad.png'
+import SelectorIdioma from '../common/SelectorIdioma'
+import { conIdioma, localeActual } from '../../i18n/traductor'
 import backgroundVideo from '../../../video/New Project (online-video-cutter.com).mp4'
 
 export const navigation = [
@@ -161,6 +163,7 @@ export default function Layout({ children, enableVideoBackground = false }) {
           </div>
           
           <div className="flex items-center gap-3">
+            <SelectorIdioma compacto />
             <button
               type="button"
               onClick={cambiarTema}
@@ -172,7 +175,7 @@ export default function Layout({ children, enableVideoBackground = false }) {
             </button>
             {/* Botón volver al portal de entrada */}
             <a
-              href={import.meta.env.VITE_PORTAL_URL || 'http://localhost:3000'}
+              href={conIdioma(import.meta.env.VITE_PORTAL_URL || 'http://localhost:3000')}
               title="Volver al portal de entrada"
               className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 hover:bg-purple-500/20 hover:text-purple-200 transition-all duration-300 text-xs font-medium"
             >
@@ -210,7 +213,7 @@ export default function Layout({ children, enableVideoBackground = false }) {
             <div className="flex items-center gap-4">
               <span className="hidden sm:inline">MinTIC Colombia</span>
               <span className="text-slate-600">|</span>
-              <span>{new Date().toLocaleDateString('es-CO')}</span>
+              <span>{new Date().toLocaleDateString(localeActual())}</span>
             </div>
           </div>
         </footer>
@@ -285,6 +288,7 @@ function SidebarUser({ user, isAdmin, handleLogout, claro, cambiarTema }) {
           <p className="text-xs text-slate-500">{isAdmin() ? 'Administrador' : user?.role === 'publico' ? 'Acceso libre · datos abiertos' : 'Usuario'}</p>
         </div>
       </div>
+      <SelectorIdioma className="mb-2" style={{ width: '100%', justifyContent: 'space-between' }} />
       <button
         type="button"
         onClick={cambiarTema}
@@ -296,7 +300,7 @@ function SidebarUser({ user, isAdmin, handleLogout, claro, cambiarTema }) {
       </button>
       <div className="flex items-center gap-2 mb-2">
         <a
-          href={import.meta.env.VITE_PORTAL_URL || 'http://localhost:3000'}
+          href={conIdioma(import.meta.env.VITE_PORTAL_URL || 'http://localhost:3000')}
           className="flex-1 flex items-center justify-center gap-2 p-2 text-slate-400 hover:text-purple-400 hover:bg-purple-500/10 rounded-lg transition-all border border-transparent hover:border-purple-500/20"
           title="Volver al portal de entrada"
         >

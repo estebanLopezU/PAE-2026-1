@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle, KeyRound, RefreshCw, Shield, ShieldCheck, X
 import { seguridadApi } from '../services/api'
 import GlassCard from '../components/common/GlassCard'
 import StatusPulse from '../components/common/StatusPulse'
+import { localeActual } from '../i18n/traductor'
 import MarcoNormativo from '../components/seguridad/MarcoNormativo'
 
 // Todo lo que muestra esta página sale de /api/v1/seguridad/auditoria: los
@@ -22,7 +23,7 @@ const ACCION = {
 }
 
 const fechaHora = (iso) =>
-  iso ? new Date(iso).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '—'
+  iso ? new Date(iso).toLocaleString(localeActual(), { dateStyle: 'medium', timeStyle: 'short' }) : '—'
 
 export function colorPuntaje(p) {
   if (p >= 80) return 'bg-emerald-500'

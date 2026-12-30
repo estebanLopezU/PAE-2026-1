@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, HelpCircle, PlayCircle, Search, X } from 'lucide-react'
 import { GUIAS, guiaDe } from '../../constants/guias'
+import { tr } from '../../i18n/traductor'
+import useIdioma from '../../i18n/useIdioma'
 import { formatoTiempo, textoPlano, trozos } from '../../services/preguntas'
 
 /**
@@ -14,6 +16,7 @@ import { formatoTiempo, textoPlano, trozos } from '../../services/preguntas'
 export default function PreguntasPanel({ pathname }) {
   const [abierto, setAbierto] = useState(false)
   const [datos, setDatos] = useState(null)
+  const idioma = useIdioma()
   const [error, setError] = useState(false)
   const [busqueda, setBusqueda] = useState('')
   const [abierta, setAbierta] = useState(null)
@@ -42,13 +45,15 @@ export default function PreguntasPanel({ pathname }) {
       .filter((g, i, todas) => todas.findIndex((o) => o.video === g.video) === i)
       .map((g) => ({
         guia: g,
-        preguntas: (datos[g.video] || []).filter((p) =>
+        preguntas: (datos[g.video] || [])
+          .map((p) => ({ ...p, pregunta: tr(p.pregunta), puntos: p.puntos.map((x) => tr(x)) }))
+          .filter((p) =>
           !filtro || `${p.pregunta} ${p.puntos.map(textoPlano).join(' ')}`.toLowerCase().includes(filtro)),
       }))
       .filter((g) => g.preguntas.length)
     lista.sort((a, b) => (b.guia.video === actual?.video) - (a.guia.video === actual?.video))
     return lista
-  }, [datos, busqueda, actual])
+  }, [datos, busqueda, actual, idioma])
 
   const alternar = (clave) => {
     setAbierta(abierta === clave ? null : clave)

@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { ExternalLink, FileCheck2, RefreshCw, ShieldCheck, Database, Landmark, AlertCircle } from 'lucide-react'
 import GlassCard from '../common/GlassCard'
+import { localeActual } from '../../i18n/traductor'
 import { fuentesApi } from '../../services/api'
 
 export const fecha = (iso) => {
   if (!iso) return 'nunca'
   const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? 'nunca' : d.toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
+  return Number.isNaN(d.getTime()) ? 'nunca' : d.toLocaleString(localeActual(), { dateStyle: 'medium', timeStyle: 'short' })
 }
 
-const numero = (n) => (n === null || n === undefined ? '—' : Number(n).toLocaleString('es-CO', { maximumFractionDigits: 2 }))
+const numero = (n) => (n === null || n === undefined ? '—' : Number(n).toLocaleString(localeActual(), { maximumFractionDigits: 2 }))
 
 function Enlace({ href, children }) {
   if (!href) return null

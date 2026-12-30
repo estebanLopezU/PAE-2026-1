@@ -2,6 +2,7 @@
 // recibe el perfil que devuelve /ai/entidad/{id} y devuelve el documento.
 import jsPDF from 'jspdf'
 import { C, crearLienzo, encabezadosYPies, limpiar } from './informePdf'
+import { pdfTraducido } from '../i18n/traductor'
 
 const MARGEN = 16
 const ESTADOS = { connected: 'Conectada a X-Road', pending: 'En proceso de vinculación', not_connected: 'Sin vincular' }
@@ -16,7 +17,7 @@ export function nombreDelPlan(perfil, fecha = new Date()) {
 
 // `elegidas`: claves de las acciones marcadas en el simulador (opcional).
 export function construirPlan(perfil, { generadoEn = new Date().toISOString(), elegidas = null } = {}) {
-  const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true })
+  const doc = pdfTraducido(new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true }))
   const l = crearLienzo(doc)
   doc.setProperties({ title: `Plan de acción - ${limpiar(perfil.nombre)}`, creator: 'X-Road Colombia - PAE 2026' })
 

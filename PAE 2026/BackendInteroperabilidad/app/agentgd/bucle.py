@@ -91,6 +91,12 @@ def _resumen_de_respaldo(usadas: List[str], resultados: List[Dict[str, Any]]) ->
     return "\n\n".join(partes)
 
 
+
+_IDIOMAS_RESPUESTA = {
+    "en": "IMPORTANT: The user is browsing the platform in English. Answer in clear English; keep official names of Colombian entities, laws and datasets in Spanish.",
+    "pt": "IMPORTANTE: O usuário está navegando na plataforma em português. Responda em português do Brasil; mantenha em espanhol os nomes oficiais de entidades, leis e conjuntos de dados colombianos.",
+}
+
 def responder(
     db,
     usuario: Dict[str, Any],
@@ -98,6 +104,7 @@ def responder(
     historial: Optional[List[Dict[str, Any]]] = None,
     pagina: Optional[str] = None,
     imagen: Optional[str] = None,
+    idioma: Optional[str] = None,
 ) -> Dict[str, Any]:
     from . import contexto, herramientas, limites, prompts, vision
 
@@ -123,6 +130,8 @@ def responder(
 
     estado = contexto.texto_snapshot(db)
     system_prompt = prompts.sistema(pagina, estado)
+    if idioma in _IDIOMAS_RESPUESTA:
+        system_prompt += "\n\n" + _IDIOMAS_RESPUESTA[idioma]
 
     messages: List[Dict[str, Any]] = [{"role": "system", "content": system_prompt}]
     messages.extend(

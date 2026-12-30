@@ -10,6 +10,7 @@ import { aiApi } from '../services/aiApi'
 import { construirPlan, nombreDelPlan } from '../services/planAccionPdf'
 import { useAuth } from '../contexts/AuthContext'
 import GlassCard from '../components/common/GlassCard'
+import { localeActual } from '../i18n/traductor'
 import StatusPulse from '../components/common/StatusPulse'
 
 const ESTADOS = {
@@ -33,12 +34,12 @@ const nivelDe = (puntaje) => (puntaje >= 75 ? 4 : puntaje >= 50 ? 3 : puntaje >=
 const numero = (valor, decimales = 0) =>
   valor === null || valor === undefined
     ? '—'
-    : Number(valor).toLocaleString('es-CO', { minimumFractionDigits: decimales, maximumFractionDigits: decimales })
+    : Number(valor).toLocaleString(localeActual(), { minimumFractionDigits: decimales, maximumFractionDigits: decimales })
 
 const fecha = (iso, conHora = true) => {
   if (!iso) return ''
   const f = new Date(iso)
-  return Number.isNaN(f.getTime()) ? '' : f.toLocaleString('es-CO', conHora ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' })
+  return Number.isNaN(f.getTime()) ? '' : f.toLocaleString(localeActual(), conHora ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' })
 }
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 const mesDe = (periodo) => {

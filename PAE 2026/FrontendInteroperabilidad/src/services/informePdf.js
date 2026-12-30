@@ -2,6 +2,7 @@
 // ya consultados y devuelve el documento, para poder probarla sin navegador.
 import jsPDF from 'jspdf'
 import { MARCO_NORMATIVO } from '../constants/marcoNormativo'
+import { localeActual, pdfTraducido, tablaTraducida, tr } from '../i18n/traductor'
 import autoTable from 'jspdf-autotable'
 
 const ANCHO = 210
@@ -55,7 +56,7 @@ export function limpiar(valor) {
     .replace(/[^\u0009\u000A -~ -ÿ]/g, '')
 }
 
-const numero = (n) => new Intl.NumberFormat('es-CO').format(Number(n) || 0)
+const numero = (n) => new Intl.NumberFormat(localeActual()).format(Number(n) || 0)
 const decimal = (n) => (Number(n) || 0).toFixed(1).replace('.', ',')
 const porcentaje = (parte, total) => (total ? `${decimal((parte * 100) / total)} %` : '0,0 %')
 const tope100 = (n) => Math.max(0, Math.min(100, Number(n) || 0))
@@ -240,7 +241,7 @@ export function crearLienzo(doc) {
   }
 
   l.tabla = (cabecera, filas, opciones = {}) => {
-    autoTable(doc, {
+    autoTable(doc, tablaTraducida({
       startY: l.y,
       head: [cabecera.map(limpiar)],
       body: filas.map((fila) => fila.map(limpiar)),
@@ -266,7 +267,7 @@ export function crearLienzo(doc) {
       alternateRowStyles: { fillColor: C.cebra },
       rowPageBreak: 'avoid',
       ...opciones,
-    })
+    }))
     l.y = doc.lastAutoTable.finalY + 7
   }
 
@@ -347,8 +348,9 @@ function portada(doc, datos, r) {
 
   doc.setTextColor(...C.blanco)
   doc.setFontSize(34)
-  doc.text('Informe de la', MARGEN + 4, 84)
-  doc.text('plataforma', MARGEN + 4, 98)
+  const [tituloA, tituloB] = tr('Informe de la|plataforma').split('|')
+  doc.text(tituloA, MARGEN + 4, 84)
+  doc.text(tituloB, MARGEN + 4, 98)
 
   doc.setFillColor(...C.azul)
   doc.rect(MARGEN + 4, 106, 34, 1.4, 'F')
@@ -390,7 +392,7 @@ function portada(doc, datos, r) {
   // Ficha del documento
   const fecha = new Date(datos.generadoEn)
   const ficha = [
-    ['Fecha de generación', fecha.toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' })],
+    ['Fecha de generación', fecha.toLocaleString(localeActual(), { dateStyle: 'long', timeStyle: 'short' })],
     ['Generado por', datos.usuario?.role === 'publico' ? 'Visitante del portal de datos abiertos' : datos.usuario?.name ? `${datos.usuario.name} (${datos.usuario.role === 'admin' ? 'Administrador' : 'Usuario'})` : 'Usuario de la plataforma'],
     ['Alcance', datos.sector ? `Sector ${datos.sector}` : 'Todas las entidades registradas'],
     ['Clasificación', datos.usuario?.role === 'admin' ? 'Uso interno - no distribuir sin autorización' : 'Información pública (sin datos personales de contacto)'],
@@ -422,7 +424,7 @@ function portada(doc, datos, r) {
 
 export function encabezadosYPies(doc, datos, { titulo = 'Informe de la plataforma de interoperabilidad', desde = 2 } = {}) {
   const total = doc.getNumberOfPages()
-  const fecha = new Date(datos.generadoEn).toLocaleDateString('es-CO', { dateStyle: 'medium' })
+  const fecha = new Date(datos.generadoEn).toLocaleDateString(localeActual(), { dateStyle: 'medium' })
   for (let p = desde; p <= total; p += 1) {
     doc.setPage(p)
     // Encabezado
@@ -538,7 +540,7 @@ function capituloIA(l, ia, num) {
 // ─────────────────────────────────────────────────────────────────────────────
 function capituloFuentes(l, f, num) {
   const fechaTxt = f.ultima_actualizacion
-    ? new Date(f.ultima_actualizacion).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' })
+    ? new Date(f.ultima_actualizacion).toLocaleString(localeActual(), { dateStyle: 'long', timeStyle: 'short' })
     : 'todavía no se han consultado'
   l.seccion(num, 'Evidencias oficiales', 'Lo que publican fuentes oficiales sobre las entidades registradas. La plataforma las consulta sola cada día en sus APIs públicas.')
   l.tarjetas([
@@ -584,7 +586,7 @@ function capituloFuentes(l, f, num) {
 }
 
 export function construirInforme(datos) {
-  const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true })
+  const doc = pdfTraducido(new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true }))
   const r = resumirDatos(datos)
   const l = crearLienzo(doc)
   const entidades = datos.entidades || []

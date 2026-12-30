@@ -4,6 +4,7 @@ import { Search, ZoomIn, ZoomOut, Maximize2, Zap, X, Network, ArrowUpRight, Shar
 import PanelControl from './red/PanelControl';
 import { relationshipsApi, sectorsApi } from '../services/api';
 import MapaConexiones from './red/MapaConexiones';
+import { tr } from '../i18n/traductor'
 import { anilloPara, conexionesDe, departamentosDe, posicionesEnMapa } from './red/geoRed';
 
 // La vista 3D trae una libreria pesada: solo se descarga cuando se abre.
@@ -795,7 +796,7 @@ export default function RelationshipGraph() {
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillStyle = isDimmed ? 'rgba(255,255,255,0.35)' : '#FFF';
-                ctx.fillText(node.name, node.x, node.y + r + 10);
+                ctx.fillText(tr(node.name), node.x, node.y + r + 10);
               }
             } else if (node.level === 'hub') {
               const r = (7 + node.val * 0.35) / globalScale;
@@ -826,7 +827,7 @@ export default function RelationshipGraph() {
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillStyle = isDimmed ? 'rgba(255,255,255,0.35)' : '#FFF';
-                ctx.fillText(node.name, node.x, node.y + r + 9);
+                ctx.fillText(tr(node.name), node.x, node.y + r + 9);
               }
             } else {
               const r = (3.5 + (node.val || 2) * 1.2) / globalScale;

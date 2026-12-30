@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { Eye, EyeOff, User, Shield } from 'lucide-react'
 import sombraEdificio from '../assets/sombra-edificio.webp'
+import SelectorIdioma from '../components/common/SelectorIdioma'
+import { conIdioma } from '../i18n/traductor'
 import logoXroad from '../assets/logo-xroad.png'
 
 export default function LoginPage() {
@@ -315,9 +317,10 @@ export default function LoginPage() {
 
   return (
     <div className="login-page">
+      <SelectorIdioma style={{ position: 'fixed', top: 18, right: 18, zIndex: 40 }} />
       {/* Botón volver al portal de entrada */}
       <a
-        href={import.meta.env.VITE_PORTAL_URL || 'http://localhost:3000'}
+        href={conIdioma(import.meta.env.VITE_PORTAL_URL || 'http://localhost:3000')}
         className="back-portal-btn"
         title="Volver al portal de entrada"
       >

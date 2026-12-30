@@ -2,6 +2,7 @@
 // y las entidades orbitando cada sector. Gira sola y se puede mover con el dedo o el raton.
 import { useEffect, useMemo, useRef } from 'react'
 import ForceGraph3D from 'react-force-graph-3d'
+import { tr } from '../../i18n/traductor'
 import { posicionesEn3D } from './geoRed'
 
 const ORO = '#FBBF24'
@@ -74,7 +75,7 @@ export default function Red3D({ nodos, enlaces, ancho, alto, estrecho, idsResalt
         if (n.id === seleccionId) return '#FFFFFF'
         return n.level === 'root' ? ORO : n.color || '#3B82F6'
       }}
-      nodeLabel={(n) => (n.level === 'entity' && n.acronym ? `${n.acronym} · ${n.name}` : n.name)}
+      nodeLabel={(n) => (n.level === 'entity' && n.acronym ? `${n.acronym} · ${n.name}` : tr(n.name))}
       linkColor={(l) => {
         if (hayResaltado && !enlaceActivo(l)) return 'rgba(71,85,105,0.08)'
         if (l.type === 'data') return '#60A5FA'

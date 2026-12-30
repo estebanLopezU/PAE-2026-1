@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Compass, ImagePlus, MessageCircle, Send, Sparkles, X } from 'lucide-react'
+import { idiomaActual } from '../../i18n/traductor'
 import RichText from './RichText'
 
 // AgentGD: asistente flotante de GOVStake 360 / Interoperabilidad.
@@ -228,6 +229,7 @@ export default function AgentGDChat({ platform = 'govstake' }) {
           message: msg || 'Describe la imagen y relaciona lo visible con los datos de la plataforma.',
           history: historial,
           page: pagina,
+          language: idiomaActual(),
           image: conImagen || undefined,
         }),
       })
