@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ChevronsDown } from 'lucide-react'
 import NetworkOrb from '../NetworkOrb'
+import { palabras } from '../../i18n/traductor'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -145,28 +146,18 @@ export default function HeroScene() {
           </p>
           <h1 className="title-hero">
             <span className="title-line" data-hero="line-a">
-              <span className="wmask">
-                <span className="wmask-in" data-hero="word">
-                  Plataforma
+              {palabras('Plataforma de').map((w, i) => (
+                <span className="wmask" key={i}>
+                  <span className="wmask-in" data-hero="word">{w}</span>
                 </span>
-              </span>
-              <span className="wmask">
-                <span className="wmask-in" data-hero="word">
-                  de
-                </span>
-              </span>
+              ))}
             </span>
             <span className="title-line is-accent" data-hero="line-b">
-              <span className="wmask">
-                <span className="wmask-in w-hero-accent" data-hero="word">
-                  gestión
+              {palabras('gestión pública').map((w, i) => (
+                <span className="wmask" key={i}>
+                  <span className="wmask-in w-hero-accent" data-hero="word">{w}</span>
                 </span>
-              </span>
-              <span className="wmask">
-                <span className="wmask-in w-hero-accent" data-hero="word">
-                  pública
-                </span>
-              </span>
+              ))}
             </span>
           </h1>
           <p className="hero-sub" data-hero="sub">

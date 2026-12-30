@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowUpRight } from 'lucide-react'
 import { MODULES } from '../../data'
+import { conIdioma } from '../../i18n/traductor'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -168,7 +169,7 @@ export default function CtaScene() {
             {links.map((m) => (
               <a
                 key={m.tone}
-                href={m.url}
+                href={conIdioma(m.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`module-link ml-${m.tone}`}

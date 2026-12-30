@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import NetworkOrb from '../NetworkOrb'
+import { palabras } from '../../i18n/traductor'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -155,38 +156,18 @@ export default function StatementScene() {
           </p>
           <h2 className="title-statement">
             <span className="stmt-line">
-              <span className="mask">
-                <span className="mask-in" data-st="word">
-                  Diagnosticar
+              {palabras('Diagnosticar la interoperabilidad').map((w, i) => (
+                <span className="mask" key={i}>
+                  <span className="mask-in" data-st="word">{w}</span>
                 </span>
-              </span>
-              <span className="mask">
-                <span className="mask-in" data-st="word">
-                  la
-                </span>
-              </span>
-              <span className="mask">
-                <span className="mask-in" data-st="word">
-                  interoperabilidad
-                </span>
-              </span>
+              ))}
             </span>
             <span className="stmt-line">
-              <span className="mask">
-                <span className="mask-in" data-st="word">
-                  del
+              {palabras('del Estado colombiano.').map((w, i) => (
+                <span className="mask" key={i}>
+                  <span className={i ? 'mask-in is-accent' : 'mask-in'} data-st="word">{w}</span>
                 </span>
-              </span>
-              <span className="mask">
-                <span className="mask-in is-accent" data-st="word">
-                  Estado
-                </span>
-              </span>
-              <span className="mask">
-                <span className="mask-in is-accent" data-st="word">
-                  colombiano.
-                </span>
-              </span>
+              ))}
             </span>
           </h2>
 

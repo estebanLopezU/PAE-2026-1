@@ -12,6 +12,8 @@ import ShowcaseScene from './scenes/ShowcaseScene'
 import CtaScene from './scenes/CtaScene'
 import logoPortal from '../assets/logo-portal.png'
 import WipeTransition from './WipeTransition'
+import { palabras, recargarEnIdioma } from '../i18n/traductor'
+import SelectorIdioma from './SelectorIdioma'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -25,10 +27,10 @@ const BG_STOPS = [
 ]
 
 const WIPES = [
-  { tag: '01 · COLOMBIA', words: ['Un', 'Estado', 'conectado'] },
-  { tag: '03 · LAS ENTIDADES', words: ['Entidades', 'que', 'se', 'hablan'] },
-  { tag: '04 · EL DIAGNÓSTICO', words: ['Medir', 'la', 'madurez'] },
-  { tag: '05 · EL ACCESO', words: ['Entrar', 'al', 'ecosistema'] },
+  { tag: '01 · COLOMBIA', words: palabras('Un Estado conectado') },
+  { tag: '03 · LAS ENTIDADES', words: palabras('Entidades que se hablan') },
+  { tag: '04 · EL DIAGNÓSTICO', words: palabras('Medir la madurez') },
+  { tag: '05 · EL ACCESO', words: palabras('Entrar al ecosistema') },
 ]
 
 export default function Experience() {
@@ -166,17 +168,20 @@ export default function Experience() {
           <img src={logoPortal} alt="" aria-hidden="true" className="brand-logo" width="28" height="28" />
           GOBIERNO DIGITAL <span className="brand-dot">·</span> PAE 2026
         </a>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <SelectorIdioma compacto alCambiar={recargarEnIdioma} />
         <a className="topbar-cta" href="#acceso" onClick={irAlAcceso}>
           Entrar
           <ArrowDown size={14} strokeWidth={2} />
         </a>
+        </div>
       </header>
 
       <main>
         <HeroScene />
         <WipeTransition tag={WIPES[0].tag} words={WIPES[0].words} />
         <StatementScene />
-        <WipeTransition tag="02 · EL TERRITORIO" words={['De', 'La', 'Guajira', 'al', 'Amazonas']} />
+        <WipeTransition tag="02 · EL TERRITORIO" words={palabras('De La Guajira al Amazonas')} />
         <MapScene />
         <WipeTransition tag={WIPES[1].tag} words={WIPES[1].words} />
         <EntidadCiudadanoScene />
