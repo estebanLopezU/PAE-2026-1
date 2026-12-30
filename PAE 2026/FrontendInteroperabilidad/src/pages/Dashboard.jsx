@@ -35,6 +35,7 @@ import {
 import RelationshipGraph from '../components/RelationshipGraph'
 import GlassCard from '../components/common/GlassCard'
 import StatusPulse from '../components/common/StatusPulse'
+import AvisoEjemplo from '../components/common/AvisoEjemplo'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1')
 const PENDING_PER_PAGE = 8
@@ -435,6 +436,7 @@ export default function Dashboard() {
             <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest">Relaciones registradas</span>
           </div>
         </div>
+        <AvisoEjemplo tipo="red" className="mb-4" />
         <div className="rounded-2xl overflow-hidden border border-slate-700/50 bg-black/20">
            <RelationshipGraph />
         </div>

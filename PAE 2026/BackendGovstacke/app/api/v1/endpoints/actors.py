@@ -11,6 +11,7 @@ from ....models import Actor, ActorVariables, alertas_por_cambio
 from ....services.alertas import estado_para_cambios, sincronizar_alertas
 from ....services.inteligencia import foto_valoracion, historial_actor
 from ....schemas import ActorCreate, ActorUpdate, ActorList
+from ....seeds.seed_data import ACTORES_DE_EJEMPLO
 from ....security import get_current_user, require_admin
 from ....tipos_actor import listar_tipos, normalizar_tipo
 from ._helpers import actor_query, actor_to_dict
@@ -69,6 +70,9 @@ def list_actors(
         "total": total,
         "page": page,
         "page_size": page_size,
+        # Actores del caso piloto simulado en toda la lista (no solo en esta página)
+        "ejemplos": db.query(Actor).filter(Actor.fuente == "manual", Actor.is_active.isnot(False),
+                                           Actor.nombre.in_([a["nombre"] for a in ACTORES_DE_EJEMPLO])).count(),
     }
 
 

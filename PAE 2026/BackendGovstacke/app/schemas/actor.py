@@ -106,6 +106,7 @@ class Actor(ActorBase):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     ultima_sync: Optional[datetime] = None
+    es_ejemplo: bool = False  # actor del caso piloto simulado
 
     class Config:
         from_attributes = True
@@ -116,3 +117,4 @@ class ActorList(BaseModel):
     total: int
     page: int
     page_size: int
+    ejemplos: int = 0

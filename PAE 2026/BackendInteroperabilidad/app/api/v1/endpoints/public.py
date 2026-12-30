@@ -19,6 +19,7 @@ from ....models.maturity import MaturityAssessment
 from ....models.sector import Sector
 from ....models.service import Service
 from .dashboard import get_dashboard_kpis
+from ....services import madurez_automatica as ma
 
 router = APIRouter()
 
@@ -40,6 +41,8 @@ def _ultima_madurez(db: Session, entity_id: int):
         "dominio_semantico": ultima.semantic_domain_score,
         "dominio_tecnico": ultima.technical_domain_score,
         "fecha": ultima.assessment_date,
+        "origen": "oficial" if ultima.assessor_name == ma.EVALUADOR_OFICIAL else (
+            "estimacion" if ultima.assessor_name in ma.EVALUADORES_AUTOMATICOS else "evaluacion"),
     }
 
 
@@ -56,6 +59,8 @@ def _entidad_publica(db: Session, e: Entity) -> dict:
         "longitud": e.longitude,
         "sitio_web": e.website,
         "estado_xroad": e.xroad_status,
+        "estado_xroad_fuente": e.xroad_fuente,  # None = aún sin verificar con la fuente oficial
+        "estado_xroad_verificado_en": e.xroad_verificado_en,
         "servicios": len(e.services) if e.services else 0,
         "madurez": _ultima_madurez(db, e.id),
     }

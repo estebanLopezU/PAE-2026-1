@@ -29,6 +29,9 @@ class Entity(Base):
     xroad_status = Column(String(20), default="not_connected")  # not_connected, pending, connected
     xroad_member_code = Column(String(50))
     xroad_connection_date = Column(DateTime(timezone=True))
+    # Verificación con la fuente oficial (inventario de la AND). Vacío = por verificar.
+    xroad_fuente = Column(String(255))
+    xroad_verificado_en = Column(DateTime(timezone=True))
     
     # CIO Information
     cio_name = Column(String(255))

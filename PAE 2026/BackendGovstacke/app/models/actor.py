@@ -40,3 +40,9 @@ class Actor(Base):
     relacionamientos = relationship("Relacionamiento", back_populates="actor", cascade="all, delete-orphan")
     historial = relationship("HistorialValoracion", back_populates="actor", cascade="all, delete-orphan")
     evaluaciones_ciudadanas = relationship("EvaluacionCiudadana", back_populates="actor", cascade="all, delete-orphan")
+
+    @property
+    def es_ejemplo(self) -> bool:
+        """Actor del caso piloto simulado (permitido por el PAE); se retira cuando haya actores reales."""
+        from ..seeds.seed_data import ACTORES_DE_EJEMPLO
+        return (self.fuente or "manual") == "manual" and self.nombre in {a["nombre"] for a in ACTORES_DE_EJEMPLO}

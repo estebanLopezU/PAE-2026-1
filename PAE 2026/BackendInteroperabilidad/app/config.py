@@ -32,6 +32,22 @@ class Settings(BaseSettings):
     # consultar solas. 0 = no consultar automaticamente (solo con el boton del admin).
     FUENTES_SYNC_HORAS: int = 24
 
+    # Inventario oficial de X-Road (AND) y madurez oficial (MinTIC). Cada fuente se
+    # conecta con una de estas entradas, sin cambiar código:
+    #   ninguna   → solo carga manual de archivo (CSV o Excel) por el administrador
+    #   datos_gov → dataset abierto de datos.gov.co (poner el identificador, p. ej. abcd-1234)
+    #   api       → URL de una API (JSON o la respuesta listClients de X-Road)
+    XROAD_FUENTE: str = "ninguna"
+    XROAD_FUENTE_URL: str = ""
+    XROAD_FUENTE_TOKEN: str = ""
+    XROAD_FUENTE_NOMBRE: str = "Agencia Nacional Digital"
+    MADUREZ_FUENTE: str = "ninguna"
+    MADUREZ_FUENTE_URL: str = ""
+    MADUREZ_FUENTE_TOKEN: str = ""
+    MADUREZ_FUENTE_NOMBRE: str = "MinTIC · Modelo de Madurez de Interoperabilidad"
+    # Cada cuántas horas se vuelven a consultar las fuentes conectadas (0 = nunca solas).
+    INVENTARIO_SYNC_HORAS: int = 24
+
     # Portal de datos abiertos: cualquiera entra como visitante (rol "publico", solo
     # consulta y descarga) sin correo ni contraseña. El administrador sí inicia sesión.
     ACCESO_PUBLICO: bool = True

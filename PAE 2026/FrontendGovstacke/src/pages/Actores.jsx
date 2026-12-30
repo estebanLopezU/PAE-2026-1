@@ -82,6 +82,7 @@ export default function Actores() {
   const [error, setError] = useState('')
   const [items, setItems] = useState([])
   const [total, setTotal] = useState(0)
+  const [ejemplos, setEjemplos] = useState(0)
   const [pagina, setPagina] = useState(1)
   const [errorAccion, setErrorAccion] = useState('')
   const [buscar, setBuscar] = useState('')
@@ -110,6 +111,7 @@ export default function Actores() {
       const res = await actorsApi.getAll(params)
       setItems(res.data?.items || [])
       setTotal(res.data?.total ?? 0)
+      setEjemplos(res.data?.ejemplos ?? 0)
     } catch {
       setError('No se pudieron cargar los actores.')
     } finally {
@@ -264,6 +266,11 @@ export default function Actores() {
           </p>
         </GlassCard>
       )}
+      {ejemplos > 0 && (
+        <p role="note" className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs leading-relaxed text-amber-100">
+          Los actores marcados «Ejemplo» son del caso piloto simulado, que el PAE permite para probar el modelo. Sus valoraciones no son reales y se retiran cuando un líder valore actores reales.
+        </p>
+      )}
       <GlassCard className="overflow-hidden">
         {loading ? (
           <div className="flex h-40 items-center justify-center">
@@ -293,9 +300,15 @@ export default function Actores() {
                       {a.descripcion && <p className="mt-0.5 max-w-xs truncate text-xs text-[#a1a1aa]">{a.descripcion}</p>}
                     </td>
                     <td className="px-5 py-4">
-                      <span className="rounded-full border border-[#3f3f46] px-2 py-1 font-mono text-[9px] font-bold uppercase text-white/80">
-                        {a.fuente === 'entidad_publica' ? 'Entidad pública' : 'Manual'}
-                      </span>
+                      {a.es_ejemplo ? (
+                        <span className="rounded-full border border-amber-500/50 bg-amber-500/10 px-2 py-1 font-mono text-[9px] font-bold uppercase text-amber-300">
+                          Ejemplo
+                        </span>
+                      ) : (
+                        <span className="rounded-full border border-[#3f3f46] px-2 py-1 font-mono text-[9px] font-bold uppercase text-white/80">
+                          {a.fuente === 'entidad_publica' ? 'Entidad pública' : 'Manual'}
+                        </span>
+                      )}
                     </td>
                     <td className="px-5 py-4 text-xs text-[#d4d4d8]">
                       {etiquetaTipo(a.tipo)}

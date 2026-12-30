@@ -2863,7 +2863,9 @@
   "Una validación por cuenta, editable · no se guarda el nombre": "One validation per account, editable · the name is not stored",
   "Desglose por perfil solo con **3 respuestas o más**, para que nadie sea reconocible": "Breakdown by profile only with **3 or more responses**, so that nobody is identifiable",
   "Comentarios libres: solo el administrador": "Free comments: administrator only",
-  "Sirve para el objetivo 4 del PAE: validar el prototipo con quienes lo usan": "It serves PAE objective 4: validating the prototype with those who use it"
+  "Sirve para el objetivo 4 del PAE: validar el prototipo con quienes lo usan": "It serves PAE objective 4: validating the prototype with those who use it",
+  "Ejemplo": "Sample",
+  "Los actores marcados «Ejemplo» son del caso piloto simulado, que el PAE permite para probar el modelo. Sus valoraciones no son reales y se retiran cuando un líder valore actores reales.": "Actors marked «Sample» belong to the simulated pilot case, which the PAE allows for testing the model. Their ratings are not real and will be removed when a leader rates real actors."
  },
  "pt": {
   "Solo puedo leer imagenes PNG, JPG o WEBP.": "Só consigo ler imagens PNG, JPG ou WEBP.",
@@ -5729,6 +5731,8 @@
   "Una validación por cuenta, editable · no se guarda el nombre": "Uma validação por conta, editável · não se guarda o nome",
   "Desglose por perfil solo con **3 respuestas o más**, para que nadie sea reconocible": "Detalhamento por perfil só com **3 respostas ou mais**, para que ninguém seja reconhecível",
   "Comentarios libres: solo el administrador": "Comentários livres: somente o administrador",
-  "Sirve para el objetivo 4 del PAE: validar el prototipo con quienes lo usan": "Serve ao objetivo 4 do PAE: validar o protótipo com quem o usa"
+  "Sirve para el objetivo 4 del PAE: validar el prototipo con quienes lo usan": "Serve ao objetivo 4 do PAE: validar o protótipo com quem o usa",
+  "Ejemplo": "Exemplo",
+  "Los actores marcados «Ejemplo» son del caso piloto simulado, que el PAE permite para probar el modelo. Sus valoraciones no son reales y se retiran cuando un líder valore actores reales.": "Os atores marcados «Exemplo» são do caso piloto simulado, que o PAE permite para testar o modelo. Suas avaliações não são reais e serão retiradas quando um líder avaliar atores reais."
  }
 }

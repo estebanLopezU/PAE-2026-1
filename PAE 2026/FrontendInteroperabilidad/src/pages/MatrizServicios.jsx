@@ -4,6 +4,7 @@ import clsx from 'clsx'
 import { RefreshCw, CheckCircle, XCircle, Clock, Database, Zap, Shield, Box } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
 import StatusPulse from '../components/common/StatusPulse'
+import AvisoEjemplo from '../components/common/AvisoEjemplo'
 
 export default function MatrizServicios() {
   const [services, setServices] = useState([])
@@ -74,6 +75,8 @@ export default function MatrizServicios() {
           </p>
         </div>
       </div>
+
+      <AvisoEjemplo tipo="servicios" />
 
       {/* Filters Section */}
       <GlassCard className="p-6 border-slate-700/50">

@@ -118,6 +118,14 @@ export const maturityApi = {
   getMethodology: () => api.get('/maturity/methodology'),
 }
 
+// Inventario oficial: estado X-Road (AND) y madurez (MinTIC)
+export const inventarioApi = {
+  estado: () => api.get('/inventario-oficial/estado'),
+  plantilla: (tipo) => api.get(`/inventario-oficial/plantilla/${tipo}`, { responseType: 'blob' }),
+  cargar: (formData) => api.post('/inventario-oficial/cargar', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  sincronizar: () => api.post('/inventario-oficial/sincronizar'),
+}
+
 // Dashboard API
 export const dashboardApi = {
   getKpis: (params) => api.get('/dashboard/kpis', { params }),

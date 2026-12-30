@@ -195,38 +195,8 @@ def seed_everything():
     
     db.commit()
 
-    # 3. EVALUACIÓN DE MADUREZ 100% COMPLETA
-    print("🧠 Generating Assessments...")
-    for ent in added_entities:
-        base_score = random.uniform(82, 98) if ent.xroad_status == "connected" else random.uniform(12, 42)
-        # Calcular nivel correctamente (niveles 1-4 solamente)
-        if base_score >= 75:
-            level = 4  # Avanzado
-        elif base_score >= 50:
-            level = 3  # Intermedio
-        elif base_score >= 25:
-            level = 2  # Básico
-        else:
-            level = 1  # Inicial
-        
-        assessment = MaturityAssessment(
-            entity_id=ent.id,
-            overall_level=level,
-            overall_score=round(base_score, 1),
-            technical_domain_score=round(base_score + random.uniform(-2, 2), 1),
-            semantic_domain_score=round(base_score + random.uniform(-3, 3), 1),
-            organizational_domain_score=round(base_score + random.uniform(-1, 5), 1),
-            legal_domain_score=round(base_score + random.uniform(-4, 2), 1),
-            has_api_documentation=level,
-            uses_standard_protocols=level,
-            has_data_quality=max(1, level - 1 if level > 1 else 1),
-            has_security_standards=level,
-            has_interoperability_policy=max(1, level - 1 if level > 1 else 1),
-            has_trained_personnel=max(1, level - 1 if level > 1 else 1),
-            assessor_name="Auditor Real-Time"
-        )
-        db.add(assessment)
-    db.commit()
+    # 3. La madurez NO se siembra con números al azar: se estima con el modelo de
+    #    MinTIC después de crear los servicios (ver el paso 4b).
 
     # 4. SERVICIOS POR ENTIDAD PARA MATRIZ
     print("🔌 Generando servicios para matriz...")
@@ -255,6 +225,14 @@ def seed_everything():
             db.add(service)
             service_count += 1
     
+    db.commit()
+
+    # 4b. Madurez: estimación con los criterios y pesos del Modelo de Madurez de MinTIC
+    from app.services.madurez_automatica import evaluar_entidad
+    for ent in added_entities:
+        evaluar_entidad(db, ent)
+    db.commit()
+
     # 5. RED DE INTEROPERABILIDAD OFICIAL - CONEXIONES REALES VIGENTES 2026
     print("🌐 Creando red de conexiones oficiales...")
     

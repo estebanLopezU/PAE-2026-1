@@ -280,6 +280,14 @@ export default function Entidades() {
                   <Building2 className="h-4 w-4 text-blue-500" />
                   <span className="truncate">{entity.sector_name || 'SIN SECTOR ASIGNADO'}</span>
                 </div>
+
+                <p className={clsx('flex items-center gap-2 text-[11px]', entity.xroad_fuente ? 'text-emerald-300' : 'text-amber-300/80')}>
+                  <span className={status.text}>{status.label}</span>
+                  <span aria-hidden="true">·</span>
+                  {entity.xroad_fuente
+                    ? <span title={entity.xroad_fuente}>Verificado con la fuente oficial</span>
+                    : <span>Estado por verificar con la Agencia Nacional Digital</span>}
+                </p>
               </div>
               
               <div className="mt-6 pt-6 border-t border-slate-800/50 flex items-center justify-between">

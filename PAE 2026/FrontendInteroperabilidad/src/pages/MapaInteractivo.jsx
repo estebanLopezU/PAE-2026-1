@@ -6,6 +6,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import GlassCard from '../components/common/GlassCard'
 import StatusPulse from '../components/common/StatusPulse'
+import AvisoEjemplo from '../components/common/AvisoEjemplo'
 
 // Fix for default marker icons in production
 delete L.Icon.Default.prototype._getIconUrl
@@ -146,7 +147,7 @@ export default function MapaInteractivo() {
              <h1 className="text-4xl font-bold tracking-tight text-white uppercase">Infraestructura Geográfica</h1>
           </div>
           <p className="text-slate-400 font-medium max-w-xl text-sm italic">
-             Monitoreo satelital de nodos de interoperabilidad y despliegue institucional a nivel nacional.
+             Sede oficial de cada entidad (Directorio del MinTIC) y sus servicios de intercambio registrados.
           </p>
         </div>
         <button
@@ -157,6 +158,8 @@ export default function MapaInteractivo() {
           {showList ? 'Vista Satelital' : 'Panel de Control'}
         </button>
       </div>
+
+      <AvisoEjemplo tipo="servicios" />
 
       {/* Modern Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

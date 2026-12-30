@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from .endpoints import auth, sectors, entities, services, maturity, dashboard, reports, ai_analysis, interoperability, relationships, agentgd, public, seguridad, fuentes_oficiales
+from .endpoints import auth, sectors, entities, services, maturity, dashboard, reports, ai_analysis, interoperability, relationships, agentgd, public, seguridad, fuentes_oficiales, inventario_oficial
 
 api_router = APIRouter()
 
@@ -17,3 +17,4 @@ api_router.include_router(agentgd.router, prefix="/agentgd", tags=["AgentGD"])
 api_router.include_router(public.router, prefix="/public", tags=["API publica (sin login)"])
 api_router.include_router(seguridad.router, prefix="/seguridad", tags=["Seguridad"])
 api_router.include_router(fuentes_oficiales.router, prefix="/fuentes-oficiales", tags=["Fuentes oficiales"])
+api_router.include_router(inventario_oficial.router, prefix="/inventario-oficial", tags=["Inventario oficial (AND y MinTIC)"])

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { BookOpen, CheckCircle2, ExternalLink, HelpCircle, ListChecks, XCircle } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
-import { maturityApi } from '../services/api'
+import VerificacionOficial from '../components/common/VerificacionOficial'
+import { inventarioApi, maturityApi } from '../services/api'
 import { CONTEXTO_OFICIAL, ORIGEN_DATOS } from '../constants/fuentes'
 
 const COLOR_ORIGEN = {
@@ -9,6 +10,16 @@ const COLOR_ORIGEN = {
   Público: 'border-sky-500/40 bg-sky-500/10 text-sky-300',
   Calculado: 'border-violet-500/40 bg-violet-500/10 text-violet-300',
   'Por verificar': 'border-amber-500/40 bg-amber-500/10 text-amber-300',
+  'De ejemplo': 'border-orange-500/40 bg-orange-500/10 text-orange-300',
+}
+
+// Con datos oficiales cargados, la fila del estado X-Road pasa a «Oficial».
+function filasConEstado(estado) {
+  const x = estado?.xroad
+  if (!x?.verificadas) return ORIGEN_DATOS
+  return ORIGEN_DATOS.map((d) => (d.dato === 'Estado de vinculación a X-Road'
+    ? { ...d, origen: 'Oficial', detalle: `Verificado con la fuente oficial: ${x.verificadas} de ${x.total} entidades. Fuente y fecha en «Verificación con fuentes oficiales».` }
+    : d))
 }
 
 const MIDE = [
@@ -45,6 +56,13 @@ function Lista({ items, icono: Icono, color }) {
 export default function Metodologia() {
   const [modelo, setModelo] = useState(null)
   const [error, setError] = useState(false)
+  const [estado, setEstado] = useState(null)
+
+  const cargarEstado = () => inventarioApi.estado().then((r) => setEstado(r.data)).catch(() => {})
+
+  useEffect(() => {
+    cargarEstado()
+  }, [])
 
   useEffect(() => {
     maturityApi.getMethodology()
@@ -80,7 +98,7 @@ export default function Metodologia() {
       <GlassCard className="p-6">
         <h2 className="mb-1 text-lg font-bold text-blue-100">De dónde sale cada dato</h2>
         <p className="mb-4 text-xs text-slate-400">
-          Oficial: publicado por una entidad del Estado. Público: tomado de fuentes abiertas. Calculado: lo estima la plataforma. Por verificar: falta confirmarlo con la fuente oficial.
+          Oficial: publicado por una entidad del Estado. Público: tomado de fuentes abiertas. Calculado: lo estima la plataforma. Por verificar: falta confirmarlo con la fuente oficial. De ejemplo: generado para la demostración, se reemplaza con datos oficiales.
         </p>
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
@@ -92,7 +110,7 @@ export default function Metodologia() {
               </tr>
             </thead>
             <tbody>
-              {ORIGEN_DATOS.map((d) => (
+              {filasConEstado(estado).map((d) => (
                 <tr key={d.dato} className="border-b border-slate-800/60 align-top">
                   <td className="py-3 pr-4 font-medium text-slate-200">{d.dato}</td>
                   <td className="py-3 pr-4">
@@ -106,8 +124,13 @@ export default function Metodologia() {
         </div>
       </GlassCard>
 
+      <VerificacionOficial estado={estado} recargar={cargarEstado} />
+
       <GlassCard className="p-6">
         <h2 className="mb-1 text-lg font-bold text-blue-100">Cómo se estima la madurez</h2>
+        <p className="mb-3 text-sm text-slate-300">
+          Orden de prioridad: 1) la calificación oficial del MinTIC, cuando existe; 2) una evaluación hecha por una persona (por ejemplo, tras una entrevista); 3) si no hay ninguna, la estimación automática que se describe abajo.
+        </p>
         {error && <p role="alert" className="text-sm text-rose-300">No se pudo cargar el modelo de madurez. Intenta de nuevo en un momento.</p>}
         {!modelo && !error && <p className="text-sm text-slate-400">Cargando el modelo…</p>}
         {modelo && (

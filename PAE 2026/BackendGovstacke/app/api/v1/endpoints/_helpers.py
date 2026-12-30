@@ -61,6 +61,7 @@ def actor_to_dict(actor):
         "nit": actor.nit,
         "acronimo": actor.acronimo,
         "ultima_sync": actor.ultima_sync,
+        "es_ejemplo": actor.es_ejemplo,
         "created_at": actor.created_at,
         "updated_at": actor.updated_at,
         "variables": {

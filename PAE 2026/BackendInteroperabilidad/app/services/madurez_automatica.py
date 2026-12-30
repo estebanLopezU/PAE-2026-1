@@ -29,6 +29,11 @@ EVALUADOR_AUTOMATICO = "Estimación automática"
 # Evaluaciones que el sistema puede recalcular. Las demas (hechas por una
 # persona o cargadas como datos iniciales) nunca se sobreescriben solas.
 EVALUADORES_AUTOMATICOS = {EVALUADOR_AUTOMATICO, "Sistema Automático"}
+# Calificaciones que sembró el script de datos iniciales con números al azar.
+# No son una evaluación: al arrancar se reemplazan por la estimación con el modelo.
+EVALUADOR_DEMOSTRACION = "Auditor Real-Time"
+# Calificación oficial cargada desde el MinTIC: tiene prioridad y nunca se recalcula.
+EVALUADOR_OFICIAL = "MinTIC (oficial)"
 
 PROTOCOLOS_ESTANDAR = {"rest", "soap", "x-road", "xroad", "x road"}
 
@@ -293,3 +298,24 @@ def reevaluar_si_automatica(db: Session, entity_id: Optional[int]) -> Optional[M
         db.rollback()
         print(f"[madurez] No se pudo estimar la madurez de la entidad {entity_id}: {exc}")
         return None
+
+
+def reemplazar_evaluaciones_de_demostracion(db: Session) -> int:
+    """Cambia las calificaciones sembradas al azar por la estimación con el modelo de MinTIC.
+
+    Solo toca las filas del script de datos iniciales (EVALUADOR_DEMOSTRACION); las
+    hechas por una persona o cargadas del MinTIC no se tocan. Es idempotente.
+    """
+    filas = db.query(MaturityAssessment).filter(MaturityAssessment.assessor_name == EVALUADOR_DEMOSTRACION).all()
+    if not filas:
+        return 0
+    ids = {f.entity_id for f in filas}
+    for fila in filas:
+        db.delete(fila)
+    db.flush()
+    reemplazadas = 0
+    for entidad in db.query(Entity).filter(Entity.id.in_(ids)).all():
+        if evaluar_entidad(db, entidad) is not None:
+            reemplazadas += 1
+    db.commit()
+    return reemplazadas

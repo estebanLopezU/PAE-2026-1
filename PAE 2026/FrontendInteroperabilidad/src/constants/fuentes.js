@@ -56,13 +56,18 @@ export const ORIGEN_DATOS = [
   },
   {
     dato: 'Servicios de intercambio',
-    origen: 'Por verificar',
-    detalle: 'Registrados en la plataforma. No se probó si cada servicio responde: eso requiere acceso autorizado a X-Road.',
+    origen: 'De ejemplo',
+    detalle: 'Generados para la demostración. Se reemplazan por los publicados en X-Road cuando llegue el inventario de la Agencia Nacional Digital.',
+  },
+  {
+    dato: 'Conexiones entre entidades (red)',
+    origen: 'De ejemplo',
+    detalle: 'Generadas para la demostración. Se reemplazan por las reales (qué entidad consume qué servicio) con el inventario de la Agencia Nacional Digital.',
   },
   {
     dato: 'Madurez por dominio y nivel',
     origen: 'Calculado',
-    detalle: 'Estimación automática con los criterios y pesos del Modelo de Madurez de MinTIC, a partir de los datos anteriores.',
+    detalle: 'Calificación oficial del MinTIC donde exista; si no, estimación automática con los criterios y pesos del Modelo de Madurez, a partir de los datos anteriores.',
   },
   {
     dato: 'Probabilidad de conexión (Análisis IA)',

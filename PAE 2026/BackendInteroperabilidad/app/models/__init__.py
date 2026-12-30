@@ -7,7 +7,8 @@ from .usuario import Usuario
 from .auditoria import Auditoria
 from .ia import HistorialRed, EntrenamientoModelo, SeguimientoAccion, VozEntidad
 from .fuentes_oficiales import FuenteEntidad, EvidenciaOficial, SincronizacionFuentes
+from .inventario_oficial import CargaOficial
 
 __all__ = ["Sector", "Entity", "Service", "MaturityAssessment", "Relationship", "Usuario", "Auditoria",
            "HistorialRed", "EntrenamientoModelo", "SeguimientoAccion", "VozEntidad",
-           "FuenteEntidad", "EvidenciaOficial", "SincronizacionFuentes"]
+           "FuenteEntidad", "EvidenciaOficial", "SincronizacionFuentes", "CargaOficial"]

@@ -55,6 +55,8 @@ class EntityUpdate(BaseModel):
 class Entity(EntityBase):
     id: int
     xroad_connection_date: Optional[datetime] = None
+    xroad_fuente: Optional[str] = None  # fuente oficial con que se verificó el estado; vacío = por verificar
+    xroad_verificado_en: Optional[datetime] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     sector_name: Optional[str] = None

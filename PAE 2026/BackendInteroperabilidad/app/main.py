@@ -20,6 +20,9 @@ async def lifespan(app: FastAPI):
     # FURAG, ITA y datos.gov.co se vuelven a consultar solos cada FUENTES_SYNC_HORAS.
     from .services.fuentes_oficiales import iniciar_actualizacion_automatica
     iniciar_actualizacion_automatica(SessionLocal, get_settings().FUENTES_SYNC_HORAS)
+    # Inventario X-Road (AND) y madurez (MinTIC): solo si hay una fuente conectada.
+    from .services.inventario_oficial import iniciar_carga_automatica
+    iniciar_carga_automatica(SessionLocal, get_settings().INVENTARIO_SYNC_HORAS)
     yield
 
 
@@ -123,8 +126,31 @@ def _preparar_base_de_datos():
             conn.execute(text("ALTER TABLE services ADD COLUMN longitude FLOAT"))
         except Exception:
             pass
+    for columna in ("xroad_fuente VARCHAR(255)", "xroad_verificado_en TIMESTAMP WITH TIME ZONE"):
+        try:
+            with engine.begin() as conn:
+                conn.execute(text(f"ALTER TABLE entities ADD COLUMN IF NOT EXISTS {columna}"
+                                  if engine.dialect.name == "postgresql" else f"ALTER TABLE entities ADD COLUMN {columna}"))
+        except Exception:
+            pass
     _seed_usuarios()
     _corregir_nits()
+    _reemplazar_madurez_de_demostracion()
+
+
+def _reemplazar_madurez_de_demostracion():
+    """Cambia las calificaciones sembradas al azar por la estimación con el modelo de MinTIC."""
+    try:
+        from .services.madurez_automatica import reemplazar_evaluaciones_de_demostracion
+        db = SessionLocal()
+        try:
+            n = reemplazar_evaluaciones_de_demostracion(db)
+            if n:
+                print(f"✅ Madurez: {n} calificaciones de demostración reemplazadas por la estimación con el modelo")
+        finally:
+            db.close()
+    except Exception as exc:  # no debe impedir que arranque el servicio
+        print(f"⚠️ No se pudo reemplazar la madurez de demostración: {exc}")
 
 
 def _corregir_nits():

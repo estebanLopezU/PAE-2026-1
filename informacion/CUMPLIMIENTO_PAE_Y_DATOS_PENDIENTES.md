@@ -71,7 +71,7 @@ En GOVStake los datos de demostración están **permitidos** por el propio docum
 | Entidades nuevas registradas por el administrador | **Desde el 27 dic. 2026** el NIT se verifica en el ITA y el SECOP II; si no existe, no se deja registrar | ✅ | — |
 | Servicios de cada entidad (nombre, protocolo, URL) | Aleatorios: «Servicio Consulta DIAN», `https://dian.gov.co/api/v2/endpoint` | ❌ | **AND**: servicios publicados en X-Road por cada entidad |
 | Red de conexiones entre entidades | `scripts/seed_relationships.py`: reglas por sector | ❌ | **AND**: qué entidad consume qué servicio de cuál |
-| Puntaje y nivel de madurez (124 evaluaciones) | Aleatorio: 82–98 si está «conectada», 12–42 si está «pendiente» | ❌ | **MinTIC**: autodiagnóstico del Modelo de Madurez de Interoperabilidad por entidad. Mientras tanto, **entrevistas** |
+| Puntaje y nivel de madurez (124 evaluaciones) | **Corregido (29 dic. 2026):** antes eran números al azar del seed (82–98 «conectada», 12–42 «pendiente»). Ahora es la estimación con los criterios y pesos del modelo de MinTIC; la calificación oficial del MinTIC tiene prioridad cuando se cargue | ⚠️ (método real, datos de entrada aún de demostración) | **MinTIC**: autodiagnóstico del Modelo de Madurez de Interoperabilidad por entidad. Mientras tanto, **entrevistas** |
 | Evidencias oficiales (FURAG, ITA, datasets) | APIs públicas, cada día | ✅ | — |
 | Datasets en datos.gov.co | API pública | ✅ | — |
 | Servicios en la Carpeta Ciudadana | El conector apunta a una API que no es pública: no devuelve datos | ❌ | **AND / MinTIC**: servicios de cada entidad en la Carpeta Ciudadana |
@@ -146,9 +146,9 @@ Pedir, por entidad (idealmente en Excel o CSV):
 |---|---|
 | ~~Reemplazar los NIT inventados por los reales~~ **Hecho:** 116 entidades con NIT real | Un dato sintético menos |
 | ~~Ubicación oficial en el mapa~~ **Hecho:** 116 entidades con dirección y coordenadas del MinTIC | Otro dato sintético menos |
-| Agregar un aviso «Estado X-Road y servicios de demostración, pendientes del inventario de la AND» en el dashboard, el mapa y el PDF | Nadie confunde demostración con oficial |
-| Preparar el **importador** del Excel de la AND y del MinTIC (estado, servicios, consumos, madurez), para cargar las respuestas en cuanto lleguen | Al llegar los datos, se cargan en minutos y se borran los de demostración |
-| Redactar los dos derechos de petición y el guion de entrevista | Listos para que el profesor los revise |
+| ~~Aviso de datos de demostración~~ **Hecho (29 dic. 2026):** avisos «Datos de ejemplo» en la red, la Matriz y el Mapa; marca «Ejemplo» en los actores del piloto de GOVStake; estado «por verificar» en cada entidad | Nadie confunde demostración con oficial |
+| ~~Importador~~ **Hecho (29 dic. 2026):** conector del inventario oficial (estado X-Road y madurez) con carga de archivo, dataset de datos.gov.co o API. Falta el de servicios y consumos, cuando se conozca el formato de la AND | Al llegar los datos, se cargan en minutos |
+| ~~Redactar los derechos de petición~~ **Hecho:** `BORRADORES_CORREOS_PAE.md` (profesor, AND, MinTIC, validación y GOVStake). Falta el guion de entrevista | Listos para que el profesor los revise |
 
 Cuando lleguen las respuestas, el orden es: cargar el inventario de la AND (estado, servicios y red), cargar la madurez del MinTIC y las entrevistas, borrar las evaluaciones «Auditor Real-Time», volver a entrenar la predicción y actualizar los documentos y los videos.
 
@@ -180,3 +180,41 @@ Cuando lleguen las respuestas, el orden es: cargar el inventario de la AND (esta
 3. Cargar esos resultados en la plataforma, el informe técnico (§7) y las matrices de trazabilidad.
 
 Detalle por requisito en `MATRIZ_TRAZABILIDAD_INTEROPERABILIDAD.md` y `MATRIZ_TRAZABILIDAD_GOVSTAKE.md`. Las fuentes oficiales conectadas están en `FUENTES_OFICIALES_INTEROPERABILIDAD.md`.
+
+---
+
+## 8. Plan de aquí en adelante (acordado el 29 de diciembre de 2026)
+
+Objetivo: que la plataforma funcione con datos reales y **se mantenga al día sola** (conexión continua, no un archivo que se carga una vez).
+
+### 8.1 Lo que se puede hacer sin esperar a nadie: ✅ hecho el 29 de diciembre de 2026
+1. ✅ Avisos «Datos de ejemplo» en los servicios (Matriz y Mapa), en la red de relaciones y en los actores del piloto de GOVStake.
+2. ✅ Revisión de contactos de TI inventados: la base local y el seed actual no tienen ninguno; la API pública no los expone. El archivo antiguo `app/seeds/entities.sql` sí trae contactos de ejemplo, pero ningún script lo usa.
+3. ✅ Conector del inventario oficial (`app/services/inventario_oficial.py`):
+   - Entradas intercambiables, sin cambiar código (`XROAD_FUENTE` / `MADUREZ_FUENTE`): archivo (CSV, Excel, JSON o `listClients` de X-Road) que sube el administrador, dataset de datos.gov.co, o API de la AND.
+   - Las fuentes conectadas se consultan solas cada 24 horas (`INVENTARIO_SYNC_HORAS`). Cada carga queda registrada; si la fuente falla, se avisa y se mantienen los datos anteriores.
+4. ✅ Entidad nueva en la lista oficial: se agrega sola (y GOVStake la toma en su sincronización diaria). Entidad que sale de la lista: queda como no vinculada y se reporta como «retirada».
+5. ✅ Cada entidad verificada queda marcada con su fuente y su fecha; «Metodología y fuentes» muestra el avance y pasa el dato a «Oficial».
+6. ✅ Madurez oficial del MinTIC: se carga igual y tiene prioridad sobre la estimación. Además, se reemplazaron las 124 calificaciones aleatorias del seed por la estimación con el modelo de MinTIC.
+7. ✅ Pruebas automáticas del conector con archivos de ejemplo (sin tocar producción).
+8. ✅ Borradores de los cinco correos: `BORRADORES_CORREOS_PAE.md`.
+
+### 8.2 Correos que se envían (estudiante), en este orden: pendiente
+1. Al profesor: reunión, revisión de la metodología, oficio de la Universidad para las peticiones y constancia de la PAE.
+2. A la AND (después de la reunión): lista de X-Road como dataset abierto en datos.gov.co; si no, acceso de solo lectura a una API o a los servicios de X-Road; si no, un CSV periódico.
+3. Al MinTIC: calificaciones del Modelo de Madurez por entidad y dominio, mediciones posteriores a 2022 e instrumento vigente.
+4. A 5 o más personas: encuesta de validación (se puede enviar ya).
+5. A un líder o gestor real: valoración en GOVStake (se puede enviar ya).
+
+### 8.3 Cuando lleguen las respuestas: pendiente
+1. Conectar la fuente oficial: corregir estados, agregar las entidades faltantes y completar los 8 NIT.
+2. Construir el importador de servicios y consumos con el formato de la AND; reemplazar los servicios y la red de ejemplo.
+3. Cargar la madurez oficial.
+4. Volver a entrenar el modelo de Análisis IA con los estados verificados.
+5. Retirar los actores de ejemplo de GOVStake (con confirmación) y abrir el piloto ciudadano.
+6. Volver a grabar solo los videos afectados (Tablero, Evaluación, Matriz y Mapa), una sola vez.
+
+### 8.4 Cierre: pendiente
+1. Medición real de conexión, solo con autorización de la AND.
+2. Desglose final por niveles para el one-pager y la presentación (español e inglés).
+
