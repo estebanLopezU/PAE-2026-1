@@ -150,7 +150,7 @@ Pedir, por entidad (idealmente en Excel o CSV):
 | ~~Importador~~ **Hecho (29 dic. 2026):** conector del inventario oficial (estado X-Road y madurez) con carga de archivo, dataset de datos.gov.co o API. Falta el de servicios y consumos, cuando se conozca el formato de la AND | Al llegar los datos, se cargan en minutos |
 | ~~Redactar los derechos de petición~~ **Hecho:** `BORRADORES_CORREOS_PAE.md` (profesor, AND, MinTIC, validación y GOVStake). Falta el guion de entrevista | Listos para que el profesor los revise |
 
-Cuando lleguen las respuestas, el orden es: cargar el inventario de la AND (estado, servicios y red), cargar la madurez del MinTIC y las entrevistas, borrar las evaluaciones «Auditor Real-Time», volver a entrenar la predicción y actualizar los documentos y los videos.
+Cuando lleguen las respuestas, el orden es: cargar el inventario de la AND (estado, servicios y red), cargar la madurez del MinTIC y las entrevistas (las evaluaciones aleatorias «Auditor Real-Time» ya se borraron el 29 de diciembre), volver a entrenar la predicción y actualizar los documentos y los videos.
 
 ---
 
@@ -189,7 +189,7 @@ Objetivo: que la plataforma funcione con datos reales y **se mantenga al día so
 
 ### 8.1 Lo que se puede hacer sin esperar a nadie: ✅ hecho el 29 de diciembre de 2026
 1. ✅ Avisos «Datos de ejemplo» en los servicios (Matriz y Mapa), en la red de relaciones y en los actores del piloto de GOVStake.
-2. ✅ Revisión de contactos de TI inventados: la base local y el seed actual no tienen ninguno; la API pública no los expone. El archivo antiguo `app/seeds/entities.sql` sí trae contactos de ejemplo, pero ningún script lo usa.
+2. ✅ Revisión de contactos de TI inventados: la base local y el seed actual no tienen ninguno; la API pública no los expone. El archivo antiguo `app/seeds/entities.sql`, que traía contactos de ejemplo y nada usaba, se borró el 30 de diciembre.
 3. ✅ Conector del inventario oficial (`app/services/inventario_oficial.py`):
    - Entradas intercambiables, sin cambiar código (`XROAD_FUENTE` / `MADUREZ_FUENTE`): archivo (CSV, Excel, JSON o `listClients` de X-Road) que sube el administrador, dataset de datos.gov.co, o API de la AND.
    - Las fuentes conectadas se consultan solas cada 24 horas (`INVENTARIO_SYNC_HORAS`). Cada carga queda registrada; si la fuente falla, se avisa y se mantienen los datos anteriores.
@@ -198,6 +198,12 @@ Objetivo: que la plataforma funcione con datos reales y **se mantenga al día so
 6. ✅ Madurez oficial del MinTIC: se carga igual y tiene prioridad sobre la estimación. Además, se reemplazaron las 124 calificaciones aleatorias del seed por la estimación con el modelo de MinTIC.
 7. ✅ Pruebas automáticas del conector con archivos de ejemplo (sin tocar producción).
 8. ✅ Borradores de los cinco correos: `BORRADORES_CORREOS_PAE.md`.
+
+### 8.1b Mejoras del 30 de diciembre de 2026: ✅ hecho
+1. ✅ Mapa rediseñado: grupos de entidades que se separan al acercar, ficha de cada entidad con su ubicación oficial y sus servicios dibujados alrededor de su sede; las entidades sin ubicación se listan aparte. Se actualiza solo con el Directorio del MinTIC y con el inventario de la AND; una entidad nueva busca enseguida su ubicación, FURAG e ITA.
+2. ✅ Versión para celular revisada página por página en las tres plataformas (portal, logins, tablas, tableros, informe).
+3. ✅ Se quitó del tablero de Interoperabilidad la cifra «SYS_STABLE 99.9 %», que no era un dato real.
+4. ✅ Acceso de GOVStake igual al de Interoperabilidad (pedido del profesor): «Usuario» entra libre, sin correo ni contraseña; responder el cuestionario o la validación sigue pidiendo cuenta.
 
 ### 8.2 Correos que se envían (estudiante), en este orden: pendiente
 1. Al profesor: reunión, revisión de la metodología, oficio de la Universidad para las peticiones y constancia de la PAE.
@@ -212,7 +218,7 @@ Objetivo: que la plataforma funcione con datos reales y **se mantenga al día so
 3. Cargar la madurez oficial.
 4. Volver a entrenar el modelo de Análisis IA con los estados verificados.
 5. Retirar los actores de ejemplo de GOVStake (con confirmación) y abrir el piloto ciudadano.
-6. Volver a grabar solo los videos afectados (Tablero, Evaluación, Matriz y Mapa), una sola vez.
+6. Volver a grabar solo los videos afectados, una sola vez: Tablero, Evaluación, Matriz y Mapa de Interoperabilidad, y el acceso de GOVStake (cambió el 30 de diciembre).
 
 ### 8.4 Cierre: pendiente
 1. Medición real de conexión, solo con autorización de la AND.

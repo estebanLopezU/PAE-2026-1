@@ -587,7 +587,9 @@ docker exec -i xroad-postgres psql -U postgres -d xroad_colombia < respaldo_xroa
 | Rol | Correo Electrónico | Contraseña | Permisos |
 |-----|--------------------|------------|----------|
 | 🛡️ **Administrador** | `elopezu@unal.edu.co` | Configurada en `BackendGovstacke/.env` | Acceso completo (crear, editar, eliminar) |
-| 👤 **Usuario** | `gestor@govstake.gov.co` | Configurada en `BackendGovstacke/.env` | Solo lectura (visualizar) |
+| 👤 **Usuario con cuenta** | `gestor@govstake.gov.co` | Configurada en `BackendGovstacke/.env` | Consulta y responde el cuestionario y la validación |
+
+En las dos plataformas, **«Usuario» entra libremente, sin correo ni contraseña** (rol de visitante: consulta y descarga). La cuenta de usuario de GOVStake solo hace falta para responder el cuestionario o la validación; se entra con el enlace «¿Tienes cuenta para responder el cuestionario?».
 
 > **⚠️ Importante:** Las contraseñas se gestionan en los archivos `.env` de cada backend (no versionados en git) y se almacenan **hasheadas con bcrypt** en la base de datos. Tras 5 intentos fallidos la cuenta se bloquea 15 minutos y todo acceso queda registrado en la tabla de auditoría. Cámbialas antes de usar el sistema en producción.
 

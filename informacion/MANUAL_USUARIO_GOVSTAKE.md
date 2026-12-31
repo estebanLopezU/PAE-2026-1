@@ -10,13 +10,19 @@ en vivo.
 
 ## 1. Ingreso y roles
 
-1. Abre la dirección e ingresa con tu correo y contraseña.
-2. La sesión se renueva sola mientras la uses. Tras 5 intentos fallidos la cuenta se bloquea un
-   tiempo.
+El acceso funciona igual que en Interoperabilidad (cambio del 30 de diciembre de 2026):
+
+1. **Usuario:** entra libremente, sin correo ni contraseña. Consulta todo y descarga los PDF.
+   Quien abre un enlace directo a una sección también entra así.
+2. **Administrador:** entra con correo y contraseña. Tras 5 intentos fallidos la cuenta se
+   bloquea un tiempo.
+3. **Quien tiene cuenta para responder el cuestionario:** usa el enlace «¿Tienes cuenta para
+   responder el cuestionario? Inicia sesión» de la pantalla de acceso.
 
 | Rol | Puede |
 |---|---|
-| **Usuario** | Ver todas las secciones y descargar los PDF. Solo escribe en dos lugares: sus encuestas de «Evaluar actores» y su «Validación de la plataforma» |
+| **Visitante** (entrada libre) | Ver todas las secciones y descargar los PDF. No escribe nada; si abre «Evaluar actores» o «Validación», la página le explica que necesita una cuenta |
+| **Usuario con cuenta** | Lo mismo, y además escribe en dos lugares: sus encuestas de «Evaluar actores» y su «Validación de la plataforma» |
 | **Administrador** | Además, crear y valorar actores, registrar compromisos e interacciones, revisar alertas y sincronizar con X-Road |
 
 Sin cuenta se pueden abrir «¿Qué es GOVStake 360?» (`/que-es-govstake`) y «Participa»
@@ -133,7 +139,8 @@ Nadie lo ha valorado todavía. La plataforma no inventa una percepción a partir
 Nadie las escribe a mano: salen de las reglas aplicadas a la valoración del administrador.
 
 **¿Puedo cambiar algo siendo usuario?**
-Solo tus encuestas y tu validación. Lo demás lo cambia el administrador.
+Con cuenta, solo tus encuestas y tu validación. En la entrada libre, nada. Lo demás lo cambia el
+administrador.
 
 **La primera carga tarda.**
 El servidor gratuito se suspende tras 15 minutos sin uso; la primera consulta lo despierta en
