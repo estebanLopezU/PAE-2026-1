@@ -368,9 +368,10 @@ export default function MapaInteractivo() {
         </GlassCard>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
-          <GlassCard className="relative overflow-hidden !p-0 lg:col-span-3" style={{ height: '700px' }}>
+          {/* Mapa y lista con el mismo alto fijo: la lista hace scroll por dentro y la tarjeta del mapa no se estira. */}
+          <GlassCard className="relative h-[440px] overflow-hidden !p-0 sm:h-[560px] lg:col-span-3 lg:h-[700px]" contentClassName="relative z-10 h-full">
             <MapContainer ref={setMapa} center={CENTRO} zoom={6} minZoom={5} maxZoom={18}
-              style={{ height: '700px', width: '100%', background: '#0b1020' }}>
+              style={{ height: '100%', width: '100%', background: '#0b1020' }}>
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -398,7 +399,7 @@ export default function MapaInteractivo() {
             </div>
           </GlassCard>
 
-          <GlassCard className="flex flex-col overflow-hidden !p-0" style={{ height: '700px' }}>
+          <GlassCard className="h-[560px] overflow-hidden !p-0 lg:h-[700px]" contentClassName="relative z-10 flex h-full min-h-0 flex-col">
             {seleccionada ? (
               <Ficha entidad={seleccionada} servicios={servicios[seleccionada.id] || []}
                 cargando={cargandoServicios && !servicios[seleccionada.id]}

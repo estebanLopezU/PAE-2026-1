@@ -4,7 +4,9 @@ import React from 'react';
  * A premium glassmorphic card component.
  * Features a semi-transparent background with blur, subtle borders, and a hover-active glow.
  */
-const GlassCard = ({ children, className = '', hoverEffect = true }) => {
+// contentClassName permite dar diseño interno (por ejemplo, una lista con scroll propio dentro
+// de una tarjeta de alto fijo).
+const GlassCard = ({ children, className = '', hoverEffect = true, contentClassName = 'relative z-10' }) => {
   return (
     <div className={`
       relative overflow-hidden
@@ -18,7 +20,7 @@ const GlassCard = ({ children, className = '', hoverEffect = true }) => {
       <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none" />
       
       {/* Content wrapper */}
-      <div className="relative z-10">
+      <div className={contentClassName}>
         {children}
       </div>
     </div>
