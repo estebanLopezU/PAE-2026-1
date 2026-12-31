@@ -203,7 +203,9 @@ Objetivo: que la plataforma funcione con datos reales y **se mantenga al día so
 1. ✅ Mapa rediseñado: grupos de entidades que se separan al acercar, ficha de cada entidad con su ubicación oficial y sus servicios dibujados alrededor de su sede; las entidades sin ubicación se listan aparte. Se actualiza solo con el Directorio del MinTIC y con el inventario de la AND; una entidad nueva busca enseguida su ubicación, FURAG e ITA.
 2. ✅ Versión para celular revisada página por página en las tres plataformas (portal, logins, tablas, tableros, informe).
 3. ✅ Se quitó del tablero de Interoperabilidad la cifra «SYS_STABLE 99.9 %», que no era un dato real.
-4. ✅ Acceso de GOVStake igual al de Interoperabilidad (pedido del profesor): «Usuario» entra libre, sin correo ni contraseña; responder el cuestionario o la validación sigue pidiendo cuenta.
+4. ✅ Acceso de GOVStake igual al de Interoperabilidad (pedido del profesor): «Usuario» entra libre, sin correo ni contraseña; la validación sigue pidiendo cuenta.
+5. ✅ «Evaluar actores» sin cuenta: quien responde verifica su correo con un código de 6 dígitos y marca «No soy un robot» (Google reCAPTCHA v2). No se pide la contraseña del correo (Google no permite comprobarla y sería un riesgo de suplantación).
+   - ⏳ **Falta (estudiante), para que funcione en producción:** en Render (`govstake-api`) poner `SMTP_HOST=smtp.gmail.com`, `SMTP_USER`, `SMTP_PASSWORD` (contraseña de aplicación de un Gmail del proyecto, no la personal) y `SMTP_FROM`; y crear en google.com/recaptcha/admin unas claves **reCAPTCHA v2 «No soy un robot»** para `pae-govstake.vercel.app` y poner `RECAPTCHA_SITE_KEY` y `RECAPTCHA_SECRET_KEY`. Sin SMTP la página dice que la verificación aún no está activa.
 
 ### 8.2 Correos que se envían (estudiante), en este orden: pendiente
 1. Al profesor: reunión, revisión de la metodología, oficio de la Universidad para las peticiones y constancia de la PAE.

@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     # Auth
     AUTH_ENABLED: bool = True
     # Entrada libre (rol "publico"): cualquiera consulta y descarga sin cuenta, como en
-    # Interoperabilidad. Responder el cuestionario o la validacion sigue pidiendo cuenta.
+    # Interoperabilidad. El cuestionario se responde verificando el correo; la validacion pide cuenta.
     ACCESO_PUBLICO: bool = True
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
@@ -74,6 +74,16 @@ class Settings(BaseSettings):
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
     SMTP_FROM: str = ""
+
+    # Verificación del correo de quien responde el cuestionario sin cuenta: se le envía
+    # un código de 6 dígitos (por el SMTP de arriba) y debe marcar «No soy un robot»
+    # (Google reCAPTCHA v2). Sin claves de reCAPTCHA la casilla no se pide.
+    RECAPTCHA_SITE_KEY: str = ""
+    RECAPTCHA_SECRET_KEY: str = ""
+    CODIGO_MINUTOS_VIGENCIA: int = 10
+    CORREO_VERIFICADO_HORAS: int = 12
+    # Solo para desarrollo local sin SMTP: escribe el código en el registro del servidor.
+    VERIFICACION_CODIGO_EN_CONSOLA: bool = False
 
     # CORS
     CORS_ORIGINS: list = ["http://localhost:3002", "http://localhost:3000", "http://localhost:5173"]

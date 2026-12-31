@@ -158,8 +158,9 @@ function Resultados({ datos, version }) {
   )
 }
 
-function MisEncuestas({ items, onCambio }) {
+function MisEncuestas({ items, verificar, onCambio }) {
   const navigate = useNavigate()
+  if (verificar) return <GlassCard className="p-6 text-sm text-[#a1a1aa]">Para ver tus encuestas sin cuenta, verifica tu correo con el código en «Evaluar actores». <Link to="/evaluacion" className="font-bold text-[#fdba74] underline">Verificar mi correo</Link></GlassCard>
   if (!items.length) return <GlassCard className="p-6 text-sm text-[#a1a1aa]">Aún no has respondido encuestas con esta cuenta. <Link to="/evaluacion" className="font-bold text-[#fdba74] underline">Responder ahora</Link></GlassCard>
   return (
     <div className="space-y-3">
@@ -314,7 +315,7 @@ export default function ResultadosEvaluacion() {
       {error && <p className="text-sm text-[#fca5a5]">{error}</p>}
       {!actual && !error && <p className="flex items-center gap-2 text-sm text-[#a1a1aa]"><Loader2 className="h-4 w-4 animate-spin" /> Cargando…</p>}
       {actual && pestana === 'resultados' && <Resultados datos={actual} version={version} />}
-      {actual && pestana === 'mias' && <MisEncuestas items={actual.items} onCambio={actualizarAhora} />}
+      {actual && pestana === 'mias' && <MisEncuestas items={actual.items} verificar={actual.verificar} onCambio={actualizarAhora} />}
       {actual && pestana === 'respuestas' && <Respuestas items={actual.items} />}
     </div>
   )

@@ -3,15 +3,14 @@ import { LogIn } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 
 /**
- * Para el visitante de la entrada libre: puede ver el cuestionario, pero
- * responderlo se guarda a nombre de una persona, así que pide cuenta.
+ * Para el visitante de la entrada libre en «Validar plataforma»: responderla pide
+ * cuenta. (El cuestionario se responde verificando el correo con un código.)
  */
 const TEXTOS = {
-  cuestionario: 'Estás en la entrada libre: puedes ver el cuestionario, pero para responderlo necesitas una cuenta. Pídela al administrador de la plataforma.',
   validacion: 'Estás en la entrada libre: puedes ver la validación, pero para responderla necesitas una cuenta. Pídela al administrador de la plataforma.',
 }
 
-export default function AvisoCuenta({ tipo = 'cuestionario' }) {
+export default function AvisoCuenta({ tipo = 'validacion' }) {
   const { esVisitante, logout } = useAuth()
   const navigate = useNavigate()
   if (!esVisitante()) return null

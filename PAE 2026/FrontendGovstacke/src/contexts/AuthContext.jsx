@@ -72,6 +72,7 @@ export function AuthProvider({ children }) {
   const logout = () => {
     // Quien sale a propósito va a la pantalla de acceso; no se le vuelve a entrar como visitante.
     sessionStorage.setItem('govstake_salida_manual', '1')
+    sessionStorage.removeItem('govstake_correo_verificado')
     setUser(null)
     localStorage.removeItem(STORAGE_KEYS.CURRENT_USER)
     localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN)

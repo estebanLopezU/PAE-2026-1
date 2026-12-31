@@ -1,7 +1,8 @@
 """Cuestionario de liderazgo y grupos de interés (evaluación de stakeholders).
 
-Cualquier usuario con sesión (rol usuario o administrador) puede responderlo y
-evaluar uno o varios actores. Es la única escritura permitida al rol usuario.
+Lo responde quien tenga cuenta (usuario o administrador) o, desde la entrada libre,
+quien verifique su correo con un código de 6 dígitos y la casilla «No soy un robot»
+(``/encuestas/verificacion/...``). Es la única escritura permitida fuera del administrador.
 
 Privacidad:
 * Los datos personales (nombre, correo, cargo, estudios) solo los ve el
@@ -18,7 +19,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Literal, Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
@@ -27,8 +28,9 @@ from ....cuestionario import instrumento as ins
 from ....database import SessionLocal, get_db
 from ....modelo import PESOS_TESIS, RANGOS, identificacion_estado, rango_relevancia, recomendar_expresion
 from ....models import Actor, EncuestaActor, EncuestaStakeholder
-from ....security import get_current_user, require_cuenta, registrar_auditoria, require_admin
+from ....security import get_current_user, registrar_auditoria, require_admin
 from ....services.notificaciones import correo_configurado, enviar_confirmacion
+from ....services import verificacion_correo as vc
 from ....tipos_actor import etiqueta_tipo
 
 router = APIRouter()
@@ -38,6 +40,13 @@ _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 # ---------------------------------------------------------------- esquemas
+def _normalizar_email(v: str) -> str:
+    v = v.strip().lower()
+    if not _EMAIL.match(v):
+        raise ValueError("Correo electrónico no válido.")
+    return v
+
+
 class Estudio(BaseModel):
     nivel: str
     titulo: str = Field(min_length=2, max_length=200)
@@ -80,15 +89,56 @@ class EncuestaEntrada(BaseModel):
     @field_validator("email")
     @classmethod
     def _email(cls, v: str) -> str:
-        v = v.strip().lower()
-        if not _EMAIL.match(v):
-            raise ValueError("Correo electrónico no válido.")
-        return v
+        return _normalizar_email(v)
 
     @field_validator("nombre", "cargo_actual", "organizacion", "nit")
     @classmethod
     def _limpiar(cls, v):
         return v.strip() if isinstance(v, str) else v
+
+
+class SolicitudCodigo(BaseModel):
+    email: str = Field(max_length=120)
+    recaptcha: Optional[str] = Field(default=None, max_length=4000)
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v: str) -> str:
+        return _normalizar_email(v)
+
+
+class ConfirmacionCodigo(BaseModel):
+    email: str = Field(max_length=120)
+    codigo: str = Field(min_length=6, max_length=6, pattern=r"^\s*\d{6}\s*$")
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v: str) -> str:
+        return _normalizar_email(v)
+
+
+# ---------------------------------------------------------------- quién responde
+def quien_responde(
+    usuario: Dict[str, Any] = Depends(get_current_user),
+    x_correo_verificado: Optional[str] = Header(default=None),
+) -> Dict[str, Any]:
+    """Con cuenta, la cuenta. Desde la entrada libre, el correo verificado con código."""
+    if usuario.get("role") != "publico":
+        return usuario
+    email = vc.leer_constancia(x_correo_verificado)
+    if not email:
+        raise HTTPException(403, "Verifica tu correo para responder: te enviamos un código de 6 dígitos.")
+    return {"email": email, "role": "verificado", "name": email}
+
+
+def quien_responde_opcional(
+    usuario: Dict[str, Any] = Depends(get_current_user),
+    x_correo_verificado: Optional[str] = Header(default=None),
+) -> Optional[Dict[str, Any]]:
+    try:
+        return quien_responde(usuario, x_correo_verificado)
+    except HTTPException:
+        return None
 
 
 # ---------------------------------------------------------------- utilidades
@@ -351,6 +401,12 @@ def instrumento(db: Session = Depends(get_db), usuario=Depends(get_current_user)
         **ins.instrumento_publico(),
         "horas_edicion": get_settings().ENCUESTA_HORAS_EDICION,
         "correo_activo": correo_configurado(),
+        "verificacion": {
+            "disponible": vc.envio_disponible(),
+            "recaptcha_site_key": get_settings().RECAPTCHA_SITE_KEY if vc.recaptcha_activo() else None,
+            "minutos_codigo": get_settings().CODIGO_MINUTOS_VIGENCIA,
+            "horas_vigencia": get_settings().CORREO_VERIFICADO_HORAS,
+        },
         "actores": [
             {"id": a.id, "nombre": a.nombre, "tipo": a.tipo, "tipo_nombre": etiqueta_tipo(a.tipo)}
             for a in actores
@@ -359,8 +415,31 @@ def instrumento(db: Session = Depends(get_db), usuario=Depends(get_current_user)
     }
 
 
+@router.post("/verificacion/solicitar")
+def solicitar_codigo(entrada: SolicitudCodigo, request: Request, db: Session = Depends(get_db), usuario=Depends(get_current_user)):
+    """Marca «No soy un robot» y envía un código de 6 dígitos al correo."""
+    from ....main import _ip_cliente
+    ip = _ip_cliente(request)
+    vc.verificar_recaptcha(entrada.recaptcha, ip)
+    vc.solicitar_codigo(db, entrada.email, ip)
+    return {"mensaje": f"Te enviamos un código a {entrada.email}.", "minutos": get_settings().CODIGO_MINUTOS_VIGENCIA}
+
+
+@router.post("/verificacion/confirmar")
+def confirmar_codigo(entrada: ConfirmacionCodigo, db: Session = Depends(get_db), usuario=Depends(get_current_user)):
+    """Comprueba el código; devuelve la constancia que se envía en ``X-Correo-Verificado``."""
+    constancia = vc.confirmar_codigo(db, entrada.email, entrada.codigo)
+    return {"email": entrada.email, "constancia": constancia, "horas": get_settings().CORREO_VERIFICADO_HORAS}
+
+
+def _mismo_correo(datos: EncuestaEntrada, usuario: Dict[str, Any]) -> None:
+    if usuario.get("role") == "verificado" and datos.email != usuario["email"]:
+        raise HTTPException(422, "El correo del formulario debe ser el mismo que verificaste con el código.")
+
+
 @router.post("", status_code=201)
-def crear(datos: EncuestaEntrada, bg: BackgroundTasks, db: Session = Depends(get_db), usuario=Depends(require_cuenta)):
+def crear(datos: EncuestaEntrada, bg: BackgroundTasks, db: Session = Depends(get_db), usuario=Depends(quien_responde)):
+    _mismo_correo(datos, usuario)
     actores = _validar(datos, db)
     e = EncuestaStakeholder(usuario_email=usuario["email"])
     _aplicar(e, datos)
@@ -378,7 +457,9 @@ def crear(datos: EncuestaEntrada, bg: BackgroundTasks, db: Session = Depends(get
 
 
 @router.get("/mias")
-def mis_encuestas(db: Session = Depends(get_db), usuario=Depends(get_current_user)):
+def mis_encuestas(db: Session = Depends(get_db), usuario=Depends(quien_responde_opcional)):
+    if not usuario:  # entrada libre sin correo verificado
+        return {"items": [], "verificar": True}
     encuestas = (
         db.query(EncuestaStakeholder)
         .filter(EncuestaStakeholder.usuario_email == usuario["email"])
@@ -430,12 +511,12 @@ def _propia_o_admin(encuesta_id: int, db: Session, usuario: Dict[str, Any]) -> E
 
 
 @router.get("/{encuesta_id}")
-def ver(encuesta_id: int, db: Session = Depends(get_db), usuario=Depends(get_current_user)):
+def ver(encuesta_id: int, db: Session = Depends(get_db), usuario=Depends(quien_responde)):
     return _detalle(_propia_o_admin(encuesta_id, db, usuario))
 
 
 @router.put("/{encuesta_id}")
-def editar(encuesta_id: int, datos: EncuestaEntrada, bg: BackgroundTasks, db: Session = Depends(get_db), usuario=Depends(require_cuenta)):
+def editar(encuesta_id: int, datos: EncuestaEntrada, bg: BackgroundTasks, db: Session = Depends(get_db), usuario=Depends(quien_responde)):
     e = db.get(EncuestaStakeholder, encuesta_id)
     if not e:
         raise HTTPException(404, "Encuesta no encontrada.")
@@ -449,6 +530,7 @@ def editar(encuesta_id: int, datos: EncuestaEntrada, bg: BackgroundTasks, db: Se
             f"Podrás editar esta encuesta cuando pasen {horas} horas desde el último guardado "
             f"({desde.astimezone(timezone(timedelta(hours=-5))).strftime('%d/%m/%Y %H:%M')} hora de Colombia).",
         )
+    _mismo_correo(datos, usuario)
     actores = _validar(datos, db)
     _aplicar(e, datos)
     e.actualizado_en = datetime.now(timezone.utc)
@@ -465,7 +547,7 @@ def editar(encuesta_id: int, datos: EncuestaEntrada, bg: BackgroundTasks, db: Se
 
 
 @router.delete("/{encuesta_id}", status_code=204)
-def borrar(encuesta_id: int, db: Session = Depends(get_db), usuario=Depends(require_cuenta)):
+def borrar(encuesta_id: int, db: Session = Depends(get_db), usuario=Depends(quien_responde)):
     """Derecho de supresión (Ley 1581 de 2012): quien respondió borra su encuesta y
     sus evaluaciones; el administrador también puede hacerlo a solicitud del titular."""
     e = _propia_o_admin(encuesta_id, db, usuario)

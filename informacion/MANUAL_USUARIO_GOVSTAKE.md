@@ -16,12 +16,16 @@ El acceso funciona igual que en Interoperabilidad (cambio del 30 de diciembre de
    Quien abre un enlace directo a una sección también entra así.
 2. **Administrador:** entra con correo y contraseña. Tras 5 intentos fallidos la cuenta se
    bloquea un tiempo.
-3. **Quien tiene cuenta para responder el cuestionario:** usa el enlace «¿Tienes cuenta para
-   responder el cuestionario? Inicia sesión» de la pantalla de acceso.
+3. **Quien tiene cuenta:** usa el enlace «¿Tienes cuenta para responder el cuestionario?
+   Inicia sesión» de la pantalla de acceso.
+4. **Responder el cuestionario sin cuenta:** en «Evaluar actores», paso 1, la persona escribe su
+   correo, marca «No soy un robot» (Google reCAPTCHA) y pulsa «Enviar código»; le llega un código
+   de 6 dígitos que vence en 10 minutos. Al escribirlo, su correo queda verificado por 12 horas
+   en esa pestaña. **Nunca se pide la contraseña del correo.**
 
 | Rol | Puede |
 |---|---|
-| **Visitante** (entrada libre) | Ver todas las secciones y descargar los PDF. No escribe nada; si abre «Evaluar actores» o «Validación», la página le explica que necesita una cuenta |
+| **Visitante** (entrada libre) | Ver todas las secciones y descargar los PDF. Con el correo verificado por código, responde, edita y borra sus encuestas de «Evaluar actores». La «Validación» sí pide cuenta |
 | **Usuario con cuenta** | Lo mismo, y además escribe en dos lugares: sus encuestas de «Evaluar actores» y su «Validación de la plataforma» |
 | **Administrador** | Además, crear y valorar actores, registrar compromisos e interacciones, revisar alertas y sincronizar con X-Road |
 
@@ -111,8 +115,9 @@ Sin cuenta se pueden abrir «¿Qué es GOVStake 360?» (`/que-es-govstake`) y «
   descargar en PDF.
 
 ### Evaluar actores
-- **Qué hace:** es el cuestionario «Liderazgo y Grupos de Interés». Cualquier persona con cuenta
-  evalúa uno o varios actores por rama.
+- **Qué hace:** es el cuestionario «Liderazgo y Grupos de Interés». Cualquier persona con cuenta,
+  o con el correo verificado por código, evalúa uno o varios actores por rama. El correo del
+  formulario debe ser el que se verificó.
 - **Edición:** se edita pasadas 24 horas y se puede **borrar** en «Mis encuestas».
 - **Más información:** ver `CUESTIONARIO_STAKEHOLDERS.md`.
 
@@ -139,8 +144,8 @@ Nadie lo ha valorado todavía. La plataforma no inventa una percepción a partir
 Nadie las escribe a mano: salen de las reglas aplicadas a la valoración del administrador.
 
 **¿Puedo cambiar algo siendo usuario?**
-Con cuenta, solo tus encuestas y tu validación. En la entrada libre, nada. Lo demás lo cambia el
-administrador.
+Con cuenta, solo tus encuestas y tu validación. En la entrada libre, solo tus encuestas, después
+de verificar tu correo con el código. Lo demás lo cambia el administrador.
 
 **La primera carga tarda.**
 El servidor gratuito se suspende tras 15 minutos sin uso; la primera consulta lo despierta en

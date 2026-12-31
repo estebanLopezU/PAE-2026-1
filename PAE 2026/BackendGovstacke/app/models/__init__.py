@@ -9,6 +9,7 @@ from .historial_valoracion import HistorialValoracion
 from .evaluacion_ciudadana import EvaluacionCiudadana
 from .encuesta_stakeholder import EncuestaStakeholder, EncuestaActor
 from .validacion_plataforma import ValidacionPlataforma
+from .codigo_verificacion import CodigoVerificacion
 
 import json
 
@@ -26,6 +27,7 @@ from ..modelo import (
 
 __all__ = [
     "ValidacionPlataforma",
+    "CodigoVerificacion",
     "Actor",
     "ActorVariables",
     "Compromiso",

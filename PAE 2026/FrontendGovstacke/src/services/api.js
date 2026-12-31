@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { leerCorreoVerificado } from '../utils/correoVerificado'
 
 // En producción (Vercel) se define VITE_API_BASE_URL con la URL del backend en Render.
 // En desarrollo local se usa el proxy de Vite (/api → localhost:8002).
@@ -22,6 +23,10 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem(ACCESS_TOKEN_KEY)
   if (token) config.headers.Authorization = `Bearer ${token}`
+  // Quien responde el cuestionario sin cuenta acompaña sus encuestas con la
+  // constancia de que verificó su correo con el código.
+  const verificado = String(config.url || '').startsWith('/encuestas') ? leerCorreoVerificado() : null
+  if (verificado) config.headers['X-Correo-Verificado'] = verificado.constancia
   return config
 })
 
@@ -182,6 +187,8 @@ export const validacionApi = {
 
 export const encuestasApi = {
   instrumento: () => api.get('/encuestas/instrumento'),
+  solicitarCodigo: (email, recaptcha) => api.post('/encuestas/verificacion/solicitar', { email, recaptcha }),
+  confirmarCodigo: (email, codigo) => api.post('/encuestas/verificacion/confirmar', { email, codigo }),
   crear: (datos) => api.post('/encuestas', datos),
   editar: (id, datos) => api.put(`/encuestas/${id}`, datos),
   borrar: (id) => api.delete(`/encuestas/${id}`),

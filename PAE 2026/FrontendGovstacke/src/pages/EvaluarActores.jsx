@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import AvisoCuenta from '../components/common/AvisoCuenta'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, Loader2, Plus, Search, ShieldCheck, Trash2, X } from 'lucide-react'
 import GlassCard from '../components/common/GlassCard'
 import { encuestasApi } from '../services/api'
 import { localeActual } from '../i18n/traductor'
+import { useAuth } from '../contexts/AuthContext'
+import VerificarCorreo from '../components/cuestionario/VerificarCorreo'
+import { leerCorreoVerificado } from '../utils/correoVerificado'
 
 const PASOS = ['Tus datos', 'Tu cargo', 'Liderazgo', 'Instrucciones', 'Evaluar actores', 'Revisar y guardar']
 const ATRIBUTOS = [
@@ -141,6 +143,13 @@ export default function EvaluarActores() {
   const [confirmar, setConfirmar] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [hecho, setHecho] = useState(null)
+  const { esVisitante } = useAuth()
+  const sinCuenta = esVisitante()
+  // Desde la entrada libre se responde verificando el correo con un código.
+  const [correoVerificado, setCorreoVerificado] = useState(() => leerCorreoVerificado()?.email || null)
+  useEffect(() => {
+    if (correoVerificado && !editarId) setForm((f) => (f.email ? f : { ...f, email: correoVerificado }))
+  }, [correoVerificado, editarId])
 
   useEffect(() => {
     document.title = 'Evaluar actores · GOVStake 360'
@@ -154,7 +163,10 @@ export default function EvaluarActores() {
           setForm(desdeDetalle(d.data))
         }
       })
-      .catch(() => setError('No se pudo cargar el cuestionario. Intenta de nuevo en un momento.'))
+      .catch((err) => {
+        const d = err?.response?.data?.detail
+        setError(typeof d === 'string' ? d : 'No se pudo cargar el cuestionario. Intenta de nuevo en un momento.')
+      })
   }, [editarId])
 
   // Cada 5 minutos se vuelve a pedir la lista de actores, para que aparezcan las
@@ -185,6 +197,7 @@ export default function EvaluarActores() {
       if (form.tipo_persona === 'natural' && !form.sexo) return 'Indica el sexo (puedes elegir «Prefiero no decirlo»).'
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) return 'Escribe un correo válido: ahí te llegará la confirmación.'
       if (!form.situacion_laboral) return 'Elige tu situación laboral.'
+      if (sinCuenta && correoVerificado !== form.email.trim().toLowerCase()) return 'Verifica tu correo con el código antes de seguir.'
     }
     if (p === 4) {
       if (!form.actores.length) return 'Elige al menos un actor para evaluar.'
@@ -262,7 +275,7 @@ export default function EvaluarActores() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/evaluacion/resultados" className="rounded-xl bg-gradient-to-r from-[#ef4444] to-[#f97316] px-4 py-2.5 text-sm font-bold text-white">Ver resultados</Link>
-            <button type="button" onClick={() => { setHecho(null); setForm(FORM_INICIAL); setPaso(0); navigate('/evaluacion') }} className="rounded-xl border border-[#3f3f46] px-4 py-2.5 text-sm font-bold text-white">
+            <button type="button" onClick={() => { setHecho(null); setForm({ ...FORM_INICIAL, email: leerCorreoVerificado()?.email || '' }); setPaso(0); navigate('/evaluacion') }} className="rounded-xl border border-[#3f3f46] px-4 py-2.5 text-sm font-bold text-white">
               Responder otra encuesta
             </button>
           </div>
@@ -278,7 +291,6 @@ export default function EvaluarActores() {
 
   return (
     <div className="gs-cuestionario mx-auto max-w-5xl space-y-6 p-4 lg:p-8">
-      <AvisoCuenta tipo="cuestionario" />
       <header>
         <p className="font-mono text-[10px] tracking-[0.3em] text-[#fdba74]">GOVSTAKE 360 · LIDERAZGO Y GRUPOS DE INTERÉS</p>
         <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold text-white">
@@ -341,6 +353,9 @@ export default function EvaluarActores() {
             <Campo id="email" label="Correo electrónico">
               <input id="email" type="email" className={input} value={form.email} onChange={(e) => set('email', e.target.value)} maxLength={120} />
               <p className="mt-1 text-[11px] text-[#a1a1aa]">Te llegarán aquí las notificaciones de tu evaluación.</p>
+              {sinCuenta && (
+                <VerificarCorreo email={form.email} config={inst.verificacion} verificado={correoVerificado} onVerificado={setCorreoVerificado} />
+              )}
             </Campo>
             <Campo id="fecha" label="Fecha">
               <input id="fecha" className={`${input} opacity-70`} value={new Date().toLocaleDateString(localeActual())} readOnly />
